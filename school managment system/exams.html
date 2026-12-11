@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exams | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin', 'teacher']);
+    if (s) {
+      const esc = Layout.esc;
+      let editingId = null;
+      let query = '';
+
+      function classLabel(id) {
+        const c = DB.find('classes', id);
+        return c ? `${c.class_name} - ${c.section}` : '-';
+      }
+
+      function classOptions(selected) {
+        return DB.all('classes').map(c =>
+          `<option value="${c.id}" ${c.id === selected ? 'selected' : ''}>${esc(c.class_name)} - ${esc(c.section)}</option>`
+        ).join('');
+      }
+
+      function formHtml(x = {}) {
+        return `
+          <div class="card">
+            <h3>${editingId ? 'Edit exam' : 'Add exam'}</h3>
+            <form id="examForm">
+              <div class="form-grid">
+                <div><label>Exam name</label><input name="exam_name" required value="${esc(x.exam_name || '')}" placeholder="Mid Term"></div>
+                <div><label>Subject</label><input name="subject" required value="${esc(x.subject || '')}"></div>
+                <div><label>Class</label><select name="class_id" required>${classOptions(x.class_id)}</select></div>
+                <div><label>Exam date</label><input type="date" name="exam_date" required value="${esc(x.exam_date || '')}"></div>
+                <div><label>Total marks</label><input type="number" min="1" name="total_marks" required value="${esc(x.total_marks ?? 100)}"></div>
+                <div><label>Passing marks</label><input type="number" min="0" name="passing_marks" required value="${esc(x.passing_marks ?? 33)}"></div>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">${editingId ? 'Save changes' : 'Add exam'}</button>
+                ${editingId ? '<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>' : ''}
+              </div>
+            </form>
+          </div>`;
+      }
+
+      function listHtml() {
+        const q = query.toLowerCase();
+        const rows = DB.all('exams').filter(x =>
+          !q || [x.exam_name, x.subject, classLabel(x.class_id)].some(v => String(v).toLowerCase().includes(q))
+        );
+        const body = rows.map(x => `
+          <tr>
+            <td>${esc(x.exam_name)}</td>
+            <td>${esc(x.subject)}</td>
+            <td>${esc(classLabel(x.class_id))}</td>
+            <td>${esc(x.exam_date)}</td>
+            <td class="num">${esc(x.total_marks)}</td>
+            <td class="num">${esc(x.passing_marks)}</td>
+            <td class="no-print">
+              <button class="btn small" data-edit="${x.id}">Edit</button>
+              <button class="btn small danger" data-del="${x.id}">Delete</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="7">No exams found.</td></tr>';
+        return `
+          <div class="card">
+            <div class="search-bar no-print">
+              <input id="search" placeholder="Search by exam, subject or class" value="${esc(query)}">
+              <button class="btn secondary" id="printBtn">Print report</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Exam</th><th>Subject</th><th>Class</th><th>Date</th><th class="num">Total</th><th class="num">Passing</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>${body}</tbody>
+            </table></div>
+          </div>`;
+      }
+
+      function render(editRow) {
+        document.getElementById('pageContent').innerHTML =
+          `<div class="no-print">${formHtml(editRow || {})}</div>
+           <div id="printArea"><h3>Exam Schedule</h3>${listHtml()}</div>`;
+        bind();
+      }
+
+      function bind() {
+        document.getElementById('examForm').onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          const total = Number(f.total_marks);
+          const passing = Number(f.passing_marks);
+          if (passing > total) { Layout.flash('danger', 'Passing marks cannot be more than total marks.'); return; }
+          const data = {
+            exam_name: f.exam_name.trim(),
+            subject: f.subject.trim(),
+            class_id: Number(f.class_id),
+            exam_date: f.exam_date,
+            total_marks: total,
+            passing_marks: passing,
+          };
+          if (editingId) { DB.update('exams', editingId, data); Layout.flash('success', 'Exam updated.'); }
+          else { DB.insert('exams', data); Layout.flash('success', 'Exam added.'); }
+          editingId = null;
+          render();
+        };
+        const cancel = document.getElementById('cancelEdit');
+        if (cancel) cancel.onclick = () => { editingId = null; render(); };
+
+        document.getElementById('search').oninput = (e) => {
+          query = e.target.value;
+          document.getElementById('printArea').innerHTML = `<h3>Exam Schedule</h3>${listHtml()}`;
+          bind();
+        };
+        document.getElementById('printBtn').onclick = () => printReport();
+
+        document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+          editingId = Number(b.dataset.edit);
+          render(DB.find('exams', editingId));
+          window.scrollTo(0, 0);
+        });
+        document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          if (!confirm('Delete this exam and all its results?')) return;
+          DB.remove('exams', Number(b.dataset.del));
+          Layout.flash('success', 'Exam deleted.');
+          render();
+        });
+      }
+
+      Layout.render(s, 'Exams', '');
+      render();
+    }
+  </script>
+</body>
+</html>

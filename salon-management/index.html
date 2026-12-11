@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Salon Management System: appointments, billing, payments and reports for salon staff.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Salon Management System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3l6 9 6-9"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 12l3 4 3-4"/></svg>
+      </div>
+      <h1>Salon Management</h1>
+      <p class="muted">Sign in to your workspace</p>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" autocomplete="username" required>
+          <span class="field-error" id="loginUserErr"></span>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" required>
+          <span class="field-error" id="loginPassErr"></span>
+        </div>
+        <p id="loginMsg" class="form-msg" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+      <div class="demo-box">
+        <strong>Demo accounts</strong>
+        <div class="demo-grid">
+          <button type="button" class="demo-chip" data-u="owner" data-p="Owner@12345">Owner</button>
+          <button type="button" class="demo-chip" data-u="reception" data-p="Recep@12345">Receptionist</button>
+          <button type="button" class="demo-chip" data-u="stylist1" data-p="Styl@12345">Stylist</button>
+          <button type="button" class="demo-chip" data-u="cashier" data-p="Cash@12345">Cashier</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APP SHELL ============ -->
+  <div id="appView" class="app" hidden>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-head">
+        <div class="brand-mini">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3l6 9 6-9"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 12l3 4 3-4"/></svg>
+          <span>Salon<b>OS</b></span>
+        </div>
+        <button class="icon-btn only-mobile" id="closeSidebar" aria-label="Close menu">&times;</button>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="sidebar-foot">
+        <div class="me">
+          <div class="avatar" id="meAvatar">U</div>
+          <div class="me-text"><strong id="meName"></strong><small id="meRole"></small></div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="logoutBtn">Sign out</button>
+        <button class="btn btn-ghost btn-block" id="resetBtn">Reset demo data</button>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSub" class="muted"></p>
+        </div>
+        <div class="topbar-actions" id="topActions"></div>
+      </header>
+      <main id="main" class="main" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- ============ MODAL ============ -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle"></h2>
+        <button class="icon-btn" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="center-page">
+  <div class="card narrow">
+    <h2>CloudiSchool Lite</h2>
+    <p class="muted">Sunrise Public School</p>
+    <div id="error" class="alert alert-danger hidden">Wrong username or password.</div>
+    <form id="loginForm">
+      <label>Username</label>
+      <input id="username" required autofocus>
+      <label style="margin-top:12px">Password</label>
+      <input id="password" type="password" required>
+      <div class="actions"><button class="btn" type="submit">Log in</button></div>
+    </form>
+    <div class="demo-box">
+      <strong>Demo logins</strong> (password for all: <code>password123</code>)<br>
+      admin, teacher1, student1, parent1
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // If already logged in, go to dashboard
+    if (Auth.current()) location.href = 'dashboard.html';
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = await Auth.login(
+        document.getElementById('username').value.trim(),
+        document.getElementById('password').value
+      );
+      if (ok) location.href = 'dashboard.html';
+      else document.getElementById('error').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

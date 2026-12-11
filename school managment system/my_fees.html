@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fees | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['student', 'parent']);
+    if (s) {
+      const esc = Layout.esc;
+      const fees = DB.all('fees').filter(f => f.student_id === s.student_id);
+      const totalAmt = fees.reduce((a, f) => a + Number(f.amount), 0);
+      const totalPaid = fees.reduce((a, f) => a + Number(f.paid_amount), 0);
+      const totalBal = fees.reduce((a, f) => a + Calc.feeBalance(f), 0);
+
+      const body = fees.map(f => {
+        const status = Calc.feeStatus(f);
+        return `
+        <tr>
+          <td>${esc(f.challan_no)}</td>
+          <td>${esc(f.fee_type)}</td>
+          <td>${esc(f.due_date)}</td>
+          <td class="num">${Number(f.amount).toFixed(2)}</td>
+          <td class="num">${Number(f.paid_amount).toFixed(2)}</td>
+          <td class="num">${Calc.feeBalance(f).toFixed(2)}</td>
+          <td><span class="badge ${status === 'Paid' ? 'green' : status === 'Partial' ? 'yellow' : 'red'}">${status}</span></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7">No challans yet.</td></tr>';
+
+      const content = `
+        <div class="grid">
+          <div class="stat"><div class="label">Total fees</div><div class="value">PKR ${totalAmt.toFixed(2)}</div></div>
+          <div class="stat"><div class="label">Paid</div><div class="value">PKR ${totalPaid.toFixed(2)}</div></div>
+          <div class="stat"><div class="label">Balance due</div><div class="value">PKR ${totalBal.toFixed(2)}</div></div>
+        </div>
+        <div class="card" id="printArea">
+          <div class="search-bar no-print">
+            <button class="btn secondary" onclick="printReport()">Print challans</button>
+          </div>
+          <h3>Fee Challans</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Challan</th><th>Fee type</th><th>Due</th><th class="num">Amount</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th></tr></thead>
+            <tbody>${body}</tbody>
+            <tfoot><tr>
+              <td colspan="3">Totals</td>
+              <td class="num">${totalAmt.toFixed(2)}</td>
+              <td class="num">${totalPaid.toFixed(2)}</td>
+              <td class="num">${totalBal.toFixed(2)}</td>
+              <td></td>
+            </tr></tfoot>
+          </table></div>
+        </div>`;
+      Layout.render(s, 'Fees & Challans', content);
+    }
+  </script>
+</body>
+</html>

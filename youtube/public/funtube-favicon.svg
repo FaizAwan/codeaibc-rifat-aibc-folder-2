@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48">
+  <defs>
+    <linearGradient id="ftGrad" x1="0" y1="0" x2="64" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E4C" />
+      <stop offset="100%" stop-color="#FF7A00" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="60" height="40" rx="14" fill="url(#ftGrad)" />
+  <path
+    d="M25.5 14.8c0-1.15 1.25-1.87 2.25-1.29l15.4 8.95c.99.58.99 2.01 0 2.58l-15.4 8.95c-1 .58-2.25-.14-2.25-1.29V14.8Z"
+    fill="#FFFFFF"
+  />
+  <circle cx="51" cy="13" r="3.2" fill="#FFE066" />
+</svg>

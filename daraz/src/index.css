@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --daraz-orange: #F85606;
+    --daraz-orange-dark: #E04A00;
+    --daraz-orange-soft: #FFF0E8;
+    --daraz-navy: #2E2E54;
+    --daraz-bg: #F5F5F5;
+    --daraz-text: #212121;
+    --daraz-muted: #757575;
+  }
+
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F5F5F5;
+    color: #212121;
+    margin: 0;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

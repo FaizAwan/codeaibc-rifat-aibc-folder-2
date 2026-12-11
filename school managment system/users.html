@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Logins | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin']);
+    if (s) {
+      const esc = Layout.esc;
+      let editingId = null;
+      let query = '';
+
+      function studentOptions(selected) {
+        return '<option value="">-- none --</option>' + DB.all('students').map(st =>
+          `<option value="${st.id}" ${st.id === selected ? 'selected' : ''}>${esc(st.full_name)}</option>`).join('');
+      }
+      function classOptions(selected) {
+        return '<option value="">-- none --</option>' + DB.all('classes').map(c =>
+          `<option value="${c.id}" ${c.id === selected ? 'selected' : ''}>${esc(c.class_name)} - ${esc(c.section)}</option>`).join('');
+      }
+
+      function formHtml(u = {}) {
+        return `
+          <div class="card">
+            <h3>${editingId ? 'Edit login' : 'Create login'}</h3>
+            <form id="userForm">
+              <div class="form-grid">
+                <div><label>Username</label><input name="username" required value="${esc(u.username || '')}"></div>
+                <div><label>Full name</label><input name="full_name" required value="${esc(u.full_name || '')}"></div>
+                <div><label>Role</label>
+                  <select name="role">
+                    ${['admin','teacher','student','parent'].map(r => `<option ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                  </select></div>
+                <div><label>Linked student (for student/parent)</label><select name="student_id">${studentOptions(u.student_id)}</select></div>
+                <div><label>Linked class (for teacher)</label><select name="class_id">${classOptions(u.class_id)}</select></div>
+                <div><label>New password ${editingId ? '(leave blank to keep)' : ''}</label>
+                  <input type="password" name="password" minlength="6" ${editingId ? '' : 'required'}></div>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">${editingId ? 'Save changes' : 'Create login'}</button>
+                ${editingId ? '<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>' : ''}
+              </div>
+            </form>
+          </div>`;
+      }
+
+      function listHtml() {
+        const q = query.toLowerCase();
+        const rows = DB.all('users').filter(u =>
+          !q || [u.username, u.full_name, u.role].some(v => String(v).toLowerCase().includes(q)));
+        const body = rows.map(u => `
+          <tr>
+            <td>${esc(u.username)}</td>
+            <td>${esc(u.full_name)}</td>
+            <td><span class="badge blue">${esc(u.role)}</span></td>
+            <td class="no-print">
+              <button class="btn small" data-edit="${u.id}">Edit</button>
+              ${u.role === 'admin' ? '' : `<button class="btn small danger" data-del="${u.id}">Delete</button>`}
+            </td>
+          </tr>`).join('') || '<tr><td colspan="4">No users found.</td></tr>';
+        return `
+          <div class="card">
+            <div class="search-bar no-print">
+              <input id="search" placeholder="Search by username, name or role" value="${esc(query)}">
+              <button class="btn secondary" id="printBtn">Print report</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Username</th><th>Full name</th><th>Role</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>${body}</tbody>
+            </table></div>
+          </div>`;
+      }
+
+      function render(editRow) {
+        document.getElementById('pageContent').innerHTML =
+          `<div class="no-print">${formHtml(editRow || {})}</div>
+           <div id="printArea"><h3>User Login List</h3>${listHtml()}</div>`;
+        bind();
+      }
+
+      async function bind() {
+        document.getElementById('userForm').onsubmit = async (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          const data = {
+            username: f.username.trim(),
+            full_name: f.full_name.trim(),
+            role: f.role,
+            student_id: f.student_id ? Number(f.student_id) : null,
+            class_id: f.class_id ? Number(f.class_id) : null,
+          };
+          const dup = DB.all('users').find(u => u.username === data.username && u.id !== editingId);
+          if (dup) { Layout.flash('danger', 'That username is taken.'); return; }
+          // Only hash a password if one was typed. Never store plain text.
+          if (f.password) data.password_hash = await Auth.sha256(f.password);
+          if (!editingId && !data.password_hash) { Layout.flash('danger', 'Password is required.'); return; }
+          if (editingId) { DB.update('users', editingId, data); Layout.flash('success', 'Login updated.'); }
+          else { DB.insert('users', data); Layout.flash('success', 'Login created.'); }
+          editingId = null;
+          render();
+        };
+        const cancel = document.getElementById('cancelEdit');
+        if (cancel) cancel.onclick = () => { editingId = null; render(); };
+
+        document.getElementById('search').oninput = (e) => {
+          query = e.target.value;
+          document.getElementById('printArea').innerHTML = `<h3>User Login List</h3>${listHtml()}`;
+          bind();
+        };
+        document.getElementById('printBtn').onclick = () => printReport();
+
+        document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+          editingId = Number(b.dataset.edit);
+          render(DB.find('users', editingId));
+          window.scrollTo(0, 0);
+        });
+        document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          if (!confirm('Delete this login?')) return;
+          DB.remove('users', Number(b.dataset.del));
+          Layout.flash('success', 'Login deleted.');
+          render();
+        });
+      }
+
+      Layout.render(s, 'User Logins', '');
+      render();
+    }
+  </script>
+</body>
+</html>

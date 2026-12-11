@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event &amp; Hall Booking System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>HallBook</h1>
+        <p>Event &amp; Hall Booking System</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active" type="button">Login</button>
+        <button id="tab-register" class="tab-btn" type="button">Customer Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-role">Login As</label>
+          <select id="login-role" required>
+            <option value="customer">Customer</option>
+            <option value="manager">Manager</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="Enter your email" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required />
+        </div>
+        <p id="login-error" class="error-msg" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+
+        <div class="demo-box">
+          <p><strong>Demo Accounts:</strong></p>
+          <p>Manager: <code>manager@hallbook.com</code> / <code>Manager@123</code></p>
+          <p>Customer: <code>customer@hallbook.com</code> / <code>Customer@123</code></p>
+        </div>
+      </form>
+
+      <!-- Customer Registration Form -->
+      <form id="register-form" class="auth-form" hidden>
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="Your full name" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="Your email" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone</label>
+          <input type="tel" id="reg-phone" placeholder="Phone number" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password (min 6 chars)</label>
+          <input type="password" id="reg-password" minlength="6" placeholder="Create a password" required />
+        </div>
+        <p id="reg-error" class="error-msg" hidden></p>
+        <p id="reg-success" class="success-msg" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Create Customer Account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="app-shell" hidden>
+    <!-- Mobile Topbar -->
+    <header class="topbar no-print">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle Menu">&#9776;</button>
+      <span class="brand">HallBook</span>
+      <div class="topbar-user">
+        <span id="user-badge" class="badge"></span>
+        <button id="logout-btn" class="btn btn-sm btn-outline" type="button">Logout</button>
+      </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-brand">
+        <h2>HallBook</h2>
+        <small id="sidebar-role-label"></small>
+      </div>
+      <nav id="nav-links" class="nav-links"></nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- MANAGER: DASHBOARD & PRINTABLE REPORT -->
+      <section id="view-manager-dashboard" class="view-section" hidden>
+        <div class="section-header no-print">
+          <h2>Manager Dashboard</h2>
+          <button id="print-report-btn" class="btn btn-primary" type="button">Print Report</button>
+        </div>
+
+        <div id="printable-report">
+          <div class="print-only print-header">
+            <h1>HallBook - Event &amp; Hall Booking Report</h1>
+            <p id="print-date"></p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total Halls</span>
+              <strong id="stat-halls" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Packages</span>
+              <strong id="stat-packages" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Bookings</span>
+              <strong id="stat-bookings" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Revenue</span>
+              <strong id="stat-revenue" class="stat-value">$0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Advance Collected</span>
+              <strong id="stat-advance" class="stat-value">$0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Balance Due</span>
+              <strong id="stat-balance" class="stat-value">$0</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Recent Bookings Summary</h3>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Hall</th>
+                    <th>Package</th>
+                    <th>Date &amp; Slot</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="report-bookings-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAGER: HALLS -->
+      <section id="view-halls" class="view-section" hidden>
+        <div class="section-header">
+          <h2>Halls Management</h2>
+          <button class="btn btn-primary" type="button" onclick="openHallModal()">+ Add Hall</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="search-halls" placeholder="Search halls by name, location, or capacity..." />
+        </div>
+        <div class="card table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Hall Name</th>
+                <th>Location</th>
+                <th>Capacity</th>
+                <th>Price / Slot</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="halls-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MANAGER: PACKAGES -->
+      <section id="view-packages" class="view-section" hidden>
+        <div class="section-header">
+          <h2>Packages Management</h2>
+          <button class="btn btn-primary" type="button" onclick="openPackageModal()">+ Add Package</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="search-packages" placeholder="Search packages by name or description..." />
+        </div>
+        <div class="card table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Package Name</th>
+                <th>Includes</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="packages-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SHARED: AVAILABLE DATES -->
+      <section id="view-availability" class="view-section" hidden>
+        <div class="section-header">
+          <h2>Check Available Dates</h2>
+        </div>
+        <div class="card">
+          <div class="filter-row">
+            <div class="form-group">
+              <label for="avail-date">Select Date</label>
+              <input type="date" id="avail-date" />
+            </div>
+            <div class="form-group">
+              <label for="avail-slot">Time Slot</label>
+              <select id="avail-slot">
+                <option value="Morning (9AM-1PM)">Morning (9AM-1PM)</option>
+                <option value="Afternoon (2PM-6PM)">Afternoon (2PM-6PM)</option>
+                <option value="Evening (7PM-11PM)">Evening (7PM-11PM)</option>
+                <option value="Full Day (9AM-11PM)">Full Day (9AM-11PM)</option>
+              </select>
+            </div>
+            <button id="check-avail-btn" class="btn btn-primary" type="button">Check Availability</button>
+          </div>
+        </div>
+        <div id="availability-results" class="cards-grid"></div>
+      </section>
+
+      <!-- BOOKINGS (Manager sees all, Customer sees own) -->
+      <section id="view-bookings" class="view-section" hidden>
+        <div class="section-header">
+          <h2 id="bookings-title">Bookings</h2>
+          <button class="btn btn-primary" type="button" onclick="openBookingModal()">+ New Booking</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="search-bookings" placeholder="Search bookings by customer, hall, date, or status..." />
+        </div>
+        <div class="card table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Hall</th>
+                <th>Package</th>
+                <th>Date</th>
+                <th>Time Slot</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAYMENTS (Manager sees all, Customer sees own) -->
+      <section id="view-payments" class="view-section" hidden>
+        <div class="section-header">
+          <h2 id="payments-title">Payments (Advance &amp; Balance)</h2>
+          <button class="btn btn-primary" type="button" onclick="openPaymentModal()">+ Add Payment</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="search-payments" placeholder="Search payments by booking ID, customer, or type..." />
+        </div>
+        <div class="card table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Payment ID</th>
+                <th>Booking ID</th>
+                <th>Customer</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="payments-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CUSTOMER: DASHBOARD -->
+      <section id="view-customer-dashboard" class="view-section" hidden>
+        <div class="section-header">
+          <h2>Welcome, <span id="cust-welcome-name"></span></h2>
+          <button class="btn btn-primary" type="button" onclick="openBookingModal()">+ Book a Hall</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">My Bookings</span>
+            <strong id="cust-stat-bookings" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Paid</span>
+            <strong id="cust-stat-paid" class="stat-value">$0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Balance Due</span>
+            <strong id="cust-stat-balance" class="stat-value">$0</strong>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Available Halls &amp; Packages</h3>
+          <p class="muted">Use the sidebar to check <strong>Available Dates</strong>, manage <strong>My Bookings</strong>, or pay your <strong>Advance / Balance</strong>.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="close-btn" type="button">&times;</button>
+      </div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

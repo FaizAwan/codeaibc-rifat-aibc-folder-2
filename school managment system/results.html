@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Results | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin', 'teacher']);
+    if (s) {
+      const esc = Layout.esc;
+      let editingId = null;
+      let query = '';
+
+      function examLabel(id) {
+        const x = DB.find('exams', id);
+        return x ? `${x.exam_name} - ${x.subject}` : '-';
+      }
+      function studentName(id) {
+        const st = DB.find('students', id);
+        return st ? st.full_name : '-';
+      }
+      function examOptions(selected) {
+        return DB.all('exams').map(x =>
+          `<option value="${x.id}" ${x.id === selected ? 'selected' : ''}>${esc(x.exam_name)} - ${esc(x.subject)}</option>`
+        ).join('');
+      }
+      function studentOptions(selected) {
+        return DB.all('students').map(st =>
+          `<option value="${st.id}" ${st.id === selected ? 'selected' : ''}>${esc(st.full_name)} (${esc(st.admission_no)})</option>`
+        ).join('');
+      }
+
+      function formHtml(r = {}) {
+        return `
+          <div class="card">
+            <h3>${editingId ? 'Edit result' : 'Enter marks'}</h3>
+            <form id="resultForm">
+              <div class="form-grid">
+                <div><label>Exam</label><select name="exam_id" required>${examOptions(r.exam_id)}</select></div>
+                <div><label>Student</label><select name="student_id" required>${studentOptions(r.student_id)}</select></div>
+                <div><label>Marks obtained</label><input type="number" step="0.5" min="0" name="marks_obtained" required value="${esc(r.marks_obtained ?? '')}"></div>
+                <div><label>Remarks</label><input name="remarks" value="${esc(r.remarks || '')}"></div>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">${editingId ? 'Save changes' : 'Save marks'}</button>
+                ${editingId ? '<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>' : ''}
+              </div>
+            </form>
+          </div>`;
+      }
+
+      function listHtml() {
+        const q = query.toLowerCase();
+        const rows = DB.all('results').map(r => {
+          const exam = DB.find('exams', r.exam_id) || { total_marks: 0, passing_marks: 0 };
+          const pct = Calc.resultPercent(r.marks_obtained, exam.total_marks);
+          return {
+            ...r,
+            _exam: examLabel(r.exam_id),
+            _student: studentName(r.student_id),
+            _pct: pct,
+            _grade: Calc.grade(pct),
+            _pass: Calc.isPass(r.marks_obtained, exam.passing_marks),
+            _total: exam.total_marks,
+          };
+        }).filter(r => !q || [r._student, r._exam].some(v => String(v).toLowerCase().includes(q)));
+
+        const body = rows.map(r => `
+          <tr>
+            <td>${esc(r._student)}</td>
+            <td>${esc(r._exam)}</td>
+            <td class="num">${Number(r.marks_obtained)} / ${r._total}</td>
+            <td class="num">${r._pct}%</td>
+            <td>${r._grade}</td>
+            <td><span class="badge ${r._pass ? 'green' : 'red'}">${r._pass ? 'Pass' : 'Fail'}</span></td>
+            <td class="no-print">
+              <button class="btn small" data-edit="${r.id}">Edit</button>
+              <button class="btn small danger" data-del="${r.id}">Delete</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="7">No results found.</td></tr>';
+        return `
+          <div class="card">
+            <div class="search-bar no-print">
+              <input id="search" placeholder="Search by student or exam" value="${esc(query)}">
+              <button class="btn secondary" id="printBtn">Print report</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Student</th><th>Exam</th><th class="num">Marks</th><th class="num">%</th><th>Grade</th><th>Result</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>${body}</tbody>
+            </table></div>
+          </div>`;
+      }
+
+      function render(editRow) {
+        if (DB.all('exams').length === 0) {
+          document.getElementById('pageContent').innerHTML = '<div class="card">Add an exam first on the Exams page.</div>';
+          return;
+        }
+        document.getElementById('pageContent').innerHTML =
+          `<div class="no-print">${formHtml(editRow || {})}</div>
+           <div id="printArea"><h3>Result Sheet</h3>${listHtml()}</div>`;
+        bind();
+      }
+
+      function bind() {
+        document.getElementById('resultForm').onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          const examId = Number(f.exam_id);
+          const studentId = Number(f.student_id);
+          const exam = DB.find('exams', examId);
+          const marks = Number(f.marks_obtained);
+          if (marks < 0 || marks > exam.total_marks) {
+            Layout.flash('danger', `Marks must be between 0 and ${exam.total_marks}.`); return;
+          }
+          const data = { exam_id: examId, student_id: studentId, marks_obtained: marks, remarks: f.remarks.trim() };
+          // One result per student per exam
+          const dup = DB.all('results').find(r => r.exam_id === examId && r.student_id === studentId && r.id !== editingId);
+          if (dup) { Layout.flash('danger', 'This student already has marks for this exam.'); return; }
+          if (editingId) { DB.update('results', editingId, data); Layout.flash('success', 'Result updated.'); }
+          else { DB.insert('results', data); Layout.flash('success', 'Marks saved.'); }
+          editingId = null;
+          render();
+        };
+        const cancel = document.getElementById('cancelEdit');
+        if (cancel) cancel.onclick = () => { editingId = null; render(); };
+
+        document.getElementById('search').oninput = (e) => {
+          query = e.target.value;
+          document.getElementById('printArea').innerHTML = `<h3>Result Sheet</h3>${listHtml()}`;
+          bind();
+        };
+        document.getElementById('printBtn').onclick = () => printReport();
+
+        document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+          editingId = Number(b.dataset.edit);
+          render(DB.find('results', editingId));
+          window.scrollTo(0, 0);
+        });
+        document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          if (!confirm('Delete this result?')) return;
+          DB.remove('results', Number(b.dataset.del));
+          Layout.flash('success', 'Result deleted.');
+          render();
+        });
+      }
+
+      Layout.render(s, 'Results', '');
+      render();
+    }
+  </script>
+</body>
+</html>

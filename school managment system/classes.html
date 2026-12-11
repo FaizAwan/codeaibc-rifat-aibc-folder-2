@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classes | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin']);
+    if (s) {
+      const esc = Layout.esc;
+      let editingId = null;
+      let query = '';
+
+      function formHtml(c = {}) {
+        return `
+          <div class="card">
+            <h3>${editingId ? 'Edit class' : 'Add new class'}</h3>
+            <form id="classForm">
+              <div class="form-grid">
+                <div><label>Class name</label><input name="class_name" required value="${esc(c.class_name || '')}" placeholder="Grade 5"></div>
+                <div><label>Section</label><input name="section" required value="${esc(c.section || 'A')}"></div>
+                <div><label>Class teacher</label><input name="teacher_name" value="${esc(c.teacher_name || '')}"></div>
+                <div><label>Room</label><input name="room" value="${esc(c.room || '')}"></div>
+                <div><label>Capacity</label><input type="number" min="1" name="capacity" required value="${esc(c.capacity || 35)}"></div>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">${editingId ? 'Save changes' : 'Add class'}</button>
+                ${editingId ? '<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>' : ''}
+              </div>
+            </form>
+          </div>`;
+      }
+
+      function listHtml() {
+        const q = query.toLowerCase();
+        const rows = DB.all('classes').filter(c =>
+          !q || [c.class_name, c.section, c.teacher_name, c.room].some(v => String(v).toLowerCase().includes(q))
+        );
+        const students = DB.all('students');
+        const body = rows.map(c => {
+          const count = students.filter(st => st.class_id === c.id && st.status === 'Active').length;
+          return `
+          <tr>
+            <td>${esc(c.class_name)}</td>
+            <td>${esc(c.section)}</td>
+            <td>${esc(c.teacher_name)}</td>
+            <td>${esc(c.room)}</td>
+            <td class="num">${count} / ${esc(c.capacity)}</td>
+            <td class="no-print">
+              <button class="btn small" data-edit="${c.id}">Edit</button>
+              <button class="btn small danger" data-del="${c.id}">Delete</button>
+            </td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="6">No classes found.</td></tr>';
+        return `
+          <div class="card">
+            <div class="search-bar no-print">
+              <input id="search" placeholder="Search by class, section, teacher or room" value="${esc(query)}">
+              <button class="btn secondary" id="printBtn">Print report</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Class</th><th>Section</th><th>Teacher</th><th>Room</th><th class="num">Students</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>${body}</tbody>
+            </table></div>
+          </div>`;
+      }
+
+      function render(editRow) {
+        document.getElementById('pageContent').innerHTML =
+          `<div class="no-print">${formHtml(editRow || {})}</div>
+           <div id="printArea"><h3>Class List</h3>${listHtml()}</div>`;
+        bind();
+      }
+
+      function bind() {
+        document.getElementById('classForm').onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          const data = {
+            class_name: f.class_name.trim(),
+            section: f.section.trim(),
+            teacher_name: f.teacher_name.trim(),
+            room: f.room.trim(),
+            capacity: Number(f.capacity),
+          };
+          const dup = DB.all('classes').find(c =>
+            c.class_name.toLowerCase() === data.class_name.toLowerCase() &&
+            c.section.toLowerCase() === data.section.toLowerCase() && c.id !== editingId);
+          if (dup) { Layout.flash('danger', 'This class and section already exists.'); return; }
+          if (editingId) { DB.update('classes', editingId, data); Layout.flash('success', 'Class updated.'); }
+          else { DB.insert('classes', data); Layout.flash('success', 'Class added.'); }
+          editingId = null;
+          render();
+        };
+        const cancel = document.getElementById('cancelEdit');
+        if (cancel) cancel.onclick = () => { editingId = null; render(); };
+
+        document.getElementById('search').oninput = (e) => {
+          query = e.target.value;
+          document.getElementById('printArea').innerHTML = `<h3>Class List</h3>${listHtml()}`;
+          bind();
+        };
+        document.getElementById('printBtn').onclick = () => printReport();
+
+        document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+          editingId = Number(b.dataset.edit);
+          render(DB.find('classes', editingId));
+          window.scrollTo(0, 0);
+        });
+        document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          if (!confirm('Delete this class? Students in it will be unassigned, not deleted.')) return;
+          DB.remove('classes', Number(b.dataset.del));
+          Layout.flash('success', 'Class deleted.');
+          render();
+        });
+      }
+
+      Layout.render(s, 'Classes', '');
+      render();
+    }
+  </script>
+</body>
+</html>

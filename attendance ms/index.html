@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commander Public School — Attendance Management System</title>
+  <style>
+    /* ===== CSS Variables & Reset ===== */
+    :root {
+      --navy-950: #0b1324;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --amber-700: #b45309;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+      --sky-700: #0369a1;
+      --sky-100: #e0f2fe;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 32px rgba(15, 23, 42, 0.14);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--navy-900);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ===== App Shell Layout ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== Sidebar Navigation ===== */
+    .sidebar {
+      width: 268px;
+      background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 100%);
+      color: var(--slate-200);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform var(--transition);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .brand-crest {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #059669 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--slate-400);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-400);
+      padding: 8px 12px 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--slate-300);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+      transition: background var(--transition), color var(--transition), transform var(--transition);
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+
+    .nav-btn.active {
+      background: rgba(37, 99, 235, 0.24);
+      color: var(--white);
+      box-shadow: inset 3px 0 0 #60a5fa;
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.22);
+      color: #fda4af;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: var(--slate-400);
+    }
+
+    .term-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      color: var(--slate-200);
+    }
+
+    .reset-link {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: var(--slate-300);
+      font-size: 0.76rem;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .reset-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+
+    /* ===== Main Area & Top Header ===== */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      color: var(--navy-900);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-heading {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      letter-spacing: -0.015em;
+    }
+
+    .page-subheading {
+      font-size: 0.82rem;
+      color: var(--slate-500);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy-700);
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+    }
+
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--navy-800);
+      color: var(--white);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .user-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy-800);
+    }
+
+    /* ===== Main Content Container ===== */
+    .main-content {
+      padding: 24px 28px 36px;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Alert Banner ===== */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      background: var(--rose-50);
+      border: 1px solid #fecdd3;
+      border-left: 4px solid var(--rose-600);
+      border-radius: var(--radius-md);
+      margin-bottom: 22px;
+      color: var(--rose-700);
+    }
+
+    .alert-banner.hidden {
+      display: none;
+    }
+
+    .alert-banner-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .alert-banner-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--rose-700);
+    }
+
+    .alert-banner-desc {
+      font-size: 0.84rem;
+      color: #881337;
+      margin-top: 2px;
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: var(--white);
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald-700);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy-700);
+      border-color: var(--slate-300);
+    }
+
+    .btn-outline:hover {
+      background: var(--slate-50);
+      border-color: var(--slate-400);
+    }
+
+    .btn-rose-soft {
+      background: var(--white);
+      color: var(--rose-700);
+      border-color: #fda4af;
+    }
+
+    .btn-rose-soft:hover {
+      background: var(--rose-100);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
+
+    /* ===== KPI Cards Grid ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      letter-spacing: -0.02em;
+      margin: 4px 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--slate-500);
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.navy { background: #e0e7ff; color: #1e3a8a; }
+    .kpi-icon.emerald { background: var(--emerald-100); color: var(--emerald-700); }
+    .kpi-icon.rose { background: var(--rose-100); color: var(--rose-700); }
+    .kpi-icon.amber { background: var(--amber-100); color: var(--amber-700); }
+
+    /* ===== Cards & Split Grid ===== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--slate-500);
+    }
+
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    /* ===== Class Progress List ===== */
+    .class-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .class-progress-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+    }
+
+    .class-progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .class-meta-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .class-meta-sub {
+      font-size: 0.76rem;
+      color: var(--slate-500);
+    }
+
+    .progress-track {
+      height: 8px;
+      width: 100%;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.high { background: var(--emerald-600); }
+    .progress-fill.mid { background: var(--amber-600); }
+    .progress-fill.low { background: var(--rose-600); }
+    .progress-fill.none { background: var(--slate-400); }
+
+    .class-progress-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--slate-600);
+    }
+
+    /* ===== Tables ===== */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.86rem;
+    }
+
+    thead th {
+      background: var(--slate-50);
+      color: var(--slate-600);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--navy-800);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* ===== Status Badges ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .badge-present { background: var(--emerald-100); color: var(--emerald-700); }
+    .badge-absent { background: var(--rose-100); color: var(--rose-700); }
+    .badge-late { background: var(--amber-100); color: var(--amber-700); }
+    .badge-excused { background: var(--sky-100); color: var(--sky-700); }
+    .badge-neutral { background: var(--slate-200); color: var(--slate-600); }
+
+    /* ===== Toolbar & Form Controls ===== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input,
+    .select {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--navy-900);
+      font-size: 0.86rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .input:focus,
+    .select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 220px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      pointer-events: none;
+    }
+
+    .search-box .input {
+      width: 100%;
+      padding-left: 34px;
+    }
+
+    /* ===== Mark Attendance Status Pills ===== */
+    .class-info-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--accent-soft);
+      border-bottom: 1px solid #dbeafe;
+      font-size: 0.84rem;
+      color: var(--navy-800);
+    }
+
+    .pill-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-600);
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all var(--transition);
+    }
+
+    .status-pill:hover {
+      border-color: var(--slate-400);
+    }
+
+    .status-pill.active[data-status="present"] {
+      background: var(--emerald-600);
+      border-color: var(--emerald-600);
+      color: var(--white);
+    }
+
+    .status-pill.active[data-status="absent"] {
+      background: var(--rose-600);
+      border-color: var(--rose-600);
+      color: var(--white);
+    }
+
+    .status-pill.active[data-status="late"] {
+      background: var(--amber-600);
+      border-color: var(--amber-600);
+      color: var(--white);
+    }
+
+    .status-pill.active[data-status="excused"] {
+      background: var(--sky-700);
+      border-color: var(--sky-700);
+      color: var(--white);
+    }
+
+    .remarks-input {
+      height: 32px;
+      width: 100%;
+      min-width: 160px;
+      padding: 0 10px;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--navy-800);
+      background: var(--slate-50);
+    }
+
+    .remarks-input:focus {
+      outline: none;
+      background: var(--white);
+      border-color: var(--accent);
+    }
+
+    .mark-footer {
+      padding: 16px 20px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== Modal ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .modal-close {
+      border: 0;
+      background: transparent;
+      color: var(--slate-500);
+      font-size: 1.35rem;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ===== Toast ===== */
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.86rem;
+      font-weight: 500;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.success { border-left: 4px solid var(--emerald-600); }
+    .toast.error { border-left: 4px solid var(--rose-600); }
+
+    /* ===== Footer ===== */
+    .app-footer {
+      padding: 16px 28px;
+      border-top: 1px solid var(--slate-200);
+      background: var(--white);
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ===== Sidebar Overlay (Mobile) ===== */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 35;
+    }
+
+    /* ===== Print Styles ===== */
+    @media print {
+      .sidebar,
+      .topbar,
+      .no-print,
+      .app-footer,
+      .toast-stack {
+        display: none !important;
+      }
+
+      .main-content {
+        padding: 0;
+      }
+
+      .card {
+        border: 1px solid #cbd5e1;
+        box-shadow: none;
+      }
+    }
+
+    /* ===== Responsive Breakpoints ===== */
+    @media (max-width: 1120px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .topbar,
+      .main-content {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ===== Sidebar Overlay ===== -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- ===== Sidebar Navigation ===== -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-crest" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Commander Public School</div>
+          <div class="brand-subtitle">Attendance Portal</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Academic Operations</div>
+        <button type="button" class="nav-btn active" data-tab="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Mark Attendance</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="directory">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Students Directory</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="reports">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>Reports &amp; Alerts</span>
+          <span id="navAlertCount" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="term-pill">
+          <span>Session</span>
+          <strong>2026–2027</strong>
+        </div>
+        <button type="button" id="resetDataBtn" class="reset-link">Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- ===== Workspace Column ===== -->
+    <div class="workspace">
+      <!-- ===== Top Header ===== -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menuToggle" class="menu-toggle" aria-label="Toggle menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-heading">Attendance Overview</h1>
+            <p id="pageSubtitle" class="page-subheading">Daily monitoring across Grades 6–10</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="date-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="todayLabel"></span>
+          </div>
+          <div class="user-chip">
+            <div class="user-avatar">AD</div>
+            <span class="user-name">Academic Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== Main Content ===== -->
+      <main class="main-content">
+        <!-- ===== Tab 1: Dashboard ===== -->
+        <section id="tab-dashboard" class="tab-panel active" aria-labelledby="pageTitle">
+          <div id="lowAttendanceBanner" class="alert-banner">
+            <div class="alert-banner-info">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <div>
+                <div class="alert-banner-title" id="bannerTitle">Low Attendance Alert (&lt;75%)</div>
+                <div class="alert-banner-desc" id="bannerDesc">Checking student attendance thresholds...</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-rose-soft btn-sm" id="viewAlertsBtn">View Flagged Students</button>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div>
+                <div class="kpi-label">Total Students</div>
+                <div class="kpi-value" id="kpiTotalStudents">0</div>
+                <div class="kpi-sub" id="kpiTotalClasses">Across 5 active sections</div>
+              </div>
+              <div class="kpi-icon navy" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div>
+                <div class="kpi-label">Present Today</div>
+                <div class="kpi-value" id="kpiPresentToday">0</div>
+                <div class="kpi-sub" id="kpiMarkedSub">0 classes marked today</div>
+              </div>
+              <div class="kpi-icon emerald" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div>
+                <div class="kpi-label">Absent / Late</div>
+                <div class="kpi-value" id="kpiAbsentLate">0</div>
+                <div class="kpi-sub" id="kpiExcusedSub">0 excused today</div>
+              </div>
+              <div class="kpi-icon rose" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="15" y1="9" x2="9" y2="15"/>
+                  <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div>
+                <div class="kpi-label">Attendance Rate</div>
+                <div class="kpi-value" id="kpiRate">0%</div>
+                <div class="kpi-sub">Based on today's marked rolls</div>
+              </div>
+              <div class="kpi-icon amber" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="20" x2="18" y2="10"/>
+                  <line x1="12" y1="20" x2="12" y2="4"/>
+                  <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Class-wise Progress Card -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Class-wise Daily Status</h2>
+                  <p class="card-subtitle">Today's roll completion by section</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="quickMarkBtn">Mark Pending</button>
+              </div>
+              <div class="card-body">
+                <div id="classProgressList" class="class-progress-list"></div>
+              </div>
+            </section>
+
+            <!-- Recent Activity Table Card -->
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Attendance Activity</h2>
+                  <p class="card-subtitle">Latest recorded entries &amp; exceptions</p>
+                </div>
+                <span class="badge badge-neutral" id="recentCountBadge">0 entries</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Class</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentActivityBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== Tab 2: Mark Attendance ===== -->
+        <section id="tab-mark" class="tab-panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="field-group">
+                <label class="field-label" for="markClassSelect">Class &amp; Section</label>
+                <select id="markClassSelect" class="select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="markDateInput">Attendance Date</label>
+                <input id="markDateInput" type="date" class="input">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="markSearchInput">Search Student</label>
+                <div class="search-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <input id="markSearchInput" type="search" class="input" placeholder="Name, roll #, or ID...">
+                </div>
+              </div>
+            </div>
+
+            <div class="toolbar-group">
+              <button type="button" id="markAllPresentBtn" class="btn btn-outline">Mark All Present</button>
+              <button type="button" id="saveAttendanceBtn" class="btn btn-emerald">Save Attendance</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="class-info-strip">
+              <div id="markClassMeta"></div>
+              <div id="markSummaryCounts" class="pill-group"></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll #</th>
+                    <th>Admission #</th>
+                    <th>Student Name</th>
+                    <th>Attendance Status</th>
+                    <th>Remarks (Optional)</th>
+                  </tr>
+                </thead>
+                <tbody id="markTableBody"></tbody>
+              </table>
+            </div>
+            <div class="mark-footer">
+              <span class="card-subtitle" id="markSaveHint">Changes are staged until you click Save Attendance.</span>
+              <button type="button" id="saveAttendanceFooterBtn" class="btn btn-emerald">Save Attendance</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Tab 3: Students Directory ===== -->
+        <section id="tab-directory" class="tab-panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input id="dirSearchInput" type="search" class="input" placeholder="Search student or guardian...">
+              </div>
+              <select id="dirClassFilter" class="select" aria-label="Filter by class">
+                <option value="all">All Classes</option>
+              </select>
+            </div>
+            <button type="button" id="openAddStudentBtn" class="btn btn-primary">+ Add Student</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Student Enrolment Register</h2>
+                <p class="card-subtitle" id="dirCountSubtitle">Showing 0 students</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Roll #</th>
+                    <th>Admission #</th>
+                    <th>Full Name</th>
+                    <th>Class</th>
+                    <th>Guardian &amp; Contact</th>
+                    <th>Overall Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="directoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Tab 4: Reports & Alerts ===== -->
+        <section id="tab-reports" class="tab-panel">
+          <div class="toolbar no-print">
+            <div class="toolbar-group">
+              <select id="reportClassFilter" class="select" aria-label="Filter report by class">
+                <option value="all">All Classes</option>
+              </select>
+              <select id="reportHealthFilter" class="select" aria-label="Filter by attendance threshold">
+                <option value="all">All Standing</option>
+                <option value="alert">Low Attendance (&lt; 75%)</option>
+                <option value="warning">Watchlist (75% – 89%)</option>
+                <option value="good">Good Standing (90%+)</option>
+              </select>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" id="exportCsvBtn" class="btn btn-outline">Export CSV</button>
+              <button type="button" id="printReportBtn" class="btn btn-primary">Print Report</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Student Attendance Percentage Breakdown</h2>
+                <p class="card-subtitle" id="reportSummarySub">Cumulative academic attendance across recorded school days</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Admission #</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Days Marked</th>
+                    <th>Present</th>
+                    <th>Late</th>
+                    <th>Excused</th>
+                    <th>Absent</th>
+                    <th>Attendance %</th>
+                    <th>Standing</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===== Footer ===== -->
+      <footer class="app-footer">
+        <span>Commander Public School — Campus Attendance Management System</span>
+        <span>Data persisted locally in browser storage</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== Add Student Modal ===== -->
+  <div id="addStudentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addStudentTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="addStudentTitle" class="modal-title">Register New Student</h2>
+        <button type="button" id="closeAddStudentBtn" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="addStudentForm">
+        <div class="modal-body">
+          <div class="field-group">
+            <label class="field-label" for="stuNameInput">Full Name</label>
+            <input id="stuNameInput" class="input" type="text" required placeholder="e.g., Hamza Siddiqui">
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="stuClassInput">Class &amp; Section</label>
+              <select id="stuClassInput" class="select" required></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="stuRollInput">Roll Number</label>
+              <input id="stuRollInput" class="input" type="number" min="1" required>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="stuAdmInput">Admission Number</label>
+            <input id="stuAdmInput" class="input" type="text" required placeholder="e.g., CPS-2026-0607">
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="stuGuardianInput">Guardian Name</label>
+              <input id="stuGuardianInput" class="input" type="text" required placeholder="e.g., Kamran Siddiqui">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="stuPhoneInput">Guardian Phone</label>
+              <input id="stuPhoneInput" class="input" type="tel" required placeholder="0300-1234567">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelAddStudentBtn" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Toast Notifications ===== -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "cps_attendance_ms_v1";
+
+      const SEED_CLASSES = [
+        { id: 1, name: "Grade 6", section: "A", classTeacher: "Ms. Ayesha Siddiqui", roomNumber: "Room 101" },
+        { id: 2, name: "Grade 7", section: "A", classTeacher: "Mr. Tariq Mahmood", roomNumber: "Room 104" },
+        { id: 3, name: "Grade 8", section: "A", classTeacher: "Ms. Farah Naz", roomNumber: "Room 201" },
+        { id: 4, name: "Grade 9", section: "A", classTeacher: "Mr. Salman Qureshi", roomNumber: "Room 205" },
+        { id: 5, name: "Grade 10", section: "A", classTeacher: "Mrs. Nadia Hassan", roomNumber: "Room 302" }
+      ];
+
+      const SEED_STUDENTS_BY_CLASS = [
+        [
+          ["CPS-2026-0601", "Zainab Malik", 1, "Kamran Malik", "0300-4112201"],
+          ["CPS-2026-0602", "Hamza Tariq", 2, "Tariq Javed", "0301-4112202"],
+          ["CPS-2026-0603", "Amina Sheikh", 3, "Sajid Sheikh", "0302-4112203"],
+          ["CPS-2026-0604", "Bilal Ahmed", 4, "Nadeem Ahmed", "0303-4112204"],
+          ["CPS-2026-0605", "Hira Fatima", 5, "Imran Raza", "0304-4112205"],
+          ["CPS-2026-0606", "Usman Ghani", 6, "Ghaniur Rehman", "0305-4112206"]
+        ],
+        [
+          ["CPS-2026-0701", "Mariam Yousaf", 1, "Yousaf Khan", "0300-5223301"],
+          ["CPS-2026-0702", "Saad Abdullah", 2, "Abdullah Baig", "0301-5223302"],
+          ["CPS-2026-0703", "Ayesha Noor", 3, "Zahid Noor", "0302-5223303"],
+          ["CPS-2026-0704", "Daniyal Mirza", 4, "Asif Mirza", "0303-5223304"],
+          ["CPS-2026-0705", "Sanaullah Khan", 5, "Habib Khan", "0304-5223305"],
+          ["CPS-2026-0706", "Laiba Aslam", 6, "Muhammad Aslam", "0305-5223306"]
+        ],
+        [
+          ["CPS-2026-0801", "Omar Farooq", 1, "Farooq Azam", "0300-6334401"],
+          ["CPS-2026-0802", "Fatima Zahra", 2, "Syed Ali", "0301-6334402"],
+          ["CPS-2026-0803", "Hassan Raza", 3, "Raza Hussain", "0302-6334403"],
+          ["CPS-2026-0804", "Mahnoor Iqbal", 4, "Javed Iqbal", "0303-6334404"],
+          ["CPS-2026-0805", "Taha Siddiqui", 5, "Waseem Siddiqui", "0304-6334405"],
+          ["CPS-2026-0806", "Khadija Anwar", 6, "Anwarul Haq", "0305-6334406"]
+        ],
+        [
+          ["CPS-2026-0901", "Ali Haider", 1, "Shabir Hussain", "0300-7445501"],
+          ["CPS-2026-0902", "Eman Fatima", 2, "Rizwan Akhtar", "0301-7445502"],
+          ["CPS-2026-0903", "Zohaib Hassan", 3, "Hassan Nawaz", "0302-7445503"],
+          ["CPS-2026-0904", "Noorul Ain", 4, "Saeed Ahmed", "0303-7445504"],
+          ["CPS-2026-0905", "Rayyan Butt", 5, "Faisal Butt", "0304-7445505"],
+          ["CPS-2026-0906", "Minahil Shah", 6, "Tariq Shah", "0305-7445506"]
+        ],
+        [
+          ["CPS-2026-1001", "Abdullah Khalid", 1, "Khalid Mehmood", "0300-8556601"],
+          ["CPS-2026-1002", "Iqra Aziz", 2, "Abdul Aziz", "0301-8556602"],
+          ["CPS-2026-1003", "Shahzaib Malik", 3, "Tariq Malik", "0302-8556603"],
+          ["CPS-2026-1004", "Hafsa Jamil", 4, "Jamil Ahmed", "0303-8556604"],
+          ["CPS-2026-1005", "Muaz Bin Tariq", 5, "Tariq Saeed", "0304-8556605"],
+          ["CPS-2026-1006", "Areesha Nadeem", 6, "Nadeem Akram", "0305-8556606"]
+        ]
+      ];
+
+      function formatIsoDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function getRecentSchoolDays(refDate, count) {
+        const days = [];
+        const cursor = new Date(refDate.getTime());
+        cursor.setDate(cursor.getDate() - 1);
+        while (days.length < count) {
+          const dow = cursor.getDay();
+          if (dow !== 0 && dow !== 6) {
+            days.push(formatIsoDate(cursor));
+          }
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        days.reverse();
+        return days;
+      }
+
+      const TODAY_STR = formatIsoDate(new Date());
+
+      function buildSeedState() {
+        const students = [];
+        let sid = 1;
+        SEED_CLASSES.forEach(function (cls, idx) {
+          SEED_STUDENTS_BY_CLASS[idx].forEach(function (row) {
+            students.push({
+              id: sid++,
+              admissionNo: row[0],
+              fullName: row[1],
+              rollNo: row[2],
+              classId: cls.id,
+              guardianName: row[3],
+              guardianPhone: row[4]
+            });
+          });
+        });
+
+        const records = [];
+        const pastDays = getRecentSchoolDays(new Date(), 9);
+        const nowTime = "08:30 AM";
+
+        pastDays.forEach(function (dayStr, dayIdx) {
+          students.forEach(function (stu, studentIdx) {
+            let status = "present";
+            let remarks = "";
+            if ((studentIdx === 3 || studentIdx === 16) && dayIdx % 3 === 1) {
+              status = "absent";
+              remarks = "Uninformed absence";
+            } else if ((studentIdx === 3 || studentIdx === 16) && dayIdx % 4 === 0) {
+              status = "excused";
+              remarks = "Medical note submitted";
+            } else if ((studentIdx + dayIdx) % 17 === 0) {
+              status = "absent";
+              remarks = "Family leave";
+            } else if ((studentIdx + dayIdx) % 13 === 0) {
+              status = "late";
+              remarks = "Arrived 10 mins late";
+            } else if ((studentIdx + dayIdx) % 23 === 0) {
+              status = "excused";
+              remarks = "School sports event";
+            }
+
+            records.push({
+              studentId: stu.id,
+              classId: stu.classId,
+              date: dayStr,
+              status: status,
+              remarks: remarks,
+              updatedAt: dayStr + " " + nowTime
+            });
+          });
+        });
+
+        // Mark first 3 classes for today so Grades 9-A and 10-A stay ready to mark
+        students.forEach(function (stu, studentIdx) {
+          if (stu.classId > 3) return;
+          let status = "present";
+          let remarks = "";
+          if (studentIdx === 3) {
+            status = "absent";
+            remarks = "Parent called - fever";
+          } else if (studentIdx === 10) {
+            status = "late";
+            remarks = "School bus delayed";
+          } else if (studentIdx === 14) {
+            status = "excused";
+            remarks = "Inter-school debate";
+          }
+          records.push({
+            studentId: stu.id,
+            classId: stu.classId,
+            date: TODAY_STR,
+            status: status,
+            remarks: remarks,
+            updatedAt: TODAY_STR + " 08:45 AM"
+          });
+        });
+
+        return {
+          classes: SEED_CLASSES.slice(),
+          students: students,
+          records: records
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.classes) && Array.isArray(parsed.students) && Array.isArray(parsed.records)) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // Fall back to fresh seed state
+        }
+        const seeded = buildSeedState();
+        saveState(seeded);
+        return seeded;
+      }
+
+      function saveState(nextState) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      let state = loadState();
+      let activeTab = "dashboard";
+      let draftMark = {}; // { studentId: { status, remarks } }
+
+      // DOM References
+      const sidebar = document.getElementById("sidebar");
+      const sidebarOverlay = document.getElementById("sidebarOverlay");
+      const menuToggle = document.getElementById("menuToggle");
+      const pageTitle = document.getElementById("pageTitle");
+      const pageSubtitle = document.getElementById("pageSubtitle");
+      const todayLabel = document.getElementById("todayLabel");
+
+      const markClassSelect = document.getElementById("markClassSelect");
+      const markDateInput = document.getElementById("markDateInput");
+      const markSearchInput = document.getElementById("markSearchInput");
+      const markTableBody = document.getElementById("markTableBody");
+      const markClassMeta = document.getElementById("markClassMeta");
+      const markSummaryCounts = document.getElementById("markSummaryCounts");
+      const markSaveHint = document.getElementById("markSaveHint");
+
+      const dirSearchInput = document.getElementById("dirSearchInput");
+      const dirClassFilter = document.getElementById("dirClassFilter");
+      const directoryTableBody = document.getElementById("directoryTableBody");
+      const dirCountSubtitle = document.getElementById("dirCountSubtitle");
+
+      const reportClassFilter = document.getElementById("reportClassFilter");
+      const reportHealthFilter = document.getElementById("reportHealthFilter");
+      const reportsTableBody = document.getElementById("reportsTableBody");
+      const reportSummarySub = document.getElementById("reportSummarySub");
+
+      const addStudentModal = document.getElementById("addStudentModal");
+      const addStudentForm = document.getElementById("addStudentForm");
+      const stuClassInput = document.getElementById("stuClassInput");
+      const stuRollInput = document.getElementById("stuRollInput");
+      const stuAdmInput = document.getElementById("stuAdmInput");
+
+      function escapeHtml(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getClassById(classId) {
+        return state.classes.find(function (c) { return c.id === Number(classId); });
+      }
+
+      function getStudentById(studentId) {
+        return state.students.find(function (s) { return s.id === Number(studentId); });
+      }
+
+      function formatClassName(cls) {
+        return cls ? cls.name + "-" + cls.section : "Unknown";
+      }
+
+      function showToast(message, type) {
+        const stack = document.getElementById("toastStack");
+        const el = document.createElement("div");
+        el.className = "toast " + (type || "success");
+        el.textContent = message;
+        stack.appendChild(el);
+        setTimeout(function () {
+          el.remove();
+        }, 3200);
+      }
+
+      function computeStudentStats(studentId) {
+        const stuRecords = state.records.filter(function (r) { return r.studentId === studentId; });
+        const total = stuRecords.length;
+        let present = 0;
+        let late = 0;
+        let excused = 0;
+        let absent = 0;
+
+        stuRecords.forEach(function (r) {
+          if (r.status === "present") present++;
+          else if (r.status === "late") late++;
+          else if (r.status === "excused") excused++;
+          else if (r.status === "absent") absent++;
+        });
+
+        // Present, Late, and Excused count as attended for standing percentage
+        const attended = present + late + excused;
+        const pct = total > 0 ? Math.round((attended / total) * 100) : 100;
+        return { total: total, present: present, late: late, excused: excused, absent: absent, pct: pct };
+      }
+
+      function getLowAttendanceStudents() {
+        return state.students
+          .map(function (stu) {
+            const stats = computeStudentStats(stu.id);
+            return { student: stu, stats: stats };
+          })
+          .filter(function (item) {
+            return item.stats.total > 0 && item.stats.pct < 75;
+          })
+          .sort(function (a, b) { return a.stats.pct - b.stats.pct; });
+      }
+
+      function populateClassSelects() {
+        const classOptionsHtml = state.classes.map(function (cls) {
+          return '<option value="' + cls.id + '">' + escapeHtml(formatClassName(cls) + " — " + cls.classTeacher) + "</option>";
+        }).join("");
+
+        const prevMark = markClassSelect.value;
+        markClassSelect.innerHTML = classOptionsHtml;
+        if (prevMark) markClassSelect.value = prevMark;
+        else markClassSelect.value = "4"; // Default to Grade 9-A ready to mark
+
+        const filterHtml = '<option value="all">All Classes</option>' + state.classes.map(function (cls) {
+          return '<option value="' + cls.id + '">' + escapeHtml(formatClassName(cls)) + "</option>";
+        }).join("");
+
+        const prevDir = dirClassFilter.value || "all";
+        dirClassFilter.innerHTML = filterHtml;
+        dirClassFilter.value = prevDir;
+
+        const prevRep = reportClassFilter.value || "all";
+        reportClassFilter.innerHTML = filterHtml;
+        reportClassFilter.value = prevRep;
+
+        stuClassInput.innerHTML = state.classes.map(function (cls) {
+          return '<option value="' + cls.id + '">' + escapeHtml(formatClassName(cls)) + "</option>";
+        }).join("");
+      }
+
+      /* ===== Tab Navigation ===== */
+      const TAB_META = {
+        dashboard: ["Attendance Overview", "Daily monitoring across Grades 6–10"],
+        mark: ["Mark Daily Attendance", "Quick roll-call with instant status updates"],
+        directory: ["Students Directory", "Enrolled students, guardians, and cumulative attendance"],
+        reports: ["Reports & Alerts", "Attendance percentages, threshold flags, and CSV/Print exports"]
+      };
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach(function (panel) {
+          panel.classList.toggle("active", panel.id === "tab-" + tabName);
+        });
+        const meta = TAB_META[tabName] || TAB_META.dashboard;
+        pageTitle.textContent = meta[0];
+        pageSubtitle.textContent = meta[1];
+
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("open");
+
+        if (tabName === "dashboard") renderDashboard();
+        if (tabName === "mark") {
+          loadDraftForSelection();
+          renderMarkTable();
+        }
+        if (tabName === "directory") renderDirectory();
+        if (tabName === "reports") renderReports();
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      menuToggle.addEventListener("click", function () {
+        sidebar.classList.toggle("open");
+        sidebarOverlay.classList.toggle("open");
+      });
+
+      sidebarOverlay.addEventListener("click", function () {
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("open");
+      });
+
+      /* ===== Render Dashboard ===== */
+      function renderDashboard() {
+        const totalStudents = state.students.length;
+        const todayRecords = state.records.filter(function (r) { return r.date === TODAY_STR; });
+
+        let presentToday = 0;
+        let absentToday = 0;
+        let lateToday = 0;
+        let excusedToday = 0;
+        const markedClassesSet = new Set();
+
+        todayRecords.forEach(function (r) {
+          markedClassesSet.add(r.classId);
+          if (r.status === "present") presentToday++;
+          else if (r.status === "absent") absentToday++;
+          else if (r.status === "late") lateToday++;
+          else if (r.status === "excused") excusedToday++;
+        });
+
+        const markedTotal = todayRecords.length;
+        const rate = markedTotal > 0 ? Math.round(((presentToday + lateToday + excusedToday) / markedTotal) * 100) : 0;
+
+        document.getElementById("kpiTotalStudents").textContent = totalStudents;
+        document.getElementById("kpiTotalClasses").textContent = "Across " + state.classes.length + " active sections";
+        document.getElementById("kpiPresentToday").textContent = presentToday;
+        document.getElementById("kpiMarkedSub").textContent = markedClassesSet.size + " of " + state.classes.length + " classes marked today";
+        document.getElementById("kpiAbsentLate").textContent = absentToday + lateToday;
+        document.getElementById("kpiExcusedSub").textContent = excusedToday + " excused today";
+        document.getElementById("kpiRate").textContent = rate + "%";
+
+        // Low attendance alert banner
+        const flagged = getLowAttendanceStudents();
+        document.getElementById("navAlertCount").textContent = flagged.length;
+        const banner = document.getElementById("lowAttendanceBanner");
+        if (flagged.length === 0) {
+          banner.classList.add("hidden");
+        } else {
+          banner.classList.remove("hidden");
+          const namesPreview = flagged.slice(0, 3).map(function (item) {
+            const cls = getClassById(item.student.classId);
+            return item.student.fullName + " (" + formatClassName(cls) + ", " + item.stats.pct + "%)";
+          }).join(" • ");
+          document.getElementById("bannerTitle").textContent =
+            flagged.length + " Student" + (flagged.length > 1 ? "s" : "") + " Below 75% Attendance Threshold";
+          document.getElementById("bannerDesc").textContent = namesPreview + (flagged.length > 3 ? " and more..." : "");
+        }
+
+        // Class progress list
+        const progressHtml = state.classes.map(function (cls) {
+          const classStudents = state.students.filter(function (s) { return s.classId === cls.id; });
+          const classToday = todayRecords.filter(function (r) { return r.classId === cls.id; });
+          const classAttended = classToday.filter(function (r) {
+            return r.status === "present" || r.status === "late" || r.status === "excused";
+          }).length;
+          const isMarked = classToday.length > 0;
+          const pct = isMarked ? Math.round((classAttended / classToday.length) * 100) : 0;
+          const fillClass = !isMarked ? "none" : (pct >= 90 ? "high" : (pct >= 75 ? "mid" : "low"));
+
+          return (
+            '<div class="class-progress-item">' +
+              '<div class="class-progress-top">' +
+                '<div>' +
+                  '<div class="class-meta-title">' + escapeHtml(formatClassName(cls)) + " &middot; " + escapeHtml(cls.roomNumber) + "</div>" +
+                  '<div class="class-meta-sub">' + escapeHtml(cls.classTeacher) + " &middot; " + classStudents.length + " students</div>" +
+                "</div>" +
+                (isMarked
+                  ? '<span class="badge ' + (pct >= 75 ? "badge-present" : "badge-absent") + '">' + pct + "% Today</span>"
+                  : '<button type="button" class="btn btn-outline btn-sm quick-mark-class" data-class-id="' + cls.id + '">Mark Roll</button>'
+                ) +
+              "</div>" +
+              '<div class="progress-track"><div class="progress-fill ' + fillClass + '" style="width:' + (isMarked ? pct : 0) + '%"></div></div>' +
+              '<div class="class-progress-foot">' +
+                "<span>" + (isMarked ? (classAttended + " / " + classToday.length + " attended") : "Pending roll call for today") + "</span>" +
+                "<span>" + (isMarked ? "Completed" : "Not marked") + "</span>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+
+        document.getElementById("classProgressList").innerHTML = progressHtml;
+
+        document.querySelectorAll(".quick-mark-class").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            markClassSelect.value = btn.getAttribute("data-class-id");
+            markDateInput.value = TODAY_STR;
+            switchTab("mark");
+          });
+        });
+
+        // Recent activity (prioritize non-present or latest today records)
+        const sortedRecent = state.records.slice().sort(function (a, b) {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          const aScore = a.status === "present" ? 0 : 1;
+          const bScore = b.status === "present" ? 0 : 1;
+          return bScore - aScore;
+        }).slice(0, 10);
+
+        document.getElementById("recentCountBadge").textContent = sortedRecent.length + " latest";
+        document.getElementById("recentActivityBody").innerHTML = sortedRecent.map(function (rec) {
+          const stu = getStudentById(rec.studentId);
+          const cls = getClassById(rec.classId);
+          return (
+            "<tr>" +
+              "<td><strong>" + escapeHtml(stu ? stu.fullName : "Unknown") + "</strong><br><span class=\"card-subtitle\">" + escapeHtml(stu ? stu.admissionNo : "") + "</span></td>" +
+              "<td>" + escapeHtml(formatClassName(cls)) + "</td>" +
+              "<td>" + escapeHtml(rec.date) + "</td>" +
+              '<td><span class="badge badge-' + escapeHtml(rec.status) + '">' + escapeHtml(rec.status) + "</span></td>" +
+              "<td>" + escapeHtml(rec.remarks || "—") + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      document.getElementById("viewAlertsBtn").addEventListener("click", function () {
+        reportHealthFilter.value = "alert";
+        switchTab("reports");
+      });
+
+      document.getElementById("quickMarkBtn").addEventListener("click", function () {
+        const pendingClass = state.classes.find(function (cls) {
+          return !state.records.some(function (r) { return r.classId === cls.id && r.date === TODAY_STR; });
+        });
+        markClassSelect.value = String(pendingClass ? pendingClass.id : 1);
+        markDateInput.value = TODAY_STR;
+        switchTab("mark");
+      });
+
+      /* ===== Mark Attendance Logic ===== */
+      function loadDraftForSelection() {
+        const classId = Number(markClassSelect.value);
+        const dateStr = markDateInput.value || TODAY_STR;
+        const students = state.students.filter(function (s) { return s.classId === classId; });
+        draftMark = {};
+
+        students.forEach(function (stu) {
+          const existing = state.records.find(function (r) {
+            return r.studentId === stu.id && r.date === dateStr;
+          });
+          draftMark[stu.id] = {
+            status: existing ? existing.status : "present",
+            remarks: existing ? existing.remarks : ""
+          };
+        });
+      }
+
+      function updateMarkSummary() {
+        const counts = { present: 0, absent: 0, late: 0, excused: 0 };
+        Object.keys(draftMark).forEach(function (id) {
+          const st = draftMark[id].status;
+          if (counts[st] !== undefined) counts[st]++;
+        });
+
+        markSummaryCounts.innerHTML =
+          '<span class="badge badge-present">Present: ' + counts.present + "</span>" +
+          '<span class="badge badge-absent">Absent: ' + counts.absent + "</span>" +
+          '<span class="badge badge-late">Late: ' + counts.late + "</span>" +
+          '<span class="badge badge-excused">Excused: ' + counts.excused + "</span>";
+      }
+
+      function renderMarkTable() {
+        const classId = Number(markClassSelect.value);
+        const dateStr = markDateInput.value || TODAY_STR;
+        const cls = getClassById(classId);
+        const query = markSearchInput.value.trim().toLowerCase();
+
+        const hasSaved = state.records.some(function (r) {
+          return r.classId === classId && r.date === dateStr;
+        });
+
+        markClassMeta.innerHTML =
+          "<strong>" + escapeHtml(formatClassName(cls)) + "</strong> &bull; Teacher: " +
+          escapeHtml(cls ? cls.classTeacher : "") + " &bull; " +
+          escapeHtml(cls ? cls.roomNumber : "") + " &bull; " +
+          (hasSaved ? '<span class="badge badge-present">Saved for ' + escapeHtml(dateStr) + "</span>" : '<span class="badge badge-late">Unmarked for ' + escapeHtml(dateStr) + "</span>");
+
+        const students = state.students
+          .filter(function (s) { return s.classId === classId; })
+          .filter(function (s) {
+            if (!query) return true;
+            return (
+              s.fullName.toLowerCase().includes(query) ||
+              s.admissionNo.toLowerCase().includes(query) ||
+              String(s.rollNo).includes(query)
+            );
+          })
+          .sort(function (a, b) { return a.rollNo - b.rollNo; });
+
+        if (students.length === 0) {
+          markTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--slate-500);">No matching students found in this section.</td></tr>';
+          updateMarkSummary();
+          return;
+        }
+
+        const statuses = ["present", "absent", "late", "excused"];
+        markTableBody.innerHTML = students.map(function (stu) {
+          const entry = draftMark[stu.id] || { status: "present", remarks: "" };
+          const pillsHtml = statuses.map(function (st) {
+            const label = st.charAt(0).toUpperCase() + st.slice(1);
+            return '<button type="button" class="status-pill' + (entry.status === st ? " active" : "") + '" data-student-id="' + stu.id + '" data-status="' + st + '">' + label + "</button>";
+          }).join("");
+
+          return (
+            "<tr>" +
+              "<td><strong>#" + String(stu.rollNo).padStart(2, "0") + "</strong></td>" +
+              "<td>" + escapeHtml(stu.admissionNo) + "</td>" +
+              "<td><strong>" + escapeHtml(stu.fullName) + "</strong></td>" +
+              '<td><div class="pill-group">' + pillsHtml + "</div></td>" +
+              '<td><input type="text" class="remarks-input" data-remarks-id="' + stu.id + '" value="' + escapeHtml(entry.remarks) + '" placeholder="Add note (optional)"></td>' +
+            "</tr>"
+          );
+        }).join("");
+
+        updateMarkSummary();
+      }
+
+      markTableBody.addEventListener("click", function (e) {
+        const pill = e.target.closest(".status-pill");
+        if (!pill) return;
+        const stuId = Number(pill.getAttribute("data-student-id"));
+        const status = pill.getAttribute("data-status");
+        if (!draftMark[stuId]) draftMark[stuId] = { status: "present", remarks: "" };
+        draftMark[stuId].status = status;
+        markSaveHint.textContent = "Unsaved changes ready to persist.";
+        renderMarkTable();
+      });
+
+      markTableBody.addEventListener("input", function (e) {
+        if (!e.target.matches(".remarks-input")) return;
+        const stuId = Number(e.target.getAttribute("data-remarks-id"));
+        if (!draftMark[stuId]) draftMark[stuId] = { status: "present", remarks: "" };
+        draftMark[stuId].remarks = e.target.value;
+        markSaveHint.textContent = "Unsaved changes ready to persist.";
+      });
+
+      markClassSelect.addEventListener("change", function () {
+        loadDraftForSelection();
+        renderMarkTable();
+      });
+
+      markDateInput.addEventListener("change", function () {
+        loadDraftForSelection();
+        renderMarkTable();
+      });
+
+      markSearchInput.addEventListener("input", renderMarkTable);
+
+      document.getElementById("markAllPresentBtn").addEventListener("click", function () {
+        Object.keys(draftMark).forEach(function (stuId) {
+          draftMark[stuId].status = "present";
+        });
+        markSaveHint.textContent = "All students marked Present — click Save Attendance.";
+        renderMarkTable();
+      });
+
+      function persistAttendance() {
+        const classId = Number(markClassSelect.value);
+        const dateStr = markDateInput.value || TODAY_STR;
+        const cls = getClassById(classId);
+        const timestamp = dateStr + " " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        const classStudentIds = new Set(
+          state.students.filter(function (s) { return s.classId === classId; }).map(function (s) { return s.id; })
+        );
+
+        // Remove previous records for this class and date, then insert updated ones
+        state.records = state.records.filter(function (r) {
+          return !(r.date === dateStr && classStudentIds.has(r.studentId));
+        });
+
+        classStudentIds.forEach(function (stuId) {
+          const entry = draftMark[stuId] || { status: "present", remarks: "" };
+          state.records.push({
+            studentId: stuId,
+            classId: classId,
+            date: dateStr,
+            status: entry.status,
+            remarks: (entry.remarks || "").trim(),
+            updatedAt: timestamp
+          });
+        });
+
+        saveState(state);
+        markSaveHint.textContent = "Saved to local storage at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ".";
+        renderMarkTable();
+        renderDashboard();
+        showToast("Attendance saved for " + formatClassName(cls) + " (" + dateStr + ")", "success");
+      }
+
+      document.getElementById("saveAttendanceBtn").addEventListener("click", persistAttendance);
+      document.getElementById("saveAttendanceFooterBtn").addEventListener("click", persistAttendance);
+
+      /* ===== Students Directory Logic ===== */
+      function renderDirectory() {
+        const query = dirSearchInput.value.trim().toLowerCase();
+        const classFilter = dirClassFilter.value;
+
+        const filtered = state.students
+          .filter(function (s) {
+            return classFilter === "all" || s.classId === Number(classFilter);
+          })
+          .filter(function (s) {
+            if (!query) return true;
+            return (
+              s.fullName.toLowerCase().includes(query) ||
+              s.admissionNo.toLowerCase().includes(query) ||
+              s.guardianName.toLowerCase().includes(query) ||
+              s.guardianPhone.toLowerCase().includes(query)
+            );
+          })
+          .sort(function (a, b) {
+            if (a.classId !== b.classId) return a.classId - b.classId;
+            return a.rollNo - b.rollNo;
+          });
+
+        dirCountSubtitle.textContent = "Showing " + filtered.length + " of " + state.students.length + " enrolled students";
+
+        if (filtered.length === 0) {
+          directoryTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--slate-500);">No students match your search criteria.</td></tr>';
+          return;
+        }
+
+        directoryTableBody.innerHTML = filtered.map(function (stu) {
+          const cls = getClassById(stu.classId);
+          const stats = computeStudentStats(stu.id);
+          const badgeClass = stats.pct >= 90 ? "badge-present" : (stats.pct >= 75 ? "badge-late" : "badge-absent");
+          return (
+            "<tr>" +
+              "<td><strong>#" + String(stu.rollNo).padStart(2, "0") + "</strong></td>" +
+              "<td>" + escapeHtml(stu.admissionNo) + "</td>" +
+              "<td><strong>" + escapeHtml(stu.fullName) + "</strong></td>" +
+              "<td>" + escapeHtml(formatClassName(cls)) + "</td>" +
+              "<td>" + escapeHtml(stu.guardianName) + '<br><span class="card-subtitle">' + escapeHtml(stu.guardianPhone) + "</span></td>" +
+              '<td><span class="badge ' + badgeClass + '">' + stats.pct + "% (" + stats.total + "d)</span></td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      dirSearchInput.addEventListener("input", renderDirectory);
+      dirClassFilter.addEventListener("change", renderDirectory);
+
+      // Add Student Modal
+      function suggestStudentIdentifiers() {
+        const classId = Number(stuClassInput.value || 1);
+        const classStudents = state.students.filter(function (s) { return s.classId === classId; });
+        const nextRoll = classStudents.reduce(function (max, s) { return Math.max(max, s.rollNo); }, 0) + 1;
+        const gradeNum = String(classId + 5).padStart(2, "0");
+        stuRollInput.value = String(nextRoll);
+        stuAdmInput.value = "CPS-2026-" + gradeNum + String(nextRoll).padStart(2, "0");
+      }
+
+      document.getElementById("openAddStudentBtn").addEventListener("click", function () {
+        addStudentForm.reset();
+        stuClassInput.value = dirClassFilter.value !== "all" ? dirClassFilter.value : "1";
+        suggestStudentIdentifiers();
+        addStudentModal.classList.add("open");
+      });
+
+      stuClassInput.addEventListener("change", suggestStudentIdentifiers);
+
+      function closeAddStudentModal() {
+        addStudentModal.classList.remove("open");
+      }
+
+      document.getElementById("closeAddStudentBtn").addEventListener("click", closeAddStudentModal);
+      document.getElementById("cancelAddStudentBtn").addEventListener("click", closeAddStudentModal);
+      addStudentModal.addEventListener("click", function (e) {
+        if (e.target === addStudentModal) closeAddStudentModal();
+      });
+
+      addStudentForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const fullName = document.getElementById("stuNameInput").value.trim();
+        const classId = Number(stuClassInput.value);
+        const rollNo = Number(stuRollInput.value);
+        const admissionNo = stuAdmInput.value.trim().toUpperCase();
+        const guardianName = document.getElementById("stuGuardianInput").value.trim();
+        const guardianPhone = document.getElementById("stuPhoneInput").value.trim();
+
+        const duplicateAdm = state.students.some(function (s) {
+          return s.admissionNo.toUpperCase() === admissionNo;
+        });
+        if (duplicateAdm) {
+          showToast("Admission number already exists.", "error");
+          return;
+        }
+
+        const duplicateRoll = state.students.some(function (s) {
+          return s.classId === classId && s.rollNo === rollNo;
+        });
+        if (duplicateRoll) {
+          showToast("Roll number already assigned in this class.", "error");
+          return;
+        }
+
+        const nextId = state.students.reduce(function (max, s) { return Math.max(max, s.id); }, 0) + 1;
+        state.students.push({
+          id: nextId,
+          admissionNo: admissionNo,
+          fullName: fullName,
+          rollNo: rollNo,
+          classId: classId,
+          guardianName: guardianName,
+          guardianPhone: guardianPhone
+        });
+
+        saveState(state);
+        closeAddStudentModal();
+        renderDirectory();
+        renderDashboard();
+        showToast(fullName + " enrolled successfully!", "success");
+      });
+
+      /* ===== Reports & Alerts Logic ===== */
+      function getFilteredReportRows() {
+        const classFilter = reportClassFilter.value;
+        const healthFilter = reportHealthFilter.value;
+
+        return state.students
+          .filter(function (s) {
+            return classFilter === "all" || s.classId === Number(classFilter);
+          })
+          .map(function (stu) {
+            return { student: stu, cls: getClassById(stu.classId), stats: computeStudentStats(stu.id) };
+          })
+          .filter(function (row) {
+            if (healthFilter === "alert") return row.stats.pct < 75;
+            if (healthFilter === "warning") return row.stats.pct >= 75 && row.stats.pct < 90;
+            if (healthFilter === "good") return row.stats.pct >= 90;
+            return true;
+          })
+          .sort(function (a, b) {
+            return a.stats.pct - b.stats.pct;
+          });
+      }
+
+      function renderReports() {
+        const rows = getFilteredReportRows();
+        reportSummarySub.textContent = "Showing " + rows.length + " student attendance records sorted by lowest percentage first";
+
+        if (rows.length === 0) {
+          reportsTableBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--slate-500);">No students match the selected report filter.</td></tr>';
+          return;
+        }
+
+        reportsTableBody.innerHTML = rows.map(function (row) {
+          const st = row.stats;
+          let standingLabel = "Good Standing";
+          let badgeClass = "badge-present";
+          if (st.pct < 75) {
+            standingLabel = "Alert (<75%)";
+            badgeClass = "badge-absent";
+          } else if (st.pct < 90) {
+            standingLabel = "Watchlist";
+            badgeClass = "badge-late";
+          }
+
+          return (
+            "<tr>" +
+              "<td>" + escapeHtml(row.student.admissionNo) + "</td>" +
+              "<td><strong>" + escapeHtml(row.student.fullName) + "</strong></td>" +
+              "<td>" + escapeHtml(formatClassName(row.cls)) + "</td>" +
+              "<td>" + st.total + "</td>" +
+              "<td>" + st.present + "</td>" +
+              "<td>" + st.late + "</td>" +
+              "<td>" + st.excused + "</td>" +
+              "<td>" + st.absent + "</td>" +
+              "<td><strong>" + st.pct + "%</strong></td>" +
+              '<td><span class="badge ' + badgeClass + '">' + standingLabel + "</span></td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      reportClassFilter.addEventListener("change", renderReports);
+      reportHealthFilter.addEventListener("change", renderReports);
+
+      document.getElementById("exportCsvBtn").addEventListener("click", function () {
+        const rows = getFilteredReportRows();
+        const header = ["Admission No", "Student Name", "Class", "Days Marked", "Present", "Late", "Excused", "Absent", "Attendance %"];
+        const lines = [header.join(",")].concat(rows.map(function (r) {
+          return [
+            r.student.admissionNo,
+            '"' + r.student.fullName.replace(/"/g, '""') + '"',
+            formatClassName(r.cls),
+            r.stats.total,
+            r.stats.present,
+            r.stats.late,
+            r.stats.excused,
+            r.stats.absent,
+            r.stats.pct + "%"
+          ].join(",");
+        }));
+
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "CPS_Attendance_Report_" + TODAY_STR + ".csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("CSV report downloaded.", "success");
+      });
+
+      document.getElementById("printReportBtn").addEventListener("click", function () {
+        window.print();
+      });
+
+      /* ===== Reset Demo Data ===== */
+      document.getElementById("resetDataBtn").addEventListener("click", function () {
+        state = buildSeedState();
+        saveState(state);
+        populateClassSelects();
+        markDateInput.value = TODAY_STR;
+        loadDraftForSelection();
+        renderDashboard();
+        if (activeTab === "mark") renderMarkTable();
+        if (activeTab === "directory") renderDirectory();
+        if (activeTab === "reports") renderReports();
+        showToast("Demo data restored to initial state.", "success");
+      });
+
+      /* ===== Initial Boot ===== */
+      todayLabel.textContent = new Date().toLocaleDateString("en-PK", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+      populateClassSelects();
+      markDateInput.value = TODAY_STR;
+      loadDraftForSelection();
+      renderDashboard();
+    })();
+  </script>
+</body>
+</html>

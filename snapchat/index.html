@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snapchat Web — Camera, Chat &amp; Spotlight</title>
+  <style>
+    /* ===== Design Tokens & Reset ===== */
+    :root {
+      --snap-yellow: #FFFC00;
+      --snap-yellow-deep: #F2E900;
+      --snap-charcoal: #16171A;
+      --snap-dark: #1E2025;
+      --snap-surface: #FFFFFF;
+      --snap-surface-alt: #F6F7F9;
+      --snap-border: #E7E9EE;
+      --snap-text: #16171A;
+      --snap-muted: #656B76;
+      --snap-blue: #0FADFF;
+      --snap-red: #FF2D55;
+      --snap-purple: #9B51E0;
+      --snap-green: #2AD678;
+      --shadow-sm: 0 2px 8px rgba(22, 23, 26, 0.06);
+      --shadow-md: 0 10px 30px rgba(22, 23, 26, 0.12);
+      --shadow-lg: 0 20px 50px rgba(22, 23, 26, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+      --font-sans: "Avenir Next", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: #ECEEF2;
+      color: var(--snap-text);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ===== App Shell & Top Header ===== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1600px;
+      margin: 0 auto;
+      background: var(--snap-surface);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .topbar {
+      height: 62px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--snap-surface);
+      border-bottom: 1px solid var(--snap-border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--snap-yellow);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(255, 252, 0, 0.45);
+      border: 1.5px solid #16171A;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(22, 23, 26, 0.15);
+    }
+
+    .stage-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--snap-surface-alt);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--snap-border);
+    }
+
+    .stage-tab {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--snap-muted);
+      transition: all 0.2s ease;
+    }
+
+    .stage-tab:hover {
+      color: var(--snap-text);
+    }
+
+    .stage-tab.active {
+      background: var(--snap-charcoal);
+      color: var(--snap-yellow);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .my-snap-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 4px 5px;
+      border-radius: var(--radius-pill);
+      background: var(--snap-surface-alt);
+      border: 1px solid var(--snap-border);
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .snap-score-badge {
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    /* ===== 3-Pane Workspace ===== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr) 320px;
+      flex: 1;
+      min-height: 0;
+      background: var(--snap-surface-alt);
+    }
+
+    /* ===== Left Sidebar: Chats & Streaks ===== */
+    .sidebar-left {
+      background: var(--snap-surface);
+      border-right: 1px solid var(--snap-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--snap-border);
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .streak-summary {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #FFF4E5;
+      color: #C95B00;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      color: var(--snap-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--snap-border);
+      background: var(--snap-surface-alt);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--snap-charcoal);
+      background: var(--snap-surface);
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-chip {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--snap-surface-alt);
+      color: var(--snap-muted);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .filter-chip.active {
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      border-color: rgba(22, 23, 26, 0.15);
+    }
+
+    .friends-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 8px;
+    }
+
+    .friend-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 10px;
+      border-radius: var(--radius-md);
+      text-align: left;
+      transition: background 0.15s ease, transform 0.1s ease;
+      margin-bottom: 2px;
+    }
+
+    .friend-row:hover {
+      background: var(--snap-surface-alt);
+    }
+
+    .friend-row.active {
+      background: #FFFEE0;
+      box-shadow: inset 0 0 0 1.5px #E8DF00;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+    }
+
+    .avatar-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 2px;
+      background: var(--snap-border);
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar-ring.has-story {
+      background: linear-gradient(135deg, #FFFC00, #0FADFF, #9B51E0);
+    }
+
+    .avatar-svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: block;
+    }
+
+    .online-dot {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--snap-green);
+      border: 2px solid #FFFFFF;
+    }
+
+    .friend-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .friend-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .friend-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .streak-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #D95300;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .friend-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 0.77rem;
+      color: var(--snap-muted);
+      font-weight: 600;
+    }
+
+    .snap-icon-box {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .snap-icon-box.new-snap { background: var(--snap-red); }
+    .snap-icon-box.new-purple { background: var(--snap-purple); }
+    .snap-icon-box.new-chat { background: var(--snap-blue); }
+    .snap-icon-box.opened {
+      background: transparent;
+      border: 2px solid var(--snap-red);
+    }
+    .snap-icon-box.delivered {
+      width: 0;
+      height: 0;
+      border-radius: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 9px solid var(--snap-red);
+    }
+    .snap-icon-box.chat-delivered {
+      width: 0;
+      height: 0;
+      border-radius: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 9px solid var(--snap-blue);
+    }
+
+    .view-snap-mini {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--snap-red);
+      color: #FFFFFF;
+      font-size: 0.71rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.15s;
+    }
+
+    .view-snap-mini:hover {
+      transform: scale(1.06);
+    }
+
+    /* ===== Center Stage ===== */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--snap-surface-alt);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stage-panel.active {
+      display: flex;
+    }
+
+    /* --- Camera Simulator --- */
+    .camera-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top, #2B2E36 0%, #16171A 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .camera-frame {
+      position: relative;
+      width: min(100%, 440px);
+      aspect-ratio: 9 / 14;
+      max-height: calc(100vh - 155px);
+      border-radius: 28px;
+      overflow: hidden;
+      background: #0F1014;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+    }
+
+    #snapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    #webcamVideo {
+      display: none;
+    }
+
+    .camera-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 4;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(22, 23, 26, 0.58);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background 0.15s;
+    }
+
+    .hud-pill:hover {
+      background: rgba(22, 23, 26, 0.8);
+    }
+
+    .hud-pill.active-yellow {
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      border-color: var(--snap-yellow);
+    }
+
+    .camera-hud-right {
+      display: flex;
+      gap: 6px;
+    }
+
+    .camera-flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.18s ease-out;
+    }
+
+    .camera-flash-overlay.flash {
+      opacity: 0.92;
+    }
+
+    .camera-controls-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 5;
+      padding: 0 12px;
+    }
+
+    .lens-carousel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 4px 8px;
+      scrollbar-width: none;
+    }
+
+    .lens-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: rgba(22, 23, 26, 0.55);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .lens-btn .lens-emoji {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .lens-btn.active {
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      border-color: #FFFFFF;
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 6px 16px rgba(255, 252, 0, 0.4);
+    }
+
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .cam-side-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(22, 23, 26, 0.6);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      transition: transform 0.15s;
+    }
+
+    .cam-side-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .shutter-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 5px solid #FFFFFF;
+      background: rgba(255, 252, 0, 0.25);
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.15s;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .shutter-btn::after {
+      content: "";
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--snap-yellow);
+      transition: transform 0.12s ease;
+    }
+
+    .shutter-btn:hover::after {
+      transform: scale(0.95);
+    }
+
+    .shutter-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* --- Chat Stage --- */
+    .chat-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #FFFFFF;
+    }
+
+    .chat-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--snap-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+
+    .chat-peer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-peer-info h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-peer-sub {
+      font-size: 0.77rem;
+      color: var(--snap-muted);
+      font-weight: 600;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-view-snap {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--snap-red);
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(255, 45, 85, 0.3);
+      transition: transform 0.15s;
+    }
+
+    .btn-view-snap:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-view-snap:disabled {
+      background: var(--snap-surface-alt);
+      color: var(--snap-muted);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .btn-open-cam-mini {
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #FAFBFD;
+    }
+
+    .chat-day-pill {
+      align-self: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--snap-muted);
+      background: #ECEEF2;
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 4px 0;
+    }
+
+    .snap-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .snap-msg-sender {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .snap-msg.me .snap-msg-sender { color: var(--snap-red); }
+    .snap-msg.them .snap-msg-sender { color: var(--snap-blue); }
+
+    .snap-msg-line {
+      border-left: 3px solid var(--snap-blue);
+      padding: 3px 0 3px 10px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      color: var(--snap-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .snap-msg.me .snap-msg-line {
+      border-left-color: var(--snap-red);
+    }
+
+    .snap-msg-time {
+      font-size: 0.7rem;
+      color: var(--snap-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .snap-msg-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--snap-border);
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--snap-blue);
+      background: #FAFBFD;
+    }
+
+    .typing-indicator.visible {
+      display: flex;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--snap-blue);
+      animation: bounceDot 1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .chat-composer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--snap-border);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 10px 15px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--snap-border);
+      background: var(--snap-surface-alt);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--snap-charcoal);
+      background: #FFFFFF;
+    }
+
+    .send-chat-btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--snap-blue);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.85rem;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .send-chat-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* --- Spotlight Stage --- */
+    .spotlight-stage {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #141519;
+      color: #FFFFFF;
+    }
+
+    .spotlight-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .spotlight-header h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .spotlight-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #1E2027;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      aspect-ratio: 9 / 14;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .spotlight-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .spotlight-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .spotlight-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 16px;
+      background: linear-gradient(to top, rgba(12, 13, 16, 0.95) 0%, rgba(12, 13, 16, 0.45) 55%, transparent 100%);
+    }
+
+    .spotlight-tag {
+      display: inline-block;
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .spotlight-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .spotlight-creator {
+      font-size: 0.77rem;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 10px;
+    }
+
+    .spotlight-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.76rem;
+      transition: all 0.15s;
+    }
+
+    .like-btn.liked {
+      background: var(--snap-red);
+      color: #FFFFFF;
+    }
+
+    /* ===== Right Sidebar: Snap Map & Stories ===== */
+    .sidebar-right {
+      background: var(--snap-surface);
+      border-left: 1px solid var(--snap-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .right-section {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--snap-border);
+    }
+
+    .snap-map-card {
+      position: relative;
+      height: 215px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--snap-border);
+      background: #E4F2EC;
+      margin-top: 10px;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.18s;
+      z-index: 2;
+    }
+
+    .map-pin:hover {
+      transform: translate(-50%, -55%) scale(1.1);
+      z-index: 5;
+    }
+
+    .map-pin-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .map-pin-label {
+      margin-top: 2px;
+      background: rgba(22, 23, 26, 0.85);
+      color: #FFFFFF;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .map-status-banner {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--snap-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .story-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      background: #1E2025;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.16s, border-color 0.16s;
+      text-align: left;
+    }
+
+    .story-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--snap-yellow);
+    }
+
+    .story-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .story-card-info {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(to top, rgba(15, 16, 20, 0.86) 0%, transparent 60%);
+      color: #FFFFFF;
+    }
+
+    .story-ring-mini {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #FFFC00, #9B51E0);
+    }
+
+    .story-card-name {
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .story-card-time {
+      font-size: 0.68rem;
+      opacity: 0.8;
+    }
+
+    /* ===== Modals ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 16, 20, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(100%, 440px);
+      background: #FFFFFF;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--snap-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--snap-surface-alt);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .snap-preview-wrap {
+      position: relative;
+      background: #111;
+      aspect-ratio: 9 / 12;
+      max-height: 360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .snap-preview-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .snap-caption-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      transform: translateY(-50%);
+      background: rgba(15, 16, 20, 0.66);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .snap-caption-bar.visible {
+      display: block;
+    }
+
+    .snap-sticker-float {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 2.1rem;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sticker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sticker-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--snap-surface-alt);
+      border: 1px solid var(--snap-border);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .sticker-chip.active {
+      background: var(--snap-yellow);
+      border-color: var(--snap-charcoal);
+    }
+
+    .send-friends-list {
+      max-height: 125px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .send-friend-opt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--snap-surface-alt);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-send-snap-final {
+      width: 100%;
+      padding: 11px;
+      border-radius: var(--radius-pill);
+      background: var(--snap-yellow);
+      color: var(--snap-charcoal);
+      font-weight: 900;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--snap-charcoal);
+      transition: transform 0.12s;
+    }
+
+    .btn-send-snap-final:hover {
+      transform: translateY(-1px);
+    }
+
+    /* --- 5-Second Snap & Story Viewer Modal --- */
+    .viewer-card {
+      position: relative;
+      width: min(100%, 400px);
+      aspect-ratio: 9 / 15;
+      max-height: 86vh;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #141519;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .viewer-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .viewer-top {
+      position: relative;
+      z-index: 3;
+      padding: 14px 16px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+    }
+
+    .story-progress-track {
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .story-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--snap-yellow);
+      transition: width 0.1s linear;
+    }
+
+    .viewer-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .countdown-ring-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+
+    .countdown-ring-wrap svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .viewer-bottom {
+      position: relative;
+      z-index: 3;
+      padding: 18px 16px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.82), transparent);
+    }
+
+    .viewer-caption {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ===== Mobile Bottom Nav & Responsive ===== */
+    .mobile-nav {
+      display: none;
+      height: 58px;
+      background: var(--snap-surface);
+      border-top: 1px solid var(--snap-border);
+      justify-content: space-around;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--snap-muted);
+      padding: 6px 14px;
+      border-radius: 12px;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--snap-charcoal);
+      background: var(--snap-yellow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--snap-charcoal);
+      color: var(--snap-yellow);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 290px minmax(0, 1fr);
+      }
+      .sidebar-right {
+        display: none;
+      }
+      .sidebar-right.mobile-visible {
+        display: flex;
+        position: fixed;
+        inset: 62px 0 58px 0;
+        z-index: 30;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .stage-nav, .brand-badge {
+        display: none;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-left {
+        display: none;
+      }
+      .sidebar-left.mobile-visible {
+        display: flex;
+        position: fixed;
+        inset: 62px 0 58px 0;
+        z-index: 30;
+      }
+      .mobile-nav {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ===== Top Navigation Bar ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5C8.9 2.5 6.8 4.8 6.8 8.1v2.2c-.7.2-1.5.1-1.8.6-.3.6.5 1.1 1.3 1.4.2.1.4.3.3.6-.5 1.5-1.7 2.8-3.4 3.4-.5.2-.7.7-.2 1.1.9.7 2.3 1.1 3.7 1.3.3.1.4.4.5.8.1.4.4.7.9.6.8-.2 1.6-.3 2.3 0 .5.2 1 .6 1.6.6s1.1-.4 1.6-.6c.7-.3 1.5-.2 2.3 0 .5.1.8-.2.9-.6.1-.4.2-.7.5-.8 1.4-.2 2.8-.6 3.7-1.3.5-.4.3-.9-.2-1.1-1.7-.6-2.9-1.9-3.4-3.4-.1-.3.1-.5.3-.6.8-.3 1.6-.8 1.3-1.4-.3-.5-1.1-.4-1.8-.6V8.1c0-3.3-2.1-5.6-5.2-5.6Z" fill="#FFFFFF" stroke="#16171A" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          Snapchat <span class="brand-badge">Web</span>
+        </div>
+      </div>
+
+      <nav class="stage-nav" aria-label="Primary stage">
+        <button class="stage-tab active" data-stage="camera" id="tabCamera">
+          <span>📸</span> Camera
+        </button>
+        <button class="stage-tab" data-stage="chat" id="tabChat">
+          <span>💬</span> Chat
+        </button>
+        <button class="stage-tab" data-stage="spotlight" id="tabSpotlight">
+          <span>▶</span> Spotlight
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="my-snap-pill" title="Your Snap Score">
+          <div id="myAvatarMini" style="width:26px;height:26px;"></div>
+          <span>Ahmar</span>
+          <span class="snap-score-badge" id="snapScoreBadge">👻 48,920</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== 3-Pane Workspace ===== -->
+    <div class="workspace">
+      <!-- ===== Left Sidebar: Chats & Streaks ===== -->
+      <aside class="sidebar-left" id="sidebarLeft" aria-label="Chats and Streaks">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <h1 class="panel-title">Chats &amp; Streaks</h1>
+            <span class="streak-summary" id="streakSummary">🔥 6 Active</span>
+          </div>
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" class="search-input" id="friendSearch" placeholder="Search friends or streaks...">
+          </div>
+          <div class="filter-chips" role="tablist">
+            <button class="filter-chip active" data-filter="all">All</button>
+            <button class="filter-chip" data-filter="unread">New Snaps</button>
+            <button class="filter-chip" data-filter="streaks">🔥 Streaks</button>
+          </div>
+        </div>
+        <div class="friends-list" id="friendsList"></div>
+      </aside>
+
+      <!-- ===== Center Stage ===== -->
+      <main class="center-stage">
+        <!-- Camera Simulator Panel -->
+        <section class="stage-panel active" id="panelCamera" aria-label="Snap Camera">
+          <div class="camera-stage">
+            <div class="camera-frame">
+              <video id="webcamVideo" autoplay playsinline muted></video>
+              <canvas id="snapCanvas" width="540" height="840"></canvas>
+              <div class="camera-flash-overlay" id="flashOverlay"></div>
+
+              <div class="camera-hud-top">
+                <button class="hud-pill" id="toggleWebcamBtn" title="Switch between Animated AR Simulator and Live Webcam">
+                  <span id="camSourceDot">●</span> <span id="camSourceLabel">AR Studio</span>
+                </button>
+                <div class="camera-hud-right">
+                  <button class="hud-pill" id="cycleBackdropBtn" title="Change Scene Backdrop">🌆 Scene</button>
+                  <button class="hud-pill" id="flashToggleBtn" title="Toggle Flash">⚡ Off</button>
+                </div>
+              </div>
+
+              <div class="camera-controls-bottom">
+                <div class="lens-carousel" id="lensCarousel" aria-label="AR Lenses">
+                  <button class="lens-btn active" data-lens="normal"><span class="lens-emoji">✨</span>Normal</button>
+                  <button class="lens-btn" data-lens="dog"><span class="lens-emoji">🐶</span>Dog Ears</button>
+                  <button class="lens-btn" data-lens="hearts"><span class="lens-emoji">😍</span>Heart Glasses</button>
+                  <button class="lens-btn" data-lens="cyber"><span class="lens-emoji">🤖</span>Cyber Neon</button>
+                  <button class="lens-btn" data-lens="vintage"><span class="lens-emoji">🎞️</span>Vintage Film</button>
+                  <button class="lens-btn" data-lens="rainbow"><span class="lens-emoji">🌈</span>Rainbow</button>
+                </div>
+
+                <div class="shutter-row">
+                  <button class="cam-side-btn" id="openSpotlightQuick" title="Browse Spotlight">▶</button>
+                  <button class="shutter-btn" id="shutterBtn" aria-label="Take a Snap"></button>
+                  <button class="cam-side-btn" id="openChatQuick" title="Go to Chats">💬</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chat Panel -->
+        <section class="stage-panel" id="panelChat" aria-label="Friend Chat">
+          <div class="chat-stage">
+            <div class="chat-header">
+              <div class="chat-peer">
+                <div class="avatar-wrap" id="chatHeaderAvatar"></div>
+                <div class="chat-peer-info">
+                  <h2 id="chatPeerName">Zainab Tariq</h2>
+                  <div class="chat-peer-sub" id="chatPeerSub">🔥 42 day streak • Active now</div>
+                </div>
+              </div>
+              <div class="chat-header-actions">
+                <button class="btn-view-snap" id="headerViewSnapBtn">
+                  <span>🟥</span> View Snap
+                </button>
+                <button class="btn-open-cam-mini" id="replyWithSnapBtn">
+                  <span>📸</span> Snap Back
+                </button>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <div class="typing-indicator" id="typingIndicator">
+              <span id="typingName">Zainab</span> is typing
+              <span class="typing-dots"><span></span><span></span><span></span></span>
+            </div>
+
+            <form class="chat-composer" id="chatForm">
+              <button type="button" class="cam-side-btn" id="composerCamBtn" style="width:38px;height:38px;background:var(--snap-yellow);color:var(--snap-charcoal);border:none;" title="Send a Snap">📷</button>
+              <input type="text" class="chat-input" id="chatInput" placeholder="Send a chat..." autocomplete="off">
+              <button type="submit" class="send-chat-btn">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Spotlight Panel -->
+        <section class="stage-panel" id="panelSpotlight" aria-label="Spotlight Feed">
+          <div class="spotlight-stage">
+            <div class="spotlight-header">
+              <h2><span>▶</span> Spotlight Trending</h2>
+              <span class="brand-badge">Pakistan &amp; Global</span>
+            </div>
+            <div class="spotlight-grid" id="spotlightGrid"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===== Right Sidebar: Snap Map & Stories ===== -->
+      <aside class="sidebar-right" id="sidebarRight" aria-label="Snap Map and Stories">
+        <div class="right-section">
+          <div class="panel-title-row" style="margin-bottom:4px;">
+            <h2 class="panel-title">Snap Map</h2>
+            <span style="font-size:0.74rem;font-weight:700;color:var(--snap-blue);">📍 Live</span>
+          </div>
+          <div class="snap-map-card" id="snapMapCard">
+            <svg viewBox="0 0 320 220" width="100%" height="100%" aria-hidden="true">
+              <rect width="320" height="220" fill="#DDEEE6"/>
+              <path d="M-10,55 Q90,30 165,85 T340,70" fill="none" stroke="#9AD0F5" stroke-width="14"/>
+              <path d="M0,150 Q120,130 205,175 T330,155" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+              <path d="M90,0 L115,220 M225,0 L205,220" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+              <circle cx="72" cy="110" r="24" fill="#CBE4D5"/>
+              <circle cx="255" cy="115" r="30" fill="#CBE4D5"/>
+              <text x="16" y="205" fill="#496B5C" font-size="10" font-weight="700">ISLAMABAD • LAHORE • KARACHI</text>
+            </svg>
+            <div id="mapPinsLayer"></div>
+          </div>
+          <div class="map-status-banner">
+            <span id="mapFocusText">Tap a Bitmoji pin to locate friend</span>
+            <span style="color:var(--snap-charcoal);font-weight:800;">Ghost Mode: Off</span>
+          </div>
+        </div>
+
+        <div class="right-section" style="border-bottom:none;">
+          <div class="panel-title-row">
+            <h2 class="panel-title">Friend Stories</h2>
+            <span style="font-size:0.75rem;color:var(--snap-muted);font-weight:700;">Tap to play</span>
+          </div>
+          <div class="stories-grid" id="storiesGrid"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===== Mobile Bottom Navigation ===== -->
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-btn" data-mob="chats"><span>💬</span>Chats</button>
+      <button class="mobile-nav-btn active" data-mob="camera"><span>📸</span>Camera</button>
+      <button class="mobile-nav-btn" data-mob="spotlight"><span>▶</span>Spotlight</button>
+      <button class="mobile-nav-btn" data-mob="stories"><span>🗺️</span>Map/Stories</button>
+    </nav>
+  </div>
+
+  <!-- ===== Snap Capture Preview Modal ===== -->
+  <div class="modal-backdrop" id="snapPreviewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="previewModalTitle">Edit &amp; Send Snap</span>
+        <button class="modal-close" id="closePreviewModal" aria-label="Close">✕</button>
+      </div>
+      <div class="snap-preview-wrap">
+        <img id="capturedSnapImg" alt="Captured Snap Preview">
+        <div class="snap-caption-bar" id="previewCaptionBar"></div>
+        <div class="snap-sticker-float" id="previewStickerFloat"></div>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="search-input" id="snapCaptionInput" placeholder="Add a Snap caption..." style="padding-left:14px;">
+        <div class="sticker-row" aria-label="Stickers">
+          <span style="font-size:0.76rem;font-weight:800;color:var(--snap-muted);">Stickers:</span>
+          <button type="button" class="sticker-chip" data-sticker="">None</button>
+          <button type="button" class="sticker-chip" data-sticker="🔥">🔥</button>
+          <button type="button" class="sticker-chip" data-sticker="✨">✨</button>
+          <button type="button" class="sticker-chip" data-sticker="💛">💛</button>
+          <button type="button" class="sticker-chip" data-sticker="📍 Lahore">📍 Lahore</button>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;font-weight:800;margin-bottom:6px;color:var(--snap-muted);">Send To:</div>
+          <div class="send-friends-list" id="sendFriendsChecklist"></div>
+        </div>
+        <button type="button" class="btn-send-snap-final" id="confirmSendSnapBtn">Send Snap ➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 5-Second Snap / Story Viewer Modal ===== -->
+  <div class="modal-backdrop" id="viewerModal" role="dialog" aria-modal="true">
+    <div class="viewer-card">
+      <svg class="viewer-bg" id="viewerArtSvg" viewBox="0 0 400 660" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="viewer-top">
+        <div class="story-progress-track">
+          <div class="story-progress-fill" id="viewerProgressFill"></div>
+        </div>
+        <div class="viewer-header-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div id="viewerAvatar" style="width:36px;height:36px;"></div>
+            <div>
+              <div id="viewerName" style="font-weight:800;font-size:0.95rem;"></div>
+              <div id="viewerSub" style="font-size:0.74rem;opacity:0.82;"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="countdown-ring-wrap" id="countdownRingWrap">
+              <svg width="38" height="38" viewBox="0 0 38 38">
+                <circle cx="19" cy="19" r="16" stroke="rgba(255,255,255,0.25)" stroke-width="3" fill="none"/>
+                <circle id="countdownCircle" cx="19" cy="19" r="16" stroke="#FFFC00" stroke-width="3" fill="none" stroke-dasharray="100.53" stroke-dashoffset="0" stroke-linecap="round"/>
+              </svg>
+              <span id="countdownNum">5</span>
+            </div>
+            <button class="modal-close" id="closeViewerBtn" style="background:rgba(255,255,255,0.2);color:#FFF;">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="viewer-bottom">
+        <div class="viewer-caption" id="viewerCaption"></div>
+        <div style="font-size:0.75rem;opacity:0.78;">Tap ✕ to close early</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ===== Helper: Custom Bitmoji-Style SVG Avatar Generator ===== */
+      function createBitmojiSVG(cfg) {
+        const bg = cfg.bg || "#FFFC00";
+        const skin = cfg.skin || "#F1C29B";
+        const hair = cfg.hair || "#221C18";
+        const shirt = cfg.shirt || "#0FADFF";
+        const hairStyle = cfg.hairStyle || "short";
+        const glasses = cfg.glasses || false;
+
+        let hairBack = "";
+        let hairFront = "";
+        if (hairStyle === "long") {
+          hairBack = `<path d="M16 44 C16 14 64 14 64 44 L66 72 L14 72 Z" fill="${hair}"/>`;
+          hairFront = `<path d="M22 34 C24 18 56 18 58 34 C51 25 29 25 22 34 Z" fill="${hair}"/>`;
+        } else if (hairStyle === "curly") {
+          hairBack = `<circle cx="24" cy="24" r="10" fill="${hair}"/><circle cx="56" cy="24" r="10" fill="${hair}"/><circle cx="40" cy="17" r="11" fill="${hair}"/>`;
+          hairFront = `<path d="M22 28 Q40 16 58 28 Q48 22 40 24 Q30 22 22 28 Z" fill="${hair}"/>`;
+        } else if (hairStyle === "hijab") {
+          hairBack = `<path d="M16 42 C16 12 64 12 64 42 L68 78 L12 78 Z" fill="${cfg.hijabColor || "#9B51E0"}"/>`;
+          hairFront = `<path d="M22 33 C25 18 55 18 58 33 C52 24 28 24 22 33 Z" fill="${cfg.hijabColor || "#9B51E0"}"/>`;
+        } else {
+          hairFront = `<path d="M21 34 C21 15 59 15 59 34 C52 24 34 22 21 34 Z" fill="${hair}"/>`;
+        }
+
+        const glassesSvg = glasses
+          ? `<g stroke="#16171A" stroke-width="2" fill="rgba(255,255,255,0.28)">
+               <rect x="26" y="34" width="11" height="8" rx="3"/>
+               <rect x="43" y="34" width="11" height="8" rx="3"/>
+               <line x1="37" y1="38" x2="43" y2="38"/>
+             </g>`
+          : "";
+
+        return `<svg class="avatar-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <rect width="80" height="80" rx="40" fill="${bg}"/>
+          ${hairBack}
+          <path d="M18 80 C20 60 60 60 62 80 Z" fill="${shirt}"/>
+          <rect x="34" y="52" width="12" height="12" rx="5" fill="${skin}"/>
+          <circle cx="40" cy="39" r="17" fill="${skin}"/>
+          ${hairFront}
+          <circle cx="33" cy="38" r="2.2" fill="#16171A"/>
+          <circle cx="47" cy="38" r="2.2" fill="#16171A"/>
+          <path d="M34 46 Q40 51 46 46" fill="none" stroke="#16171A" stroke-width="2.2" stroke-linecap="round"/>
+          ${glassesSvg}
+        </svg>`;
+      }
+
+      /* ===== Initial State & Data ===== */
+      const STORAGE_KEY = "snapchat_web_sim_v1";
+
+      const defaultFriends = [
+        {
+          id: "zainab",
+          name: "Zainab Tariq",
+          handle: "@zainab.t",
+          city: "Lahore",
+          mapPos: { x: 64, y: 42 },
+          online: true,
+          streak: 42,
+          hasStory: true,
+          storyCaption: "Chai & golden hour at Liberty Market ☕✨",
+          storyTheme: ["#FF9A44", "#FC6076"],
+          statusType: "new-snap",
+          statusText: "New Snap • 2m",
+          unopenedSnap: { caption: "Guess where I am right now?! 👀🌇", theme: ["#FF416C", "#FF4B2B"] },
+          avatar: { bg: "#FFE5EC", skin: "#E7B48E", hair: "#1D1614", shirt: "#FF2D55", hairStyle: "long", glasses: false },
+          messages: [
+            { sender: "them", text: "Yo! Did you try the new Cyber Neon lens?", time: "4:12 PM" },
+            { sender: "me", text: "Yes!! Sending you a snap right now 🔥", time: "4:13 PM" }
+          ]
+        },
+        {
+          id: "hamza",
+          name: "Hamza Sheikh",
+          handle: "@hamza_sk",
+          city: "Islamabad",
+          mapPos: { x: 46, y: 26 },
+          online: true,
+          streak: 108,
+          hasStory: true,
+          storyCaption: "Trail 5 hike vibes ⛰️🌲",
+          storyTheme: ["#11998E", "#38EF7D"],
+          statusType: "new-purple",
+          statusText: "New Video Snap • 9m",
+          unopenedSnap: { caption: "Margalla fog looks unreal today!", theme: ["#0F2027", "#2C5364"] },
+          avatar: { bg: "#DDF3FF", skin: "#DFAA84", hair: "#181818", shirt: "#0FADFF", hairStyle: "short", glasses: true },
+          messages: [
+            { sender: "them", text: "Streak check!! Don't let 108 die 😭", time: "2:40 PM" }
+          ]
+        },
+        {
+          id: "ayesha",
+          name: "Ayesha Malik",
+          handle: "@ayesha.m",
+          city: "Karachi",
+          mapPos: { x: 26, y: 74 },
+          online: false,
+          streak: 19,
+          hasStory: true,
+          storyCaption: "Sea breeze at Clifton 🌊",
+          storyTheme: ["#2193B0", "#6DD5ED"],
+          statusType: "new-chat",
+          statusText: "New Chat • 21m",
+          unopenedSnap: null,
+          avatar: { bg: "#F2E8FF", skin: "#ECC09E", hairStyle: "hijab", hijabColor: "#9B51E0", shirt: "#7B2CBF" },
+          messages: [
+            { sender: "them", text: "Send the notes from today's AI lecture pls!", time: "1:55 PM" }
+          ]
+        },
+        {
+          id: "bilal",
+          name: "Bilal Raza",
+          handle: "@bilal.gg",
+          city: "Lahore",
+          mapPos: { x: 74, y: 58 },
+          online: true,
+          streak: 73,
+          hasStory: false,
+          storyCaption: "Late night gaming setup 🎮",
+          storyTheme: ["#7F00FF", "#E100FF"],
+          statusType: "opened",
+          statusText: "Opened • 45m",
+          unopenedSnap: null,
+          avatar: { bg: "#FFF7C2", skin: "#D9A077", hair: "#2A1F1B", shirt: "#16171A", hairStyle: "curly", glasses: false },
+          messages: [
+            { sender: "me", text: "GGs last night!", time: "11:10 AM" },
+            { sender: "them", text: "Rematch tonight at 10?", time: "11:18 AM" }
+          ]
+        },
+        {
+          id: "sara",
+          name: "Sara Khan",
+          handle: "@sarakhan",
+          city: "Dubai",
+          mapPos: { x: 18, y: 36 },
+          online: true,
+          streak: 64,
+          hasStory: true,
+          storyCaption: "Skyline views from Downtown 🌃",
+          storyTheme: ["#41295A", "#2F0743"],
+          statusType: "new-snap",
+          statusText: "New Snap • 1h",
+          unopenedSnap: { caption: "Missing Lahori karahi tbh 😭💛", theme: ["#8E2DE2", "#4A00E0"] },
+          avatar: { bg: "#E0F9ED", skin: "#F3C7A4", hair: "#3B261D", shirt: "#2AD678", hairStyle: "long", glasses: true },
+          messages: [
+            { sender: "them", text: "Look at this sunset snap!!", time: "Yesterday" }
+          ]
+        },
+        {
+          id: "daniyal",
+          name: "Daniyal Mirza",
+          handle: "@danii.m",
+          city: "Rawalpindi",
+          mapPos: { x: 56, y: 31 },
+          online: false,
+          streak: 14,
+          hasStory: false,
+          storyCaption: "Midnight cricket match 🏏",
+          storyTheme: ["#F7971E", "#FFD200"],
+          statusType: "delivered",
+          statusText: "Delivered • 3h",
+          unopenedSnap: null,
+          avatar: { bg: "#FFEAD5", skin: "#E5B189", hair: "#161616", shirt: "#FF7A00", hairStyle: "short", glasses: false },
+          messages: [
+            { sender: "me", text: "On my way to the ground!", time: "Yesterday" }
+          ]
+        }
+      ];
+
+      const spotlightItems = [
+        { id: "sp1", tag: "🔥 Trending", title: "Monsoon Chai in Old Lahore", creator: "@lahore.frames", views: "1.4M", likes: 84200, liked: false, colors: ["#FF6B6B", "#556270"], emoji: "☕🌧️" },
+        { id: "sp2", tag: "⚡ AR Lens", title: "Cyber Neon Drift — Islamabad", creator: "@ahmar.vfx", views: "890K", likes: 51300, liked: true, colors: ["#0F2027", "#00F5D4"], emoji: "🏎️💨" },
+        { id: "sp3", tag: "🏏 Sports", title: "Last Ball Sixer Street Cricket", creator: "@karachi.tape", views: "2.1M", likes: 132000, liked: false, colors: ["#1D976C", "#93F9B9"], emoji: "🏏🔥" },
+        { id: "sp4", tag: "🎵 Music", title: "Acoustic Coke Studio Jam", creator: "@zainab.sounds", views: "640K", likes: 44900, liked: false, colors: ["#4568DC", "#B06AB3"], emoji: "🎸✨" }
+      ];
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (saved && Array.isArray(saved.friends)) {
+            return saved;
+          }
+        } catch (err) {
+          /* ignore storage errors */
+        }
+        return {
+          friends: defaultFriends,
+          snapScore: 48920,
+          activeFriendId: "zainab",
+          spotlightLikes: {}
+        };
+      }
+
+      const state = loadState();
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          /* ignore quota errors */
+        }
+      }
+
+      /* ===== DOM Refs ===== */
+      const friendsListEl = document.getElementById("friendsList");
+      const friendSearchEl = document.getElementById("friendSearch");
+      const snapScoreBadge = document.getElementById("snapScoreBadge");
+      const chatMessagesEl = document.getElementById("chatMessages");
+      const chatPeerNameEl = document.getElementById("chatPeerName");
+      const chatPeerSubEl = document.getElementById("chatPeerSub");
+      const chatHeaderAvatarEl = document.getElementById("chatHeaderAvatar");
+      const headerViewSnapBtn = document.getElementById("headerViewSnapBtn");
+      const typingIndicator = document.getElementById("typingIndicator");
+      const typingNameEl = document.getElementById("typingName");
+      const toastEl = document.getElementById("toast");
+
+      let currentFilter = "all";
+      let currentStage = "camera";
+
+      document.getElementById("myAvatarMini").innerHTML = createBitmojiSVG({
+        bg: "#FFFC00", skin: "#E5B189", hair: "#1A1817", shirt: "#16171A", hairStyle: "short", glasses: true
+      });
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      function getActiveFriend() {
+        return state.friends.find(f => f.id === state.activeFriendId) || state.friends[0];
+      }
+
+      function updateScore(delta) {
+        state.snapScore += delta;
+        snapScoreBadge.textContent = "👻 " + state.snapScore.toLocaleString();
+        saveState();
+      }
+      snapScoreBadge.textContent = "👻 " + state.snapScore.toLocaleString();
+
+      /* ===== Stage Switching & Mobile Nav ===== */
+      function switchStage(stage) {
+        currentStage = stage;
+        document.querySelectorAll(".stage-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.stage === stage);
+        });
+        document.getElementById("panelCamera").classList.toggle("active", stage === "camera");
+        document.getElementById("panelChat").classList.toggle("active", stage === "chat");
+        document.getElementById("panelSpotlight").classList.toggle("active", stage === "spotlight");
+
+        document.getElementById("sidebarLeft").classList.remove("mobile-visible");
+        document.getElementById("sidebarRight").classList.remove("mobile-visible");
+        if (stage === "chat") {
+          renderActiveChat();
+        }
+      }
+
+      document.querySelectorAll(".stage-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchStage(btn.dataset.stage));
+      });
+
+      document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mobile-nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const mob = btn.dataset.mob;
+          const left = document.getElementById("sidebarLeft");
+          const right = document.getElementById("sidebarRight");
+          left.classList.remove("mobile-visible");
+          right.classList.remove("mobile-visible");
+          if (mob === "chats") {
+            left.classList.add("mobile-visible");
+          } else if (mob === "stories") {
+            right.classList.add("mobile-visible");
+          } else {
+            switchStage(mob);
+          }
+        });
+      });
+
+      /* ===== Render Friends List ===== */
+      function renderFriends() {
+        const q = friendSearchEl.value.trim().toLowerCase();
+        const filtered = state.friends.filter(f => {
+          const matchesQuery = f.name.toLowerCase().includes(q) || f.city.toLowerCase().includes(q);
+          if (!matchesQuery) return false;
+          if (currentFilter === "unread") return Boolean(f.unopenedSnap) || f.statusType === "new-chat";
+          if (currentFilter === "streaks") return f.streak >= 20;
+          return true;
+        });
+
+        friendsListEl.innerHTML = "";
+        if (!filtered.length) {
+          friendsListEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--snap-muted);font-size:0.85rem;font-weight:700;">No friends match this filter.</div>`;
+          return;
+        }
+
+        filtered.forEach(friend => {
+          const row = document.createElement("div");
+          row.className = "friend-row" + (friend.id === state.activeFriendId ? " active" : "");
+          row.setAttribute("role", "button");
+          row.tabIndex = 0;
+
+          const hasUnopened = Boolean(friend.unopenedSnap);
+          row.innerHTML = `
+            <div class="avatar-wrap">
+              <div class="avatar-ring ${friend.hasStory ? "has-story" : ""}">
+                ${createBitmojiSVG(friend.avatar)}
+              </div>
+              ${friend.online ? '<span class="online-dot" title="Online"></span>' : ""}
+            </div>
+            <div class="friend-meta">
+              <div class="friend-name-row">
+                <span class="friend-name">${friend.name}</span>
+                <span class="streak-pill" title="${friend.streak} day Snapstreak">🔥 ${friend.streak}</span>
+              </div>
+              <div class="friend-status-row">
+                <span class="snap-icon-box ${friend.statusType}"></span>
+                <span>${friend.statusText}</span>
+              </div>
+            </div>
+            ${hasUnopened ? `<button class="view-snap-mini" data-view-snap="${friend.id}" title="View 5s Snap">View</button>` : ""}
+          `;
+
+          row.addEventListener("click", (e) => {
+            const viewBtn = e.target.closest("[data-view-snap]");
+            if (viewBtn) {
+              e.stopPropagation();
+              openSnapViewer(friend.id);
+              return;
+            }
+            state.activeFriendId = friend.id;
+            saveState();
+            renderFriends();
+            switchStage("chat");
+          });
+
+          friendsListEl.appendChild(row);
+        });
+      }
+
+      friendSearchEl.addEventListener("input", renderFriends);
+      document.querySelectorAll(".filter-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          currentFilter = chip.dataset.filter;
+          renderFriends();
+        });
+      });
+
+      /* ===== Chat & Auto-Reply ===== */
+      function renderActiveChat() {
+        const friend = getActiveFriend();
+        chatHeaderAvatarEl.innerHTML = `
+          <div class="avatar-ring ${friend.hasStory ? "has-story" : ""}">${createBitmojiSVG(friend.avatar)}</div>
+        `;
+        chatPeerNameEl.innerHTML = `${friend.name} <span class="streak-pill">🔥 ${friend.streak}</span>`;
+        chatPeerSubEl.textContent = `${friend.handle} • ${friend.city} • ${friend.online ? "Active now" : "Last seen recently"}`;
+
+        if (friend.unopenedSnap) {
+          headerViewSnapBtn.disabled = false;
+          headerViewSnapBtn.innerHTML = "<span>🟥</span> View Snap (5s)";
+        } else {
+          headerViewSnapBtn.disabled = true;
+          headerViewSnapBtn.innerHTML = "<span>⬜</span> No New Snap";
+        }
+
+        chatMessagesEl.innerHTML = `<div class="chat-day-pill">Today</div>`;
+        friend.messages.forEach(msg => {
+          const item = document.createElement("div");
+          item.className = "snap-msg " + msg.sender;
+          const senderLabel = msg.sender === "me" ? "ME" : friend.name.split(" ")[0].toUpperCase();
+
+          let bodyHtml = `<span>${escapeHtml(msg.text)}</span>`;
+          if (msg.isSnap) {
+            bodyHtml = `<span class="snap-msg-card">📸 ${escapeHtml(msg.text)}</span>`;
+          }
+
+          item.innerHTML = `
+            <div class="snap-msg-sender">${senderLabel}</div>
+            <div class="snap-msg-line">
+              ${bodyHtml}
+              <span class="snap-msg-time">${msg.time}</span>
+            </div>
+          `;
+          chatMessagesEl.appendChild(item);
+        });
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+        })[ch]);
+      }
+
+      const smartReplies = [
+        "Haha wait seriously?! 😂🔥",
+        "Send a Snap with the Rainbow lens!! 🌈",
+        "Keeping our streak alive! 👻💛",
+        "Meet at chai spot in 20 mins?",
+        "Bro that filter actually suits you 😂"
+      ];
+
+      document.getElementById("chatForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        const friend = getActiveFriend();
+        const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        friend.messages.push({ sender: "me", text, time: now });
+        friend.statusType = "chat-delivered";
+        friend.statusText = "Delivered • Just now";
+        input.value = "";
+        updateScore(2);
+        renderActiveChat();
+        renderFriends();
+
+        // Simulated typing indicator & reply
+        typingNameEl.textContent = friend.name.split(" ")[0];
+        typingIndicator.classList.add("visible");
+        clearTimeout(typingIndicator._t);
+        typingIndicator._t = setTimeout(() => {
+          typingIndicator.classList.remove("visible");
+          const reply = smartReplies[Math.floor(Math.random() * smartReplies.length)];
+          const rTime = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          friend.messages.push({ sender: "them", text: reply, time: rTime });
+          friend.statusType = "new-chat";
+          friend.statusText = "New Chat • Just now";
+          saveState();
+          renderFriends();
+          if (currentStage === "chat" && state.activeFriendId === friend.id) {
+            renderActiveChat();
+          }
+        }, 1250);
+      });
+
+      headerViewSnapBtn.addEventListener("click", () => {
+        const friend = getActiveFriend();
+        if (friend.unopenedSnap) openSnapViewer(friend.id);
+      });
+
+      document.getElementById("replyWithSnapBtn").addEventListener("click", () => switchStage("camera"));
+      document.getElementById("composerCamBtn").addEventListener("click", () => switchStage("camera"));
+      document.getElementById("openChatQuick").addEventListener("click", () => switchStage("chat"));
+      document.getElementById("openSpotlightQuick").addEventListener("click", () => switchStage("spotlight"));
+
+      /* ===== 5-Second Snap & Story Viewer ===== */
+      const viewerModal = document.getElementById("viewerModal");
+      const viewerProgressFill = document.getElementById("viewerProgressFill");
+      const countdownCircle = document.getElementById("countdownCircle");
+      const countdownNum = document.getElementById("countdownNum");
+      let viewerTimer = null;
+
+      function startViewer(opts) {
+        clearInterval(viewerTimer);
+        document.getElementById("viewerAvatar").innerHTML = createBitmojiSVG(opts.avatar);
+        document.getElementById("viewerName").textContent = opts.name;
+        document.getElementById("viewerSub").textContent = opts.sub;
+        document.getElementById("viewerCaption").textContent = opts.caption;
+
+        const [c1, c2] = opts.theme || ["#FF416C", "#FF4B2B"];
+        document.getElementById("viewerArtSvg").innerHTML = `
+          <defs>
+            <linearGradient id="vwGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="660" fill="url(#vwGrad)"/>
+          <circle cx="310" cy="140" r="95" fill="rgba(255,255,255,0.12)"/>
+          <circle cx="80" cy="480" r="130" fill="rgba(255,255,255,0.08)"/>
+          <text x="200" y="340" text-anchor="middle" font-size="90">${opts.emoji || "👻"}</text>
+        `;
+
+        viewerModal.classList.add("open");
+        const totalMs = 5000;
+        const start = performance.now();
+        const circumference = 100.53;
+
+        viewerTimer = setInterval(() => {
+          const elapsed = performance.now() - start;
+          const pct = Math.min(1, elapsed / totalMs);
+          viewerProgressFill.style.width = (pct * 100) + "%";
+          countdownCircle.style.strokeDashoffset = (pct * circumference).toFixed(2);
+          countdownNum.textContent = Math.max(1, Math.ceil((totalMs - elapsed) / 1000));
+          if (pct >= 1) {
+            closeViewer();
+          }
+        }, 50);
+      }
+
+      function closeViewer() {
+        clearInterval(viewerTimer);
+        viewerModal.classList.remove("open");
+      }
+
+      document.getElementById("closeViewerBtn").addEventListener("click", closeViewer);
+
+      function openSnapViewer(friendId) {
+        const friend = state.friends.find(f => f.id === friendId);
+        if (!friend || !friend.unopenedSnap) return;
+        const snap = friend.unopenedSnap;
+        friend.unopenedSnap = null;
+        friend.statusType = "opened";
+        friend.statusText = "Opened • Just now";
+        friend.messages.push({ sender: "them", text: "Sent a Snap: " + snap.caption, time: "Just now", isSnap: true });
+        updateScore(5);
+        renderFriends();
+        if (currentStage === "chat") renderActiveChat();
+
+        startViewer({
+          avatar: friend.avatar,
+          name: friend.name,
+          sub: "5s Snap • Disappears after viewing",
+          caption: snap.caption,
+          theme: snap.theme,
+          emoji: "📸"
+        });
+      }
+
+      /* ===== Right Sidebar: Snap Map & Stories ===== */
+      function renderMapAndStories() {
+        const mapPinsLayer = document.getElementById("mapPinsLayer");
+        const storiesGrid = document.getElementById("storiesGrid");
+        mapPinsLayer.innerHTML = "";
+        storiesGrid.innerHTML = "";
+
+        state.friends.forEach(f => {
+          const pin = document.createElement("button");
+          pin.className = "map-pin";
+          pin.style.left = f.mapPos.x + "%";
+          pin.style.top = f.mapPos.y + "%";
+          pin.innerHTML = `
+            <div class="map-pin-avatar">${createBitmojiSVG(f.avatar)}</div>
+            <span class="map-pin-label">${f.name.split(" ")[0]}</span>
+          `;
+          pin.addEventListener("click", () => {
+            document.getElementById("mapFocusText").textContent = `📍 ${f.name} in ${f.city} (${f.streak}🔥)`;
+            state.activeFriendId = f.id;
+            renderFriends();
+          });
+          mapPinsLayer.appendChild(pin);
+
+          if (f.hasStory) {
+            const card = document.createElement("button");
+            card.className = "story-card";
+            card.innerHTML = `
+              <svg class="story-card-bg" viewBox="0 0 180 240" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="st_${f.id}" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${f.storyTheme[0]}"/>
+                    <stop offset="100%" stop-color="${f.storyTheme[1]}"/>
+                  </linearGradient>
+                </defs>
+                <rect width="180" height="240" fill="url(#st_${f.id})"/>
+                <circle cx="140" cy="40" r="35" fill="rgba(255,255,255,0.16)"/>
+              </svg>
+              <div class="story-card-info">
+                <div class="story-ring-mini">${createBitmojiSVG(f.avatar)}</div>
+                <div>
+                  <div class="story-card-name">${f.name.split(" ")[0]}</div>
+                  <div class="story-card-time">${f.city}</div>
+                </div>
+              </div>
+            `;
+            card.addEventListener("click", () => {
+              startViewer({
+                avatar: f.avatar,
+                name: f.name + "'s Story",
+                sub: `${f.city} • Story`,
+                caption: f.storyCaption,
+                theme: f.storyTheme,
+                emoji: "✨"
+              });
+            });
+            storiesGrid.appendChild(card);
+          }
+        });
+      }
+
+      /* ===== Spotlight Feed ===== */
+      function renderSpotlight() {
+        const grid = document.getElementById("spotlightGrid");
+        grid.innerHTML = "";
+        spotlightItems.forEach(item => {
+          const liked = state.spotlightLikes[item.id] ?? item.liked;
+          const likeCount = item.likes + (liked && !item.liked ? 1 : !liked && item.liked ? -1 : 0);
+          const card = document.createElement("article");
+          card.className = "spotlight-card";
+          card.innerHTML = `
+            <svg class="spotlight-art" viewBox="0 0 280 420" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="spg_${item.id}" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="${item.colors[0]}"/>
+                  <stop offset="100%" stop-color="${item.colors[1]}"/>
+                </linearGradient>
+              </defs>
+              <rect width="280" height="420" fill="url(#spg_${item.id})"/>
+              <circle cx="220" cy="95" r="70" fill="rgba(255,255,255,0.14)"/>
+              <text x="140" y="195" text-anchor="middle" font-size="68">${item.emoji}</text>
+            </svg>
+            <div class="spotlight-overlay">
+              <span class="spotlight-tag">${item.tag}</span>
+              <div class="spotlight-title">${item.title}</div>
+              <div class="spotlight-creator">${item.creator} • ${item.views} views</div>
+              <div class="spotlight-stats">
+                <button class="like-btn ${liked ? "liked" : ""}" data-like="${item.id}">
+                  ♥ <span>${(likeCount / 1000).toFixed(1)}K</span>
+                </button>
+                <span style="opacity:0.85;">▶ Tap to Watch</span>
+              </div>
+            </div>
+          `;
+
+          card.addEventListener("click", (e) => {
+            const likeBtn = e.target.closest("[data-like]");
+            if (likeBtn) {
+              e.stopPropagation();
+              state.spotlightLikes[item.id] = !liked;
+              saveState();
+              renderSpotlight();
+              return;
+            }
+            startViewer({
+              avatar: { bg: "#FFFC00", skin: "#E7B48E", hair: "#16171A", shirt: "#0FADFF", hairStyle: "short" },
+              name: item.creator,
+              sub: `Spotlight • ${item.views} views`,
+              caption: item.title,
+              theme: item.colors,
+              emoji: item.emoji
+            });
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      /* ===== Interactive Snap Camera & AR Lenses ===== */
+      const canvas = document.getElementById("snapCanvas");
+      const ctx = canvas.getContext("2d");
+      const webcamVideo = document.getElementById("webcamVideo");
+      let activeLens = "normal";
+      let sceneIdx = 0;
+      let flashOn = false;
+      let useWebcam = false;
+      let mediaStream = null;
+
+      const scenes = [
+        { name: "Studio Yellow", top: "#24262E", bottom: "#131419", accent: "#FFFC00" },
+        { name: "Lahore Sunset", top: "#FF6B6B", bottom: "#3D1C52", accent: "#FFD166" },
+        { name: "Neon Rooftop", top: "#0B1D3A", bottom: "#1B0B36", accent: "#00F5D4" }
+      ];
+
+      document.querySelectorAll(".lens-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".lens-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeLens = btn.dataset.lens;
+          showToast(`Lens: ${btn.textContent.trim()}`);
+        });
+      });
+
+      document.getElementById("cycleBackdropBtn").addEventListener("click", () => {
+        sceneIdx = (sceneIdx + 1) % scenes.length;
+        showToast(`Scene: ${scenes[sceneIdx].name}`);
+      });
+
+      document.getElementById("flashToggleBtn").addEventListener("click", (e) => {
+        flashOn = !flashOn;
+        e.currentTarget.textContent = flashOn ? "⚡ On" : "⚡ Off";
+        e.currentTarget.classList.toggle("active-yellow", flashOn);
+      });
+
+      document.getElementById("toggleWebcamBtn").addEventListener("click", async () => {
+        const label = document.getElementById("camSourceLabel");
+        const dot = document.getElementById("camSourceDot");
+        if (!useWebcam && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+            webcamVideo.srcObject = mediaStream;
+            useWebcam = true;
+            label.textContent = "Live Cam";
+            dot.style.color = "#2AD678";
+            showToast("Live Webcam Enabled");
+          } catch (err) {
+            showToast("Webcam unavailable — using AR Studio");
+          }
+        } else {
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(t => t.stop());
+            mediaStream = null;
+          }
+          useWebcam = false;
+          label.textContent = "AR Studio";
+          dot.style.color = "#FFFC00";
+          showToast("Switched to AR Studio");
+        }
+      });
+
+      function drawCameraFrame(t) {
+        const W = canvas.width;
+        const H = canvas.height;
+        const sec = t * 0.001;
+        const scene = scenes[sceneIdx];
+
+        if (useWebcam && webcamVideo.readyState >= 2) {
+          ctx.save();
+          ctx.translate(W, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(webcamVideo, 0, 0, W, H);
+          ctx.restore();
+        } else {
+          // Animated studio background
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, scene.top);
+          grad.addColorStop(1, scene.bottom);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Floating ambient bokeh
+          for (let i = 0; i < 6; i++) {
+            const bx = (W * 0.15) + ((i * 89 + Math.sin(sec + i) * 35) % (W * 0.75));
+            const by = (H * 0.12) + ((i * 125 + Math.cos(sec * 0.8 + i) * 28) % (H * 0.72));
+            ctx.beginPath();
+            ctx.arc(bx, by, 26 + (i % 3) * 14, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255,0.06)";
+            ctx.fill();
+          }
+
+          // Stylized AR Subject Portrait
+          const cx = W / 2;
+          const cy = H * 0.48 + Math.sin(sec * 2) * 5;
+
+          // Shoulders / hoodie
+          ctx.fillStyle = "#16171A";
+          ctx.beginPath();
+          ctx.moveTo(cx - 145, H);
+          ctx.quadraticCurveTo(cx - 125, cy + 125, cx, cy + 120);
+          ctx.quadraticCurveTo(cx + 125, cy + 125, cx + 145, H);
+          ctx.fill();
+
+          // Hoodie collar accent
+          ctx.strokeStyle = scene.accent;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(cx, cy + 128, 48, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+
+          // Neck & Head
+          ctx.fillStyle = "#E5B189";
+          ctx.fillRect(cx - 26, cy + 75, 52, 55);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 86, 102, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Hair
+          ctx.fillStyle = "#1A1817";
+          ctx.beginPath();
+          ctx.arc(cx, cy - 26, 88, Math.PI, 0);
+          ctx.quadraticCurveTo(cx + 30, cy - 55, cx - 86, cy - 22);
+          ctx.fill();
+
+          // Eyes (blinking)
+          const blink = Math.sin(sec * 1.9) > 0.96 ? 0.18 : 1;
+          ctx.fillStyle = "#16171A";
+          ctx.beginPath();
+          ctx.ellipse(cx - 32, cy - 6, 8, 9 * blink, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + 32, cy - 6, 8, 9 * blink, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Smile
+          ctx.strokeStyle = "#5C2E1B";
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(cx, cy + 28, 28, 0.18 * Math.PI, 0.82 * Math.PI);
+          ctx.stroke();
+        }
+
+        // ===== Apply Selected AR Lens Overlay =====
+        const fx = W / 2;
+        const fy = H * 0.46;
+
+        if (activeLens === "dog") {
+          // Floppy dog ears
+          ctx.fillStyle = "#8C5230";
+          ctx.save();
+          ctx.translate(fx - 92, fy - 42);
+          ctx.rotate(-0.32 + Math.sin(sec * 3) * 0.05);
+          ctx.beginPath();
+          ctx.ellipse(0, 40, 26, 56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(fx + 92, fy - 42);
+          ctx.rotate(0.32 - Math.sin(sec * 3) * 0.05);
+          ctx.beginPath();
+          ctx.ellipse(0, 40, 26, 56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Dog nose
+          ctx.fillStyle = "#2A1B12";
+          ctx.beginPath();
+          ctx.ellipse(fx, fy + 16, 20, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Wagging tongue
+          const tongueH = 26 + Math.sin(sec * 7) * 6;
+          ctx.fillStyle = "#FF6B8B";
+          ctx.beginPath();
+          ctx.roundRect(fx - 15, fy + 40, 30, tongueH, 14);
+          ctx.fill();
+        } else if (activeLens === "hearts") {
+          ctx.fillStyle = "rgba(255, 70, 130, 0.14)";
+          ctx.fillRect(0, 0, W, H);
+
+          // Retro heart-shaped sunglasses
+          ctx.fillStyle = "#FF2D55";
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 3;
+          [-36, 36].forEach(dx => {
+            ctx.beginPath();
+            ctx.arc(fx + dx - 12, fy - 14, 15, 0, Math.PI * 2);
+            ctx.arc(fx + dx + 12, fy - 14, 15, 0, Math.PI * 2);
+            ctx.lineTo(fx + dx, fy + 16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          // Floating hearts
+          ctx.font = "28px sans-serif";
+          for (let i = 0; i < 6; i++) {
+            const hx = 60 + i * 78 + Math.sin(sec * 2 + i) * 14;
+            const hy = (H - ((sec * 90 + i * 130) % (H + 60)));
+            ctx.fillText("💖", hx, hy);
+          }
+        } else if (activeLens === "cyber") {
+          // Scanlines & Neon HUD
+          ctx.fillStyle = "rgba(0, 245, 212, 0.08)";
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+          for (let y = 0; y < H; y += 6) {
+            ctx.fillRect(0, y, W, 2);
+          }
+          ctx.strokeStyle = "#00F5D4";
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(24, 68, W - 48, H - 180);
+          ctx.beginPath();
+          ctx.arc(fx, fy - 6, 120 + Math.sin(sec * 3) * 6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#00F5D4";
+          ctx.font = "bold 14px monospace";
+          ctx.fillText("AR-HUD // LOCKED [99.4%]", 38, 96);
+        } else if (activeLens === "vintage") {
+          ctx.fillStyle = "rgba(180, 130, 70, 0.24)";
+          ctx.fillRect(0, 0, W, H);
+          // Vignette
+          const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.25, W / 2, H / 2, W * 0.78);
+          vig.addColorStop(0, "transparent");
+          vig.addColorStop(1, "rgba(20, 12, 5, 0.58)");
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#FFB74D";
+          ctx.font = "bold 18px monospace";
+          ctx.fillText("REC 1998 • 04:20 PM", 34, H - 175);
+        } else if (activeLens === "rainbow") {
+          const colors = ["#FF2D55", "#FF9500", "#FFCC00", "#2AD678", "#0FADFF", "#9B51E0"];
+          colors.forEach((col, i) => {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 10;
+            ctx.globalAlpha = 0.78;
+            ctx.beginPath();
+            ctx.arc(fx, fy + 20, 140 - i * 10, Math.PI, 0);
+            ctx.stroke();
+          });
+          ctx.globalAlpha = 1;
+          ctx.font = "24px sans-serif";
+          ctx.fillText("✨", fx - 120, fy - 105 + Math.sin(sec * 4) * 6);
+          ctx.fillText("✨", fx + 100, fy - 95 + Math.cos(sec * 4) * 6);
+        }
+
+        requestAnimationFrame(drawCameraFrame);
+      }
+      requestAnimationFrame(drawCameraFrame);
+
+      /* ===== Shutter & Snap Preview Modal ===== */
+      const previewModal = document.getElementById("snapPreviewModal");
+      const capturedSnapImg = document.getElementById("capturedSnapImg");
+      const snapCaptionInput = document.getElementById("snapCaptionInput");
+      const previewCaptionBar = document.getElementById("previewCaptionBar");
+      const previewStickerFloat = document.getElementById("previewStickerFloat");
+      const sendFriendsChecklist = document.getElementById("sendFriendsChecklist");
+
+      document.getElementById("shutterBtn").addEventListener("click", () => {
+        if (flashOn) {
+          const flashEl = document.getElementById("flashOverlay");
+          flashEl.classList.add("flash");
+          setTimeout(() => flashEl.classList.remove("flash"), 200);
+        }
+        capturedSnapImg.src = canvas.toDataURL("image/png");
+        snapCaptionInput.value = "";
+        previewCaptionBar.textContent = "";
+        previewCaptionBar.classList.remove("visible");
+        previewStickerFloat.textContent = "";
+        document.querySelectorAll(".sticker-chip").forEach((c, idx) => c.classList.toggle("active", idx === 0));
+
+        sendFriendsChecklist.innerHTML = state.friends.map((f, idx) => `
+          <label class="send-friend-opt">
+            <input type="checkbox" value="${f.id}" ${idx === 0 ? "checked" : ""}>
+            <span>${f.name.split(" ")[0]}</span>
+          </label>
+        `).join("");
+
+        previewModal.classList.add("open");
+      });
+
+      snapCaptionInput.addEventListener("input", () => {
+        const val = snapCaptionInput.value.trim();
+        previewCaptionBar.textContent = val;
+        previewCaptionBar.classList.toggle("visible", Boolean(val));
+      });
+
+      document.querySelectorAll(".sticker-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".sticker-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          previewStickerFloat.textContent = chip.dataset.sticker;
+        });
+      });
+
+      document.getElementById("closePreviewModal").addEventListener("click", () => {
+        previewModal.classList.remove("open");
+      });
+
+      document.getElementById("confirmSendSnapBtn").addEventListener("click", () => {
+        const selectedIds = Array.from(sendFriendsChecklist.querySelectorAll("input:checked")).map(i => i.value);
+        if (!selectedIds.length) {
+          showToast("Select at least one friend!");
+          return;
+        }
+        const caption = snapCaptionInput.value.trim() || `Sent a ${activeLens} Snap`;
+        const now = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+        selectedIds.forEach(id => {
+          const friend = state.friends.find(f => f.id === id);
+          if (friend) {
+            friend.statusType = "delivered";
+            friend.statusText = "Delivered • Just now";
+            friend.streak += 1;
+            friend.messages.push({ sender: "me", text: caption, time: now, isSnap: true });
+          }
+        });
+
+        updateScore(selectedIds.length * 10);
+        previewModal.classList.remove("open");
+        renderFriends();
+        if (currentStage === "chat") renderActiveChat();
+        showToast(`Snap sent to ${selectedIds.length} friend${selectedIds.length > 1 ? "s" : ""}! 🔥`);
+      });
+
+      /* ===== Initial Render ===== */
+      renderFriends();
+      renderMapAndStories();
+      renderSpotlight();
+      renderActiveChat();
+    })();
+  </script>
+</body>
+</html>

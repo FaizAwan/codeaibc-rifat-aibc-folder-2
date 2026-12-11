@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fees & Challans | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin']);
+    if (s) {
+      const esc = Layout.esc;
+      let editingId = null;
+      let query = '';
+
+      function studentName(id) {
+        const st = DB.find('students', id);
+        return st ? st.full_name : '-';
+      }
+
+      function studentOptions(selected) {
+        return DB.all('students').map(st =>
+          `<option value="${st.id}" ${st.id === selected ? 'selected' : ''}>${esc(st.full_name)} (${esc(st.admission_no)})</option>`
+        ).join('');
+      }
+
+      function nextChallan() {
+        const n = DB.nextId('fees');
+        return 'CH-' + (1000 + n);
+      }
+
+      function formHtml(f = {}) {
+        return `
+          <div class="card">
+            <h3>${editingId ? 'Edit challan' : 'Create challan'}</h3>
+            <form id="feeForm">
+              <div class="form-grid">
+                <div><label>Challan no</label><input name="challan_no" required value="${esc(f.challan_no || nextChallan())}"></div>
+                <div><label>Student</label><select name="student_id" required>${studentOptions(f.student_id)}</select></div>
+                <div><label>Fee type</label><input name="fee_type" required value="${esc(f.fee_type || '')}" placeholder="Tuition Fee - Jan"></div>
+                <div><label>Amount (PKR)</label><input type="number" step="0.01" min="0" name="amount" required value="${esc(f.amount ?? '')}"></div>
+                <div><label>Paid amount (PKR)</label><input type="number" step="0.01" min="0" name="paid_amount" value="${esc(f.paid_amount ?? 0)}"></div>
+                <div><label>Due date</label><input type="date" name="due_date" required value="${esc(f.due_date || '')}"></div>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">${editingId ? 'Save changes' : 'Create challan'}</button>
+                ${editingId ? '<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>' : ''}
+              </div>
+            </form>
+          </div>`;
+      }
+
+      function listHtml() {
+        const q = query.toLowerCase();
+        const rows = DB.all('fees')
+          .map(f => ({ ...f, _name: studentName(f.student_id) }))
+          .filter(f => !q || [f.challan_no, f._name, f.fee_type].some(v => String(v).toLowerCase().includes(q)));
+
+        const body = rows.map(f => {
+          const status = Calc.feeStatus(f);
+          return `
+          <tr>
+            <td>${esc(f.challan_no)}</td>
+            <td>${esc(f._name)}</td>
+            <td>${esc(f.fee_type)}</td>
+            <td>${esc(f.due_date)}</td>
+            <td class="num">${Number(f.amount).toFixed(2)}</td>
+            <td class="num">${Number(f.paid_amount).toFixed(2)}</td>
+            <td class="num">${Calc.feeBalance(f).toFixed(2)}</td>
+            <td><span class="badge ${status === 'Paid' ? 'green' : status === 'Partial' ? 'yellow' : 'red'}">${status}</span></td>
+            <td class="no-print">
+              <button class="btn small" data-edit="${f.id}">Edit</button>
+              <button class="btn small danger" data-del="${f.id}">Delete</button>
+            </td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="9">No challans found.</td></tr>';
+
+        const totalAmt = rows.reduce((a, f) => a + Number(f.amount), 0);
+        const totalPaid = rows.reduce((a, f) => a + Number(f.paid_amount), 0);
+        const totalBal = rows.reduce((a, f) => a + Calc.feeBalance(f), 0);
+
+        return `
+          <div class="card">
+            <div class="search-bar no-print">
+              <input id="search" placeholder="Search by challan, student or fee type" value="${esc(query)}">
+              <button class="btn secondary" id="printBtn">Print report</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Challan</th><th>Student</th><th>Fee type</th><th>Due</th><th class="num">Amount</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>${body}</tbody>
+              <tfoot><tr>
+                <td colspan="4">Totals</td>
+                <td class="num">${totalAmt.toFixed(2)}</td>
+                <td class="num">${totalPaid.toFixed(2)}</td>
+                <td class="num">${totalBal.toFixed(2)}</td>
+                <td colspan="2"></td>
+              </tr></tfoot>
+            </table></div>
+          </div>`;
+      }
+
+      function render(editRow) {
+        document.getElementById('pageContent').innerHTML =
+          `<div class="no-print">${formHtml(editRow || {})}</div>
+           <div id="printArea"><h3>Fee Collection Report</h3>${listHtml()}</div>`;
+        bind();
+      }
+
+      function bind() {
+        document.getElementById('feeForm').onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          const amount = Number(f.amount);
+          const paid = Number(f.paid_amount || 0);
+          if (paid > amount) { Layout.flash('danger', 'Paid amount cannot be more than the challan amount.'); return; }
+          const data = {
+            challan_no: f.challan_no.trim(),
+            student_id: Number(f.student_id),
+            fee_type: f.fee_type.trim(),
+            amount: amount,
+            paid_amount: paid,
+            due_date: f.due_date,
+          };
+          const dup = DB.all('fees').find(x => x.challan_no === data.challan_no && x.id !== editingId);
+          if (dup) { Layout.flash('danger', 'That challan number already exists.'); return; }
+          if (editingId) { DB.update('fees', editingId, data); Layout.flash('success', 'Challan updated.'); }
+          else { DB.insert('fees', data); Layout.flash('success', 'Challan created.'); }
+          editingId = null;
+          render();
+        };
+        const cancel = document.getElementById('cancelEdit');
+        if (cancel) cancel.onclick = () => { editingId = null; render(); };
+
+        document.getElementById('search').oninput = (e) => {
+          query = e.target.value;
+          document.getElementById('printArea').innerHTML = `<h3>Fee Collection Report</h3>${listHtml()}`;
+          bind();
+        };
+        document.getElementById('printBtn').onclick = () => printReport();
+
+        document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+          editingId = Number(b.dataset.edit);
+          render(DB.find('fees', editingId));
+          window.scrollTo(0, 0);
+        });
+        document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          if (!confirm('Delete this challan?')) return;
+          DB.remove('fees', Number(b.dataset.del));
+          Layout.flash('success', 'Challan deleted.');
+          render();
+        });
+      }
+
+      Layout.render(s, 'Fees & Challans', '');
+      render();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JazzCash — Pakistan's #1 Digital Wallet</title>
+  <style>
+    /* ===== CSS Variables & Theme Tokens ===== */
+    :root {
+      --jc-red: #C8102E;
+      --jc-red-dark: #9B0B23;
+      --jc-red-soft: #FCE8EC;
+      --jc-gold: #FDB913;
+      --jc-gold-soft: #FFF7DF;
+      --jc-charcoal: #1A1A1A;
+      --jc-charcoal-2: #2A2A2E;
+      --jc-bg: #F6F5F4;
+      --jc-surface: #FFFFFF;
+      --jc-border: #E5E2DF;
+      --jc-text: #1A1A1A;
+      --jc-muted: #65605C;
+      --jc-green: #0E8A4E;
+      --jc-green-soft: #E6F6EE;
+      --jc-shadow-sm: 0 2px 10px rgba(26, 26, 26, 0.06);
+      --jc-shadow-md: 0 12px 30px rgba(26, 26, 26, 0.12);
+      --jc-radius-sm: 10px;
+      --jc-radius-md: 16px;
+      --jc-radius-lg: 22px;
+      --jc-transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ===== Base Reset & Typography ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--jc-bg);
+      color: var(--jc-text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--jc-red);
+      outline-offset: 2px;
+    }
+
+    /* ===== Header & FinTech Top Bar ===== */
+    .fintech-header {
+      background: var(--jc-charcoal);
+      color: #FFFFFF;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 3px solid var(--jc-red);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .jc-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .jc-wordmark {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .jc-wordmark span {
+      color: var(--jc-gold);
+    }
+
+    .gold-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #FDB913, #D99204);
+      color: var(--jc-charcoal);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .header-search-wrap {
+      flex: 1;
+      max-width: 360px;
+      min-width: 210px;
+      position: relative;
+    }
+
+    .header-search {
+      width: 100%;
+      padding: 9px 14px 9px 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.09);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      transition: var(--jc-transition);
+    }
+
+    .header-search::placeholder {
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .header-search:focus {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--jc-gold);
+      outline: none;
+    }
+
+    .search-icon-abs {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+    }
+
+    .account-switcher-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-select {
+      background: #2A2A2E;
+      color: #FFFFFF;
+      border: 1px solid rgba(253, 185, 19, 0.45);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ===== Main Workspace Grid ===== */
+    .main-wrap {
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      flex: 1;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--jc-surface);
+      border: 1px solid var(--jc-border);
+      border-radius: var(--jc-radius-lg);
+      box-shadow: var(--jc-shadow-sm);
+      padding: 22px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--jc-charcoal);
+    }
+
+    .card-sub {
+      font-size: 0.81rem;
+      color: var(--jc-muted);
+    }
+
+    /* ===== Wallet Balance Card ===== */
+    .wallet-card {
+      background: linear-gradient(135deg, var(--jc-charcoal) 0%, #3A0A14 55%, var(--jc-red) 100%);
+      color: #FFFFFF;
+      border: none;
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wallet-card::before {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 185, 19, 0.24), transparent 70%);
+      right: -70px;
+      top: -90px;
+      pointer-events: none;
+    }
+
+    .wallet-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wallet-owner-tag {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-iban-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: var(--jc-transition);
+    }
+
+    .copy-iban-btn:hover {
+      background: rgba(253, 185, 19, 0.22);
+      border-color: var(--jc-gold);
+    }
+
+    .wallet-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bal-caption {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .bal-display-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .bal-amount {
+      font-size: clamp(1.85rem, 3.4vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .eye-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--jc-transition);
+    }
+
+    .eye-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .wallet-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-gold {
+      background: var(--jc-gold);
+      color: var(--jc-charcoal);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: var(--jc-transition);
+    }
+
+    .btn-gold:hover {
+      background: #FFD14D;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-white {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: 12px;
+      transition: var(--jc-transition);
+    }
+
+    .btn-outline-white:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* ===== Services Hub Grid ===== */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .service-card-btn {
+      background: var(--jc-bg);
+      border: 1px solid var(--jc-border);
+      border-radius: var(--jc-radius-md);
+      padding: 16px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: var(--jc-transition);
+    }
+
+    .service-card-btn:hover {
+      background: #FFFFFF;
+      border-color: var(--jc-red);
+      transform: translateY(-2px);
+      box-shadow: var(--jc-shadow-sm);
+    }
+
+    .service-card-btn.search-dim {
+      opacity: 0.35;
+    }
+
+    .service-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--jc-red-soft);
+      color: var(--jc-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .service-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--jc-charcoal);
+    }
+
+    .service-desc {
+      font-size: 0.76rem;
+      color: var(--jc-muted);
+    }
+
+    /* ===== Interactive Virtual JazzCash Debit Card ===== */
+    .debit-split {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .virtual-card {
+      background: linear-gradient(135deg, #1E1E22 0%, #3E0B15 58%, #C8102E 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 20px;
+      min-height: 196px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(200, 16, 46, 0.22);
+      transition: filter 0.25s ease;
+    }
+
+    .virtual-card.frozen {
+      filter: grayscale(0.85) brightness(0.75);
+    }
+
+    .frozen-ribbon {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 20, 24, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      font-size: 1rem;
+      color: var(--jc-gold);
+      backdrop-filter: blur(2px);
+    }
+
+    .virtual-card.frozen .frozen-ribbon {
+      display: flex;
+    }
+
+    .vcard-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .vcard-brand {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+
+    .vcard-brand span {
+      color: var(--jc-gold);
+    }
+
+    .vcard-number {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.12rem;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      margin: 14px 0;
+    }
+
+    .vcard-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-size: 0.78rem;
+    }
+
+    .vcard-meta-lbl {
+      font-size: 0.64rem;
+      opacity: 0.72;
+      text-transform: uppercase;
+    }
+
+    .debit-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .status-pill.active {
+      background: var(--jc-green-soft);
+      color: var(--jc-green);
+    }
+
+    .status-pill.frozen {
+      background: var(--jc-red-soft);
+      color: var(--jc-red);
+    }
+
+    .ctrl-btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--jc-border);
+      background: var(--jc-bg);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--jc-charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--jc-transition);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--jc-red);
+      background: var(--jc-red-soft);
+      color: var(--jc-red-dark);
+    }
+
+    /* ===== ReadyCash Loan Calculator & Insurance Row ===== */
+    .two-col-widgets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--jc-red);
+      margin: 10px 0 6px;
+    }
+
+    .loan-summary-box {
+      background: var(--jc-gold-soft);
+      border: 1px solid #F6DCA0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .loan-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .plan-item {
+      border: 1px solid var(--jc-border);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FCFBFB;
+    }
+
+    .plan-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .plan-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--jc-charcoal);
+    }
+
+    .plan-sub {
+      font-size: 0.75rem;
+      color: var(--jc-muted);
+    }
+
+    /* ===== Spending Analytics Mini Chart ===== */
+    .analytics-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-total-lbl {
+      font-size: 0.66rem;
+      color: var(--jc-muted);
+      text-transform: uppercase;
+    }
+
+    .donut-total-val {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--jc-charcoal);
+    }
+
+    .legend-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .legend-row {
+      font-size: 0.79rem;
+    }
+
+    .legend-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .legend-bar-bg {
+      height: 6px;
+      background: var(--jc-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .legend-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* ===== Transaction Ledger ===== */
+    .ledger-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      background: var(--jc-bg);
+      color: var(--jc-muted);
+      border: 1px solid var(--jc-border);
+      transition: var(--jc-transition);
+    }
+
+    .filter-chip.active {
+      background: var(--jc-red);
+      color: #FFFFFF;
+      border-color: var(--jc-red);
+    }
+
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--jc-border);
+      background: #FDFCFC;
+      cursor: pointer;
+      transition: var(--jc-transition);
+    }
+
+    .ledger-row:hover {
+      border-color: var(--jc-red);
+      background: #FFF9FA;
+    }
+
+    .ledger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ledger-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .ledger-dot.credit {
+      background: var(--jc-green-soft);
+      color: var(--jc-green);
+    }
+
+    .ledger-dot.debit {
+      background: var(--jc-red-soft);
+      color: var(--jc-red);
+    }
+
+    .ledger-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--jc-charcoal);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ledger-meta {
+      font-size: 0.73rem;
+      color: var(--jc-muted);
+    }
+
+    .ledger-amt {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .ledger-amt.credit {
+      color: var(--jc-green);
+    }
+
+    /* ===== Buttons, Modals & Forms ===== */
+    .btn-crimson {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--jc-red);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.93rem;
+      transition: var(--jc-transition);
+    }
+
+    .btn-crimson:hover {
+      background: var(--jc-red-dark);
+    }
+
+    .btn-soft {
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--jc-bg);
+      border: 1px solid var(--jc-border);
+      color: var(--jc-charcoal);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .btn-soft:hover {
+      border-color: var(--jc-red);
+      background: var(--jc-red-soft);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 26, 26, 0.62);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--jc-surface);
+      width: 100%;
+      max-width: 470px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: var(--jc-radius-lg);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.28);
+      padding: 24px;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--jc-border);
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--jc-bg);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .modal-close:hover {
+      background: var(--jc-red-soft);
+      color: var(--jc-red);
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--jc-bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tab-pill {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--jc-muted);
+    }
+
+    .tab-pill.active {
+      background: var(--jc-surface);
+      color: var(--jc-charcoal);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--jc-border);
+      border-radius: 11px;
+      background: #FFFFFF;
+      font-size: 0.92rem;
+    }
+
+    .form-input:focus {
+      border-color: var(--jc-red);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.13);
+    }
+
+    .error-banner {
+      background: var(--jc-red-soft);
+      color: var(--jc-red-dark);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    /* ===== Digital Receipt Box ===== */
+    .receipt-card {
+      border: 1px dashed #CBC5C0;
+      border-radius: 16px;
+      padding: 18px;
+      background: #FCFBFA;
+    }
+
+    .receipt-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--jc-green-soft);
+      color: var(--jc-green);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .receipt-val {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .receipt-table {
+      border-top: 1px solid var(--jc-border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.83rem;
+    }
+
+    .receipt-line span:first-child {
+      color: var(--jc-muted);
+    }
+
+    .receipt-line span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .receipt-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ===== Toast & Footer ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--jc-charcoal);
+      color: #FFFFFF;
+      border-left: 4px solid var(--jc-gold);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--jc-shadow-md);
+      z-index: 200;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .site-footer {
+      background: var(--jc-charcoal);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 18px 20px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    /* ===== Responsive Layout ===== */
+    @media (max-width: 1020px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .debit-split, .two-col-widgets {
+        grid-template-columns: 1fr;
+      }
+      .analytics-wrap {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .donut-box {
+        margin: 0 auto;
+      }
+    }
+
+    /* ===== Print Styling ===== */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptModal, #receiptModal * {
+        visibility: visible;
+      }
+      #receiptModal {
+        position: static;
+        background: #FFFFFF;
+        display: block !important;
+        padding: 0;
+      }
+      #receiptModal .modal-card {
+        box-shadow: none;
+        border: 1px solid #CCCCCC;
+        max-width: 100%;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== FinTech Header ===== -->
+  <header class="fintech-header">
+    <div class="header-inner">
+      <div class="brand-cluster">
+        <a href="#top" class="jc-logo" aria-label="JazzCash Home">
+          <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#C8102E"/>
+            <circle cx="20" cy="20" r="12" fill="#FDB913"/>
+            <path d="M22.5 11V23.2C22.5 25.8 20.6 27.6 17.8 27.6C16.2 27.6 15 27.1 14 26.2L15.8 23.6C16.4 24.1 17 24.4 17.6 24.4C18.7 24.4 19.3 23.8 19.3 22.5V11H22.5Z" fill="#1A1A1A"/>
+          </svg>
+          <span class="jc-wordmark">Jazz<span>Cash</span></span>
+        </a>
+        <span class="gold-tier-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          Gold Tier
+        </span>
+      </div>
+
+      <div class="header-search-wrap">
+        <svg class="search-icon-abs" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="search" class="header-search" id="globalSearchInput" placeholder="Search services, bills, or ledger...">
+      </div>
+
+      <div class="account-switcher-wrap">
+        <label for="accountSwitcher" style="position:absolute;width:1px;height:1px;overflow:hidden;">Switch Account</label>
+        <select class="account-select" id="accountSwitcher">
+          <option value="personal">Personal • 0300-5194820</option>
+          <option value="business">Business • 0301-8840192</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Main Dashboard Content ===== -->
+  <main class="main-wrap" id="top">
+    <div class="workspace-grid">
+      <!-- Primary Left Column -->
+      <div class="col-stack">
+        <!-- ===== Wallet Balance Card ===== -->
+        <section class="card wallet-card" aria-label="Wallet Balance">
+          <div class="wallet-top">
+            <span class="wallet-owner-tag" id="activeAccountMeta">Ahmar Khan &bull; Personal Gold Wallet</span>
+            <button type="button" class="copy-iban-btn" id="copyIbanBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span id="ibanChipText">IBAN: PK42 JCMA 0000 0030 0519 4820</span>
+            </button>
+          </div>
+
+          <div class="wallet-main-row">
+            <div>
+              <div class="bal-caption">Current Wallet Balance</div>
+              <div class="bal-display-row">
+                <div class="bal-amount" id="walletBalanceEl">PKR 64,280.00</div>
+                <button type="button" class="eye-btn" id="toggleBalBtn" aria-label="Show or hide balance">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="wallet-btn-row">
+              <button type="button" class="btn-gold" id="openTopUpBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Quick Top-Up
+              </button>
+              <button type="button" class="btn-outline-white" data-open-modal="transferModal">Send Money</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Services Hub ===== -->
+        <section class="card" aria-label="JazzCash Services Hub">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Services Hub</h2>
+              <p class="card-sub">Fast, secure payments across Pakistan</p>
+            </div>
+          </div>
+
+          <div class="services-grid" id="servicesGrid">
+            <button type="button" class="service-card-btn" data-service-keywords="money transfer jazzcash bank cnic raast" data-open-modal="transferModal">
+              <div class="service-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </div>
+              <div class="service-name">Money Transfer</div>
+              <div class="service-desc">JazzCash, Bank &amp; CNIC</div>
+            </button>
+
+            <button type="button" class="service-card-btn" data-service-keywords="mobile load super bundles jazz zong telenor ufone" data-open-modal="mobileLoadModal">
+              <div class="service-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                </svg>
+              </div>
+              <div class="service-name">Mobile Load &amp; Bundles</div>
+              <div class="service-desc">Jazz Super Bundles &amp; Load</div>
+            </button>
+
+            <button type="button" class="service-card-btn" data-service-keywords="utility bills electricity gas internet iesco lesco sngpl ptcl" data-open-modal="utilityBillModal">
+              <div class="service-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+              </div>
+              <div class="service-name">Utility Bills</div>
+              <div class="service-desc">Electricity, Gas, Fiber &amp; Water</div>
+            </button>
+
+            <button type="button" class="service-card-btn" data-service-keywords="debit card visa mastercard shopping virtual" id="focusDebitCardBtn">
+              <div class="service-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+              </div>
+              <div class="service-name">JazzCash Debit Card</div>
+              <div class="service-desc">Virtual Visa &amp; Card Controls</div>
+            </button>
+
+            <button type="button" class="service-card-btn" data-service-keywords="readycash loan nano credit" id="focusReadyCashBtn">
+              <div class="service-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>
+                </svg>
+              </div>
+              <div class="service-name">ReadyCash Loan</div>
+              <div class="service-desc">Instant Nano Credit Calculator</div>
+            </button>
+
+            <button type="button" class="service-card-btn" data-service-keywords="insurance savings sehat munafa shopping" data-open-modal="insuranceModal">
+              <div class="service-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="service-name">Insurance &amp; Savings</div>
+              <div class="service-desc">Sehat Cover &amp; Daily Munafa</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== Interactive JazzCash Debit Card ===== -->
+        <section class="card" id="debitCardSection" aria-label="JazzCash Virtual Debit Card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">JazzCash Virtual Debit Card</h2>
+              <p class="card-sub">Shop online globally with instant card freeze &amp; detail controls</p>
+            </div>
+            <span class="status-pill active" id="cardStatusPill">ACTIVE</span>
+          </div>
+
+          <div class="debit-split">
+            <div class="virtual-card" id="virtualDebitCard">
+              <div class="frozen-ribbon">CARD FROZEN</div>
+              <div class="vcard-top">
+                <div class="vcard-brand">Jazz<span>Cash</span> Debit</div>
+                <svg width="36" height="24" viewBox="0 0 48 30" fill="none" aria-hidden="true">
+                  <circle cx="18" cy="15" r="11" fill="#EB001B" fill-opacity="0.9"/>
+                  <circle cx="30" cy="15" r="11" fill="#FDB913" fill-opacity="0.9"/>
+                </svg>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:10px;">
+                <svg width="34" height="25" viewBox="0 0 36 26" fill="none" aria-hidden="true">
+                  <rect width="36" height="26" rx="5" fill="#FDB913"/>
+                  <path d="M12 0V26M24 0V26M0 13H36" stroke="#9B6B00" stroke-width="1.3"/>
+                </svg>
+                <span style="font-size:0.74rem;opacity:0.8;">Mastercard / PayPak Enabled</span>
+              </div>
+
+              <div class="vcard-number" id="cardNumberDisplay">5492 •••• •••• 7104</div>
+
+              <div class="vcard-bottom">
+                <div>
+                  <div class="vcard-meta-lbl">Card Holder</div>
+                  <div style="font-weight:700;" id="cardHolderName">AHMAR KHAN</div>
+                </div>
+                <div>
+                  <div class="vcard-meta-lbl">Valid Thru</div>
+                  <div style="font-weight:700;" id="cardExpiryDisplay">••/••</div>
+                </div>
+                <div>
+                  <div class="vcard-meta-lbl">CVV</div>
+                  <div style="font-weight:700;" id="cardCvvDisplay">•••</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="debit-controls">
+              <button type="button" class="ctrl-btn" id="toggleCardDetailsBtn">
+                <span id="toggleDetailsLabel">Show Card Details</span>
+                <span>👁</span>
+              </button>
+              <button type="button" class="ctrl-btn" id="freezeCardBtn">
+                <span id="freezeBtnLabel">Freeze Debit Card</span>
+                <span>❄</span>
+              </button>
+              <button type="button" class="ctrl-btn" id="simulateCardShopBtn">
+                <span>Pay Online Shopping (Demo)</span>
+                <span>&rarr;</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== ReadyCash Loan Calculator & Insurance Plans ===== -->
+        <div class="two-col-widgets">
+          <section class="card" id="readyCashSection" aria-label="ReadyCash Loan Calculator">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">ReadyCash Calculator</h2>
+                <p class="card-sub">Instant digital credit without paperwork</p>
+              </div>
+            </div>
+
+            <label class="form-label" for="loanAmountRange">Loan Amount: <strong id="loanAmountLabel">PKR 10,000</strong></label>
+            <input type="range" class="range-slider" id="loanAmountRange" min="1000" max="50000" step="1000" value="10000">
+
+            <div class="form-group" style="margin-top:8px;">
+              <label class="form-label" for="loanTenureSelect">Repayment Tenure</label>
+              <select class="form-input" id="loanTenureSelect">
+                <option value="1|0.03">1 Week (3% Service Fee)</option>
+                <option value="2|0.05" selected>2 Weeks (5% Service Fee)</option>
+                <option value="4|0.085">4 Weeks (8.5% Service Fee)</option>
+              </select>
+            </div>
+
+            <div class="loan-summary-box">
+              <div class="loan-row"><span>Service Fee:</span><strong id="loanFeeVal">PKR 500.00</strong></div>
+              <div class="loan-row"><span>Total Repayment:</span><strong id="loanRepayVal">PKR 10,500.00</strong></div>
+            </div>
+
+            <button type="button" class="btn-crimson" id="applyReadyCashBtn">Get Instant ReadyCash</button>
+          </section>
+
+          <section class="card" aria-label="Insurance and Savings Plans">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Insurance &amp; Savings</h2>
+                <p class="card-sub">Protect your family &amp; grow daily returns</p>
+              </div>
+            </div>
+
+            <div class="plan-item">
+              <div>
+                <div class="plan-title">Sehat Tahaffuz Health Cover</div>
+                <div class="plan-sub">PKR 150,000 hospitalization cover &bull; PKR 350/mo</div>
+              </div>
+              <button type="button" class="btn-soft" data-quick-plan="Sehat Tahaffuz Health Cover|350">Subscribe</button>
+            </div>
+
+            <div class="plan-item">
+              <div>
+                <div class="plan-title">Accidental Shield Plan</div>
+                <div class="plan-sub">PKR 500,000 coverage &bull; PKR 250/mo</div>
+              </div>
+              <button type="button" class="btn-soft" data-quick-plan="Accidental Shield Plan|250">Subscribe</button>
+            </div>
+
+            <div class="plan-item">
+              <div>
+                <div class="plan-title">Daily Munafa Savings</div>
+                <div class="plan-sub">Shariah-compliant 10.2% p.a. &bull; Min PKR 1,000</div>
+              </div>
+              <button type="button" class="btn-soft" data-open-modal="insuranceModal">Invest</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Secondary Right Column: Spending Analytics & Transaction Ledger -->
+      <aside class="col-stack">
+        <!-- Spending Analytics Mini Chart -->
+        <section class="card" aria-label="Spending Analytics">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Spending Analytics</h2>
+              <p class="card-sub">Live breakdown from your ledger</p>
+            </div>
+          </div>
+
+          <div class="analytics-wrap">
+            <div class="donut-box">
+              <svg width="128" height="128" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#EFECE9" stroke-width="14"/>
+                <g id="donutSegments" transform="rotate(-90 60 60)"></g>
+              </svg>
+              <div class="donut-center">
+                <span class="donut-total-lbl">Total Spent</span>
+                <span class="donut-total-val" id="analyticsTotalSpent">PKR 0</span>
+              </div>
+            </div>
+            <div class="legend-list" id="analyticsLegend"></div>
+          </div>
+        </section>
+
+        <!-- Transaction Ledger -->
+        <section class="card" aria-label="Transaction Ledger">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Transaction Ledger</h2>
+              <p class="card-sub">Click any row for printable receipt</p>
+            </div>
+          </div>
+
+          <div class="ledger-filters" role="tablist" aria-label="Filter transactions">
+            <button type="button" class="filter-chip active" data-ledger-filter="all">All</button>
+            <button type="button" class="filter-chip" data-ledger-filter="Transfers">Transfers</button>
+            <button type="button" class="filter-chip" data-ledger-filter="Bills">Bills</button>
+            <button type="button" class="filter-chip" data-ledger-filter="Load">Load</button>
+            <button type="button" class="filter-chip" data-ledger-filter="Shopping">Shopping</button>
+          </div>
+
+          <div class="ledger-list" id="ledgerListContainer"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    JazzCash &bull; Pakistan's #1 Digital Wallet &bull; Mobilink Microfinance Bank &bull; Regulated by SBP
+  </footer>
+
+  <!-- ===== Modal: Quick Top-Up ===== -->
+  <div class="modal-backdrop" id="topUpModal" role="dialog" aria-modal="true" aria-labelledby="topUpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="topUpTitle">Quick Wallet Top-Up</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="topUpForm" novalidate>
+        <div class="error-banner" id="topUpError"></div>
+        <div class="form-group">
+          <label class="form-label" for="topUpMethod">Funding Channel</label>
+          <select class="form-input" id="topUpMethod">
+            <option value="1Link Linked Bank (Bank Alfalah)">1Link Linked Bank (Bank Alfalah)</option>
+            <option value="Visa / Mastercard Deposit">Visa / Mastercard Deposit</option>
+            <option value="JazzCash Retailer Cash-In">JazzCash Retailer Cash-In</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="topUpAmount">Amount (PKR)</label>
+          <input type="number" class="form-input" id="topUpAmount" min="100" placeholder="e.g. 5000" required>
+        </div>
+        <button type="submit" class="btn-crimson">Add Funds to Wallet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Money Transfer ===== -->
+  <div class="modal-backdrop" id="transferModal" role="dialog" aria-modal="true" aria-labelledby="transferTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="transferTitle">Money Transfer</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="tab-bar">
+        <button type="button" class="tab-pill active" data-tx-mode="jazzcash">JazzCash</button>
+        <button type="button" class="tab-pill" data-tx-mode="bank">Bank / Raast</button>
+        <button type="button" class="tab-pill" data-tx-mode="cnic">CNIC</button>
+      </div>
+      <form id="transferForm" novalidate>
+        <div class="error-banner" id="transferError"></div>
+        <div class="form-group" id="jcBankGroup" style="display:none;">
+          <label class="form-label" for="jcBankSelect">Recipient Bank</label>
+          <select class="form-input" id="jcBankSelect">
+            <option value="Bank Alfalah">Bank Alfalah</option>
+            <option value="HBL">HBL (Habib Bank)</option>
+            <option value="Meezan Bank">Meezan Bank</option>
+            <option value="UBL">UBL</option>
+            <option value="Askari Bank">Askari Bank</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jcReceiverAcc" id="jcAccLabel">Receiver JazzCash Mobile (03XXXXXXXXX)</label>
+          <input type="text" class="form-input" id="jcReceiverAcc" placeholder="03011234567" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jcReceiverName">Receiver Name</label>
+          <input type="text" class="form-input" id="jcReceiverName" placeholder="e.g. Hamza Tariq" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jcSendAmount">Amount (PKR)</label>
+          <input type="number" class="form-input" id="jcSendAmount" min="1" placeholder="Enter amount" required>
+        </div>
+        <button type="submit" class="btn-crimson">Send Money Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Mobile Load & Super Bundles ===== -->
+  <div class="modal-backdrop" id="mobileLoadModal" role="dialog" aria-modal="true" aria-labelledby="mobileLoadTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="mobileLoadTitle">Mobile Load &amp; Super Bundles</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="mobileLoadForm" novalidate>
+        <div class="error-banner" id="mobileLoadError"></div>
+        <div class="form-group">
+          <label class="form-label" for="jcTelco">Operator</label>
+          <select class="form-input" id="jcTelco">
+            <option value="Jazz">Jazz</option>
+            <option value="Zong">Zong 4G</option>
+            <option value="Telenor">Telenor</option>
+            <option value="Ufone">Ufone</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jcLoadPhone">Mobile Number</label>
+          <input type="text" class="form-input" id="jcLoadPhone" value="03005194820" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jcBundleSelect">Select Super Bundle or Custom Load</label>
+          <select class="form-input" id="jcBundleSelect">
+            <option value="custom">Custom Prepaid Load</option>
+            <option value="1450|Jazz Monthly Super Duper Plus (30GB)">Jazz Monthly Super Duper Plus — PKR 1,450</option>
+            <option value="480|Jazz Weekly Extreme (25GB)">Jazz Weekly Extreme — PKR 480</option>
+            <option value="390|Zong Weekly Digital Max">Zong Weekly Digital Max — PKR 390</option>
+          </select>
+        </div>
+        <div class="form-group" id="jcCustomLoadGrp">
+          <label class="form-label" for="jcLoadAmt">Load Amount (PKR 50 – 10,000)</label>
+          <input type="number" class="form-input" id="jcLoadAmt" min="50" max="10000" placeholder="e.g. 500">
+        </div>
+        <button type="submit" class="btn-crimson">Recharge Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Utility Bills ===== -->
+  <div class="modal-backdrop" id="utilityBillModal" role="dialog" aria-modal="true" aria-labelledby="utilityBillTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="utilityBillTitle">Pay Utility Bill</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="utilityBillForm" novalidate>
+        <div class="error-banner" id="utilityBillError"></div>
+        <div class="form-group">
+          <label class="form-label" for="jcBiller">Utility Provider</label>
+          <select class="form-input" id="jcBiller">
+            <option value="IESCO Electricity">IESCO Electricity</option>
+            <option value="LESCO Electricity">LESCO Electricity</option>
+            <option value="K-Electric (KE)">K-Electric (KE)</option>
+            <option value="SNGPL Gas">SNGPL Gas</option>
+            <option value="Nayatel Fiber Internet">Nayatel Fiber Internet</option>
+            <option value="PTCL Broadband">PTCL Broadband</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jcConsumerNo">Consumer Reference Number</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" class="form-input" id="jcConsumerNo" placeholder="e.g. 081421009381" required>
+            <button type="button" class="btn-soft" id="jcFetchBillBtn" style="white-space:nowrap;">Fetch Due</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jcBillAmt">Bill Amount (PKR)</label>
+          <input type="number" class="form-input" id="jcBillAmt" min="50" placeholder="Enter bill amount" required>
+        </div>
+        <button type="submit" class="btn-crimson">Pay Utility Bill</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Online Card Shopping Demo ===== -->
+  <div class="modal-backdrop" id="cardShopModal" role="dialog" aria-modal="true" aria-labelledby="cardShopTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="cardShopTitle">Debit Card Online Checkout</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="cardShopForm" novalidate>
+        <div class="error-banner" id="cardShopError"></div>
+        <div class="form-group">
+          <label class="form-label" for="shopMerchant">Online Store / Merchant</label>
+          <select class="form-input" id="shopMerchant">
+            <option value="Daraz.pk Marketplace">Daraz.pk Marketplace</option>
+            <option value="Foodpanda Pakistan">Foodpanda Pakistan</option>
+            <option value="Khaadi Online Store">Khaadi Online Store</option>
+            <option value="Careem Ride &amp; Pay">Careem Ride &amp; Pay</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="shopAmount">Purchase Amount (PKR)</label>
+          <input type="number" class="form-input" id="shopAmount" min="50" value="2850" required>
+        </div>
+        <button type="submit" class="btn-crimson">Authorize Card Payment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Insurance & Savings ===== -->
+  <div class="modal-backdrop" id="insuranceModal" role="dialog" aria-modal="true" aria-labelledby="insuranceTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="insuranceTitle">Insurance &amp; Savings Plans</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="insuranceForm" novalidate>
+        <div class="error-banner" id="insuranceError"></div>
+        <div class="form-group">
+          <label class="form-label" for="insPlanSelect">Select Plan</label>
+          <select class="form-input" id="insPlanSelect">
+            <option value="Daily Munafa Savings Plan|1000|Savings">Daily Munafa Savings (10.2% p.a.) — Custom Deposit</option>
+            <option value="Sehat Tahaffuz Health Cover|350|Shopping">Sehat Tahaffuz Health Cover — PKR 350/mo</option>
+            <option value="Accidental Shield Plan|250|Shopping">Accidental Shield Plan — PKR 250/mo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="insPlanAmount">Amount (PKR)</label>
+          <input type="number" class="form-input" id="insPlanAmount" min="250" value="1000" required>
+        </div>
+        <button type="submit" class="btn-crimson">Confirm Plan Activation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal: Digital Receipt ===== -->
+  <div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptHeading">
+    <div class="modal-card">
+      <div class="modal-head no-print">
+        <h3 class="modal-title" id="receiptHeading">JazzCash Digital Receipt</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="receipt-card">
+        <div style="text-align:center;">
+          <div class="receipt-status">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            COMPLETED
+          </div>
+          <div class="receipt-val" id="rcptAmount">PKR 0.00</div>
+          <div style="font-size:0.78rem;color:var(--jc-muted);margin-bottom:14px;" id="rcptSubtitle">JazzCash Transaction</div>
+        </div>
+        <div class="receipt-table" id="rcptTable"></div>
+      </div>
+      <div class="receipt-btn-grid no-print">
+        <button type="button" class="btn-soft" id="downloadReceiptBtn">Download Receipt</button>
+        <button type="button" class="btn-crimson" id="printReceiptBtn">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <!-- ===== Application Logic ===== -->
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "jazzcash_wallet_state_v1";
+
+      var DEFAULT_DATA = {
+        activeAccount: "personal",
+        hideBalance: false,
+        accounts: {
+          personal: {
+            label: "Ahmar Khan • Personal Gold Wallet",
+            mobile: "0300-5194820",
+            iban: "PK42 JCMA 0000 0030 0519 4820",
+            balance: 64280.00,
+            cardFrozen: false,
+            showCardDetails: false,
+            cardNumber: "5492 8810 4329 7104",
+            cardExpiry: "09/29",
+            cardCvv: "482",
+            ledger: [
+              {
+                id: "JC-741902",
+                title: "IESCO Electricity Bill",
+                category: "Bills",
+                direction: "debit",
+                account: "Ref #081421009381",
+                amount: 7450,
+                date: "03 Dec 2026, 09:40 AM",
+                note: "Monthly Electricity Bill"
+              },
+              {
+                id: "JC-741855",
+                title: "Hamza Tariq (Raast)",
+                category: "Transfers",
+                direction: "debit",
+                account: "0301-9918274",
+                amount: 12000,
+                date: "02 Dec 2026, 04:15 PM",
+                note: "Raast Instant Transfer"
+              },
+              {
+                id: "JC-741790",
+                title: "Daraz.pk Marketplace",
+                category: "Shopping",
+                direction: "debit",
+                account: "Debit Card ••7104",
+                amount: 4650,
+                date: "01 Dec 2026, 07:50 PM",
+                note: "Online Debit Card Order"
+              },
+              {
+                id: "JC-741620",
+                title: "Jazz Monthly Super Duper",
+                category: "Load",
+                direction: "debit",
+                account: "0300-5194820",
+                amount: 1450,
+                date: "29 Nov 2026, 12:10 PM",
+                note: "30GB + 3000 Mins Bundle"
+              },
+              {
+                id: "JC-741510",
+                title: "Salary / Client Credit",
+                category: "Transfers",
+                direction: "credit",
+                account: "Bank Alfalah ••2219",
+                amount: 45000,
+                date: "27 Nov 2026, 11:05 AM",
+                note: "1Link Incoming Credit"
+              }
+            ]
+          },
+          business: {
+            label: "Ahmar Tech Studio • Business Account",
+            mobile: "0301-8840192",
+            iban: "PK19 JCMA 0000 0030 1884 0192",
+            balance: 182500.00,
+            cardFrozen: false,
+            showCardDetails: false,
+            cardNumber: "5492 7731 9012 3388",
+            cardExpiry: "11/30",
+            cardCvv: "914",
+            ledger: [
+              {
+                id: "JC-881204",
+                title: "Nayatel Fiber Business",
+                category: "Bills",
+                direction: "debit",
+                account: "Ref #551029384",
+                amount: 8900,
+                date: "02 Dec 2026, 02:30 PM",
+                note: "Office Internet Bill"
+              },
+              {
+                id: "JC-881140",
+                title: "POS Merchant Settlement",
+                category: "Transfers",
+                direction: "credit",
+                account: "JazzCash Till #9921",
+                amount: 38500,
+                date: "01 Dec 2026, 06:00 PM",
+                note: "Daily QR Settlement"
+              },
+              {
+                id: "JC-881012",
+                title: "Foodpanda Corporate",
+                category: "Shopping",
+                direction: "debit",
+                account: "Debit Card ••3388",
+                amount: 5400,
+                date: "29 Nov 2026, 01:25 PM",
+                note: "Team Lunch Order"
+              }
+            ]
+          }
+        }
+      };
+
+      var state = loadState();
+      var currentLedgerFilter = "all";
+      var currentTransferMode = "jazzcash";
+      var currentSearchQuery = "";
+      var activeReceiptTx = null;
+
+      /* ----- Storage Helpers ----- */
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+          var parsed = JSON.parse(raw);
+          if (!parsed.accounts || !parsed.accounts.personal || !parsed.accounts.business) {
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+          }
+          return parsed;
+        } catch (err) {
+          return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          /* Ignore storage limits */
+        }
+      }
+
+      function getAcct() {
+        return state.accounts[state.activeAccount];
+      }
+
+      /* ----- Formatting & Feedback ----- */
+      function formatPKR(val) {
+        return "PKR " + Number(val).toLocaleString("en-PK", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function nowFormatted() {
+        var d = new Date();
+        return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) +
+          ", " + d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function showToast(msg) {
+        var t = document.getElementById("toastEl");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          t.classList.remove("show");
+        }, 2800);
+      }
+
+      function setError(id, msg) {
+        var el = document.getElementById(id);
+        if (!msg) {
+          el.textContent = "";
+          el.classList.remove("show");
+        } else {
+          el.textContent = msg;
+          el.classList.add("show");
+        }
+      }
+
+      function copyToClipboard(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(label + " copied!");
+          }).catch(function () {
+            showToast(label + ": " + text);
+          });
+        } else {
+          showToast(label + ": " + text);
+        }
+      }
+
+      /* ----- Render All Sections ----- */
+      function renderAll() {
+        renderWalletCard();
+        renderDebitCard();
+        renderAnalytics();
+        renderLedger();
+        filterServicesBySearch();
+      }
+
+      function renderWalletCard() {
+        var acct = getAcct();
+        document.getElementById("activeAccountMeta").textContent = acct.label;
+        document.getElementById("ibanChipText").textContent = "IBAN: " + acct.iban;
+        document.getElementById("walletBalanceEl").textContent = state.hideBalance
+          ? "PKR ••••••••"
+          : formatPKR(acct.balance);
+        document.getElementById("jcLoadPhone").value = acct.mobile.replace(/-/g, "");
+      }
+
+      function renderDebitCard() {
+        var acct = getAcct();
+        var cardEl = document.getElementById("virtualDebitCard");
+        var pillEl = document.getElementById("cardStatusPill");
+        var freezeLbl = document.getElementById("freezeBtnLabel");
+        var detailsLbl = document.getElementById("toggleDetailsLabel");
+
+        cardEl.classList.toggle("frozen", acct.cardFrozen);
+        pillEl.textContent = acct.cardFrozen ? "FROZEN" : "ACTIVE";
+        pillEl.className = "status-pill " + (acct.cardFrozen ? "frozen" : "active");
+        freezeLbl.textContent = acct.cardFrozen ? "Unfreeze Debit Card" : "Freeze Debit Card";
+
+        document.getElementById("cardHolderName").textContent =
+          state.activeAccount === "business" ? "AHMAR TECH STUDIO" : "AHMAR KHAN";
+
+        if (acct.showCardDetails) {
+          document.getElementById("cardNumberDisplay").textContent = acct.cardNumber;
+          document.getElementById("cardExpiryDisplay").textContent = acct.cardExpiry;
+          document.getElementById("cardCvvDisplay").textContent = acct.cardCvv;
+          detailsLbl.textContent = "Hide Card Details";
+        } else {
+          var last4 = acct.cardNumber.slice(-4);
+          document.getElementById("cardNumberDisplay").textContent = "5492 •••• •••• " + last4;
+          document.getElementById("cardExpiryDisplay").textContent = "••/••";
+          document.getElementById("cardCvvDisplay").textContent = "•••";
+          detailsLbl.textContent = "Show Card Details";
+        }
+      }
+
+      function renderAnalytics() {
+        var acct = getAcct();
+        var cats = [
+          { key: "Transfers", color: "#C8102E", amount: 0 },
+          { key: "Bills", color: "#FDB913", amount: 0 },
+          { key: "Load", color: "#1A1A1A", amount: 0 },
+          { key: "Shopping", color: "#0E8A4E", amount: 0 }
+        ];
+
+        acct.ledger.forEach(function (item) {
+          if (item.direction !== "debit") return;
+          var match = cats.find(function (c) { return c.key === item.category; });
+          if (match) match.amount += item.amount;
+        });
+
+        var total = cats.reduce(function (sum, c) { return sum + c.amount; }, 0);
+        document.getElementById("analyticsTotalSpent").textContent =
+          "PKR " + Math.round(total).toLocaleString("en-PK");
+
+        var svgGroup = document.getElementById("donutSegments");
+        var legend = document.getElementById("analyticsLegend");
+        svgGroup.innerHTML = "";
+        legend.innerHTML = "";
+
+        var circumference = 2 * Math.PI * 46;
+        var offset = 0;
+
+        cats.forEach(function (c) {
+          var pct = total > 0 ? (c.amount / total) : 0;
+          if (pct > 0) {
+            var segLen = pct * circumference;
+            var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", "60");
+            circle.setAttribute("cy", "60");
+            circle.setAttribute("r", "46");
+            circle.setAttribute("fill", "none");
+            circle.setAttribute("stroke", c.color);
+            circle.setAttribute("stroke-width", "14");
+            circle.setAttribute("stroke-dasharray", segLen + " " + circumference);
+            circle.setAttribute("stroke-dashoffset", String(-offset));
+            svgGroup.appendChild(circle);
+            offset += segLen;
+          }
+
+          var row = document.createElement("div");
+          row.className = "legend-row";
+          var pctDisplay = Math.round(pct * 100);
+          row.innerHTML =
+            '<div class="legend-top">' +
+            '<span style="display:inline-flex;align-items:center;gap:6px;">' +
+            '<i style="width:9px;height:9px;border-radius:3px;display:inline-block;background:' + c.color + ';"></i>' +
+            c.key + '</span>' +
+            '<span>PKR ' + Math.round(c.amount).toLocaleString("en-PK") + ' (' + pctDisplay + '%)</span>' +
+            '</div>' +
+            '<div class="legend-bar-bg"><div class="legend-bar-fill" style="width:' + pctDisplay + '%;background:' + c.color + ';"></div></div>';
+          legend.appendChild(row);
+        });
+      }
+
+      function renderLedger() {
+        var acct = getAcct();
+        var container = document.getElementById("ledgerListContainer");
+        var q = currentSearchQuery.toLowerCase();
+
+        var items = acct.ledger.filter(function (tx) {
+          var matchCat = currentLedgerFilter === "all" || tx.category === currentLedgerFilter;
+          var matchQ = !q ||
+            tx.title.toLowerCase().indexOf(q) !== -1 ||
+            tx.id.toLowerCase().indexOf(q) !== -1 ||
+            tx.category.toLowerCase().indexOf(q) !== -1 ||
+            tx.account.toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchQ;
+        });
+
+        container.innerHTML = "";
+        if (items.length === 0) {
+          var empty = document.createElement("div");
+          empty.style.cssText = "text-align:center;padding:26px 10px;color:var(--jc-muted);font-size:0.84rem;";
+          empty.textContent = "No ledger entries match your filter.";
+          container.appendChild(empty);
+          return;
+        }
+
+        items.forEach(function (tx) {
+          var isCredit = tx.direction === "credit";
+          var row = document.createElement("div");
+          row.className = "ledger-row";
+          row.setAttribute("tabindex", "0");
+          row.setAttribute("role", "button");
+          row.innerHTML =
+            '<div class="ledger-left">' +
+            '<div class="ledger-dot ' + (isCredit ? "credit" : "debit") + '">' + (isCredit ? "↓" : "↑") + '</div>' +
+            '<div style="min-width:0;">' +
+            '<div class="ledger-title"></div>' +
+            '<div class="ledger-meta"></div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="ledger-amt ' + (isCredit ? "credit" : "") + '"></div>';
+
+          row.querySelector(".ledger-title").textContent = tx.title;
+          row.querySelector(".ledger-meta").textContent = tx.category + " • " + tx.date;
+          row.querySelector(".ledger-amt").textContent = (isCredit ? "+ " : "- ") + formatPKR(tx.amount);
+
+          row.addEventListener("click", function () {
+            openReceipt(tx);
+          });
+          row.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openReceipt(tx);
+            }
+          });
+          container.appendChild(row);
+        });
+      }
+
+      function filterServicesBySearch() {
+        var q = currentSearchQuery.trim().toLowerCase();
+        document.querySelectorAll("#servicesGrid .service-card-btn").forEach(function (card) {
+          if (!q) {
+            card.classList.remove("search-dim");
+            return;
+          }
+          var kw = (card.getAttribute("data-service-keywords") || "") + " " + card.textContent.toLowerCase();
+          card.classList.toggle("search-dim", kw.indexOf(q) === -1);
+        });
+      }
+
+      /* ----- Ledger Mutation ----- */
+      function recordTx(opts) {
+        var acct = getAcct();
+        var tx = {
+          id: "JC-" + Math.floor(100000 + Math.random() * 900000),
+          title: opts.title,
+          category: opts.category,
+          direction: opts.direction,
+          account: opts.account,
+          amount: Number(opts.amount),
+          date: nowFormatted(),
+          note: opts.note || "JazzCash Digital Transaction"
+        };
+
+        if (tx.direction === "credit") {
+          acct.balance += tx.amount;
+        } else {
+          acct.balance -= tx.amount;
+        }
+
+        acct.ledger.unshift(tx);
+        saveState();
+        renderAll();
+        return tx;
+      }
+
+      /* ----- Modals & Receipts ----- */
+      function openModal(id) {
+        var m = document.getElementById(id);
+        if (m) m.classList.add("open");
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop.open").forEach(function (m) {
+          m.classList.remove("open");
+        });
+      }
+
+      function openReceipt(tx) {
+        activeReceiptTx = tx;
+        var acct = getAcct();
+        document.getElementById("rcptAmount").textContent =
+          (tx.direction === "credit" ? "+ " : "") + formatPKR(tx.amount);
+        document.getElementById("rcptSubtitle").textContent = tx.category + " • " + tx.title;
+
+        var rows = [
+          ["Transaction ID", tx.id],
+          ["Account", acct.mobile],
+          ["Date & Time", tx.date],
+          ["Party / Biller", tx.title],
+          ["Reference / Acc", tx.account],
+          ["Amount", formatPKR(tx.amount)],
+          ["Fee", "PKR 0.00"],
+          ["Remarks", tx.note]
+        ];
+
+        var table = document.getElementById("rcptTable");
+        table.innerHTML = "";
+        rows.forEach(function (pair) {
+          var line = document.createElement("div");
+          line.className = "receipt-line";
+          line.innerHTML = "<span></span><span></span>";
+          line.children[0].textContent = pair[0];
+          line.children[1].textContent = pair[1];
+          table.appendChild(line);
+        });
+        openModal("receiptModal");
+      }
+
+      /* ----- Event Listeners ----- */
+      document.getElementById("accountSwitcher").value = state.activeAccount;
+      document.getElementById("accountSwitcher").addEventListener("change", function () {
+        state.activeAccount = this.value;
+        saveState();
+        renderAll();
+        showToast("Switched to " + getAcct().label);
+      });
+
+      document.getElementById("globalSearchInput").addEventListener("input", function () {
+        currentSearchQuery = this.value;
+        filterServicesBySearch();
+        renderLedger();
+      });
+
+      document.getElementById("toggleBalBtn").addEventListener("click", function () {
+        state.hideBalance = !state.hideBalance;
+        saveState();
+        renderWalletCard();
+      });
+
+      document.getElementById("copyIbanBtn").addEventListener("click", function () {
+        copyToClipboard(getAcct().iban.replace(/\s+/g, ""), "JazzCash IBAN");
+      });
+
+      document.getElementById("openTopUpBtn").addEventListener("click", function () {
+        setError("topUpError", "");
+        openModal("topUpModal");
+      });
+
+      document.querySelectorAll("[data-open-modal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openModal(this.getAttribute("data-open-modal"));
+        });
+      });
+
+      document.getElementById("focusDebitCardBtn").addEventListener("click", function () {
+        document.getElementById("debitCardSection").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      document.getElementById("focusReadyCashBtn").addEventListener("click", function () {
+        document.getElementById("readyCashSection").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+        btn.addEventListener("click", closeAllModals);
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(function (bd) {
+        bd.addEventListener("click", function (e) {
+          if (e.target === bd) closeAllModals();
+        });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeAllModals();
+      });
+
+      /* Debit Card Controls */
+      document.getElementById("toggleCardDetailsBtn").addEventListener("click", function () {
+        var acct = getAcct();
+        acct.showCardDetails = !acct.showCardDetails;
+        saveState();
+        renderDebitCard();
+      });
+
+      document.getElementById("freezeCardBtn").addEventListener("click", function () {
+        var acct = getAcct();
+        acct.cardFrozen = !acct.cardFrozen;
+        saveState();
+        renderDebitCard();
+        showToast(acct.cardFrozen ? "Debit Card has been frozen" : "Debit Card is now active");
+      });
+
+      document.getElementById("simulateCardShopBtn").addEventListener("click", function () {
+        if (getAcct().cardFrozen) {
+          return showToast("Unfreeze your JazzCash Debit Card before making online purchases.");
+        }
+        setError("cardShopError", "");
+        openModal("cardShopModal");
+      });
+
+      document.getElementById("cardShopForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var acct = getAcct();
+        if (acct.cardFrozen) {
+          return setError("cardShopError", "Card is frozen. Unfreeze it first.");
+        }
+        var merchant = document.getElementById("shopMerchant").value;
+        var amt = parseFloat(document.getElementById("shopAmount").value);
+        if (!amt || amt < 50) return setError("cardShopError", "Minimum purchase amount is PKR 50.");
+        if (amt > acct.balance) return setError("cardShopError", "Insufficient wallet balance.");
+
+        setError("cardShopError", "");
+        var tx = recordTx({
+          title: merchant,
+          category: "Shopping",
+          direction: "debit",
+          account: "Debit Card ••" + acct.cardNumber.slice(-4),
+          amount: amt,
+          note: "Online Virtual Card Checkout"
+        });
+        closeAllModals();
+        openReceipt(tx);
+      });
+
+      /* Top-Up Form */
+      document.getElementById("topUpForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var method = document.getElementById("topUpMethod").value;
+        var amt = parseFloat(document.getElementById("topUpAmount").value);
+        if (!amt || amt < 100) return setError("topUpError", "Minimum top-up amount is PKR 100.");
+        setError("topUpError", "");
+        var tx = recordTx({
+          title: method,
+          category: "Transfers",
+          direction: "credit",
+          account: getAcct().mobile,
+          amount: amt,
+          note: "Wallet Top-Up"
+        });
+        this.reset();
+        closeAllModals();
+        openReceipt(tx);
+      });
+
+      /* Transfer Mode Tabs & Form */
+      document.querySelectorAll("[data-tx-mode]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          currentTransferMode = this.getAttribute("data-tx-mode");
+          document.querySelectorAll("[data-tx-mode]").forEach(function (t) {
+            t.classList.toggle("active", t === tab);
+          });
+          var bankGrp = document.getElementById("jcBankGroup");
+          var lbl = document.getElementById("jcAccLabel");
+          var inp = document.getElementById("jcReceiverAcc");
+
+          if (currentTransferMode === "bank") {
+            bankGrp.style.display = "block";
+            lbl.textContent = "Bank Account Number / IBAN";
+            inp.placeholder = "PK00ALFH000012345678";
+          } else if (currentTransferMode === "cnic") {
+            bankGrp.style.display = "none";
+            lbl.textContent = "Receiver CNIC (13 Digits)";
+            inp.placeholder = "35202-7654321-1";
+          } else {
+            bankGrp.style.display = "none";
+            lbl.textContent = "Receiver JazzCash Mobile (03XXXXXXXXX)";
+            inp.placeholder = "03011234567";
+          }
+          setError("transferError", "");
+        });
+      });
+
+      document.getElementById("transferForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var acct = getAcct();
+        var acc = document.getElementById("jcReceiverAcc").value.trim();
+        var name = document.getElementById("jcReceiverName").value.trim();
+        var amt = parseFloat(document.getElementById("jcSendAmount").value);
+
+        if (currentTransferMode === "jazzcash" && !/^03\d{9}$/.test(acc.replace(/-/g, ""))) {
+          return setError("transferError", "Enter a valid 11-digit mobile number (03XXXXXXXXX).");
+        }
+        if (currentTransferMode === "cnic" && !/^\d{5}-?\d{7}-?\d$/.test(acc)) {
+          return setError("transferError", "Enter a valid 13-digit CNIC.");
+        }
+        if (currentTransferMode === "bank" && acc.length < 8) {
+          return setError("transferError", "Enter a valid bank account or IBAN.");
+        }
+        if (name.length < 2) return setError("transferError", "Please enter recipient name.");
+        if (!amt || amt <= 0) return setError("transferError", "Enter a valid transfer amount.");
+        if (amt > acct.balance) return setError("transferError", "Insufficient wallet balance.");
+
+        setError("transferError", "");
+        var note = currentTransferMode === "bank"
+          ? "Bank Transfer via " + document.getElementById("jcBankSelect").value
+          : (currentTransferMode === "cnic" ? "CNIC Transfer" : "JazzCash Wallet Transfer");
+
+        var tx = recordTx({
+          title: name,
+          category: "Transfers",
+          direction: "debit",
+          account: acc,
+          amount: amt,
+          note: note
+        });
+        this.reset();
+        closeAllModals();
+        openReceipt(tx);
+      });
+
+      /* Mobile Load & Super Bundles */
+      document.getElementById("jcBundleSelect").addEventListener("change", function () {
+        document.getElementById("jcCustomLoadGrp").style.display =
+          this.value === "custom" ? "block" : "none";
+      });
+
+      document.getElementById("mobileLoadForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var acct = getAcct();
+        var telco = document.getElementById("jcTelco").value;
+        var phone = document.getElementById("jcLoadPhone").value.trim().replace(/-/g, "");
+        var bundle = document.getElementById("jcBundleSelect").value;
+        var amt = 0;
+        var title = telco + " Prepaid Load";
+
+        if (!/^03\d{9}$/.test(phone)) {
+          return setError("mobileLoadError", "Enter a valid 11-digit mobile number.");
+        }
+
+        if (bundle === "custom") {
+          amt = parseFloat(document.getElementById("jcLoadAmt").value);
+          if (!amt || amt < 50 || amt > 10000) {
+            return setError("mobileLoadError", "Prepaid load must be between PKR 50 and PKR 10,000.");
+          }
+        } else {
+          var parts = bundle.split("|");
+          amt = parseFloat(parts[0]);
+          title = parts[1];
+        }
+
+        if (amt > acct.balance) return setError("mobileLoadError", "Insufficient wallet balance.");
+        setError("mobileLoadError", "");
+
+        var tx = recordTx({
+          title: title,
+          category: "Load",
+          direction: "debit",
+          account: phone,
+          amount: amt,
+          note: telco + " Instant Load / Bundle"
+        });
+        closeAllModals();
+        openReceipt(tx);
+      });
+
+      /* Utility Bills */
+      document.getElementById("jcFetchBillBtn").addEventListener("click", function () {
+        var ref = document.getElementById("jcConsumerNo").value.trim();
+        if (ref.length < 8) return setError("utilityBillError", "Enter at least 8 digits for reference number.");
+        setError("utilityBillError", "");
+        var hash = ref.split("").reduce(function (a, c) { return a + c.charCodeAt(0); }, 0);
+        var amt = 2100 + (hash % 65) * 100;
+        document.getElementById("jcBillAmt").value = amt;
+        showToast("Fetched bill due: " + formatPKR(amt));
+      });
+
+      document.getElementById("utilityBillForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var acct = getAcct();
+        var biller = document.getElementById("jcBiller").value;
+        var ref = document.getElementById("jcConsumerNo").value.trim();
+        var amt = parseFloat(document.getElementById("jcBillAmt").value);
+
+        if (ref.length < 8) return setError("utilityBillError", "Enter valid consumer reference number.");
+        if (!amt || amt < 50) return setError("utilityBillError", "Bill amount must be at least PKR 50.");
+        if (amt > acct.balance) return setError("utilityBillError", "Insufficient wallet balance.");
+
+        setError("utilityBillError", "");
+        var tx = recordTx({
+          title: biller,
+          category: "Bills",
+          direction: "debit",
+          account: "Ref #" + ref,
+          amount: amt,
+          note: "Utility Bill Payment"
+        });
+        this.reset();
+        closeAllModals();
+        openReceipt(tx);
+      });
+
+      /* ReadyCash Loan Calculator */
+      function updateReadyCashCalc() {
+        var amt = parseFloat(document.getElementById("loanAmountRange").value);
+        var tenureParts = document.getElementById("loanTenureSelect").value.split("|");
+        var rate = parseFloat(tenureParts[1]);
+        var fee = Math.round(amt * rate);
+        document.getElementById("loanAmountLabel").textContent = "PKR " + amt.toLocaleString("en-PK");
+        document.getElementById("loanFeeVal").textContent = formatPKR(fee);
+        document.getElementById("loanRepayVal").textContent = formatPKR(amt + fee);
+      }
+
+      document.getElementById("loanAmountRange").addEventListener("input", updateReadyCashCalc);
+      document.getElementById("loanTenureSelect").addEventListener("change", updateReadyCashCalc);
+
+      document.getElementById("applyReadyCashBtn").addEventListener("click", function () {
+        var amt = parseFloat(document.getElementById("loanAmountRange").value);
+        var tenure = document.getElementById("loanTenureSelect").value.split("|")[0];
+        var tx = recordTx({
+          title: "ReadyCash Instant Loan",
+          category: "Transfers",
+          direction: "credit",
+          account: getAcct().mobile,
+          amount: amt,
+          note: tenure + "-Week Nano Credit Disbursement"
+        });
+        openReceipt(tx);
+        showToast("ReadyCash " + formatPKR(amt) + " credited to wallet!");
+      });
+
+      /* Insurance & Savings */
+      document.querySelectorAll("[data-quick-plan]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var parts = this.getAttribute("data-quick-plan").split("|");
+          var title = parts[0];
+          var amt = parseFloat(parts[1]);
+          if (amt > getAcct().balance) {
+            return showToast("Insufficient wallet balance for " + title);
+          }
+          var tx = recordTx({
+            title: title,
+            category: "Shopping",
+            direction: "debit",
+            account: getAcct().mobile,
+            amount: amt,
+            note: "Monthly Insurance Subscription"
+          });
+          openReceipt(tx);
+        });
+      });
+
+      document.getElementById("insuranceForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var acct = getAcct();
+        var parts = document.getElementById("insPlanSelect").value.split("|");
+        var amt = parseFloat(document.getElementById("insPlanAmount").value);
+        if (!amt || amt < 250) return setError("insuranceError", "Minimum plan amount is PKR 250.");
+        if (amt > acct.balance) return setError("insuranceError", "Insufficient wallet balance.");
+
+        setError("insuranceError", "");
+        var tx = recordTx({
+          title: parts[0],
+          category: parts[2] === "Savings" ? "Transfers" : "Shopping",
+          direction: "debit",
+          account: acct.mobile,
+          amount: amt,
+          note: "JazzCash Insurance & Savings"
+        });
+        closeAllModals();
+        openReceipt(tx);
+      });
+
+      /* Ledger Filter Chips */
+      document.querySelectorAll("[data-ledger-filter]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          currentLedgerFilter = this.getAttribute("data-ledger-filter");
+          document.querySelectorAll("[data-ledger-filter]").forEach(function (c) {
+            c.classList.toggle("active", c === chip);
+          });
+          renderLedger();
+        });
+      });
+
+      /* Print & Download Receipt */
+      document.getElementById("printReceiptBtn").addEventListener("click", function () {
+        window.print();
+      });
+
+      document.getElementById("downloadReceiptBtn").addEventListener("click", function () {
+        if (!activeReceiptTx) return;
+        var tx = activeReceiptTx;
+        var text = [
+          "========================================",
+          "         JazzCash DIGITAL RECEIPT       ",
+          "========================================",
+          "Transaction ID : " + tx.id,
+          "Status         : COMPLETED",
+          "Account        : " + getAcct().mobile,
+          "Date & Time    : " + tx.date,
+          "Category       : " + tx.category,
+          "Party / Biller : " + tx.title,
+          "Reference      : " + tx.account,
+          "Amount         : " + formatPKR(tx.amount),
+          "Remarks        : " + tx.note,
+          "========================================"
+        ].join("\n");
+
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = tx.id + "-jazzcash-receipt.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Receipt downloaded (" + tx.id + ")");
+      });
+
+      /* Initial Boot */
+      updateReadyCashCalc();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daraz.pk — Online Shopping in Pakistan</title>
+  <style>
+    /* ===== CSS Variables & Reset ===== */
+    :root {
+      --daraz-orange: #f85606;
+      --daraz-orange-dark: #d94600;
+      --daraz-orange-soft: #fff2eb;
+      --daraz-navy: #0f136d;
+      --daraz-teal: #00a69c;
+      --bg-page: #f5f5f5;
+      --white: #ffffff;
+      --ink-900: #212121;
+      --ink-700: #424242;
+      --ink-500: #757575;
+      --ink-400: #9e9e9e;
+      --border-light: #e5e5e5;
+      --star-gold: #faca51;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.18);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --container: 1220px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink-900);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ===== Sticky Header & Utility Bar ===== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--daraz-orange);
+      box-shadow: 0 2px 10px rgba(248, 86, 6, 0.25);
+    }
+
+    .utility-bar {
+      background: rgba(0, 0, 0, 0.1);
+      color: rgba(255, 255, 255, 0.94);
+      font-size: 0.74rem;
+    }
+
+    .utility-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 16px;
+      max-width: var(--container);
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .utility-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .utility-btn {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.94);
+      font-size: 0.74rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      transition: opacity var(--transition);
+    }
+
+    .utility-btn:hover {
+      opacity: 0.8;
+      text-decoration: underline;
+    }
+
+    .main-header-inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 12px 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .daraz-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Search Bar */
+    .search-bar {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: stretch;
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-category-select {
+      border: 0;
+      border-right: 1px solid var(--border-light);
+      background: #fafafa;
+      color: var(--ink-700);
+      padding: 0 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      max-width: 170px;
+    }
+
+    .search-category-select:focus {
+      outline: none;
+    }
+
+    .search-input {
+      flex: 1;
+      border: 0;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: var(--ink-900);
+      min-width: 120px;
+    }
+
+    .search-input:focus {
+      outline: none;
+    }
+
+    .search-submit-btn {
+      border: 0;
+      background: #ffe1d2;
+      color: var(--daraz-orange);
+      padding: 0 18px;
+      display: grid;
+      place-items: center;
+      transition: background var(--transition);
+    }
+
+    .search-submit-btn:hover {
+      background: #ffd0b8;
+    }
+
+    /* Header Action Buttons */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-action-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--white);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background var(--transition);
+    }
+
+    .header-action-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .count-badge {
+      background: var(--white);
+      color: var(--daraz-orange);
+      font-size: 0.72rem;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    /* ===== Hero Section & Carousel ===== */
+    .hero-section {
+      padding: 16px 0 10px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 14px;
+    }
+
+    .carousel {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      height: 310px;
+      background: #1a1a2e;
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      padding: 36px 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      color: var(--white);
+    }
+
+    .slide-1 { background: linear-gradient(125deg, #f85606 0%, #ff8a00 55%, #ffb347 100%); }
+    .slide-2 { background: linear-gradient(125deg, #0f136d 0%, #2b32b2 65%, #1488cc 100%); }
+    .slide-3 { background: linear-gradient(125deg, #047857 0%, #0d9488 60%, #14b8a6 100%); }
+
+    .slide-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .slide-title {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      max-width: 480px;
+    }
+
+    .slide-desc {
+      font-size: 0.96rem;
+      opacity: 0.94;
+      margin-bottom: 18px;
+      max-width: 440px;
+    }
+
+    .slide-cta {
+      background: var(--white);
+      color: var(--ink-900);
+      border: 0;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      transition: transform var(--transition);
+    }
+
+    .slide-cta:hover {
+      transform: translateY(-2px);
+    }
+
+    .slide-art {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(0, 0, 0, 0.32);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      transition: background var(--transition);
+    }
+
+    .carousel-arrow:hover {
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .carousel-arrow.prev { left: 12px; }
+    .carousel-arrow.next { right: 12px; }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+    }
+
+    .carousel-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 255, 255, 0.45);
+      transition: all var(--transition);
+    }
+
+    .carousel-dot.active {
+      width: 24px;
+      background: var(--white);
+    }
+
+    .hero-side-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border-light);
+    }
+
+    .perk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .perk-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--ink-700);
+    }
+
+    .perk-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--daraz-orange-soft);
+      color: var(--daraz-orange);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .voucher-pill-box {
+      background: linear-gradient(135deg, #fff2eb 0%, #ffe4d6 100%);
+      border: 1px dashed var(--daraz-orange);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .voucher-code-chip {
+      display: inline-block;
+      background: var(--daraz-orange);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+
+    /* ===== Section Headings ===== */
+    .section-block {
+      margin: 22px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink-900);
+    }
+
+    /* ===== Category Strip ===== */
+    .category-strip {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .category-tile {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .category-tile:hover,
+    .category-tile.active {
+      border-color: var(--daraz-orange);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+
+    .category-tile.active {
+      background: var(--daraz-orange-soft);
+    }
+
+    .cat-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      color: var(--daraz-orange);
+      display: grid;
+      place-items: center;
+    }
+
+    .category-tile.active .cat-icon-wrap {
+      background: var(--daraz-orange);
+      color: var(--white);
+    }
+
+    .cat-name {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-700);
+      line-height: 1.25;
+    }
+
+    /* ===== Flash Sale ===== */
+    .flash-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .flash-topbar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .flash-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .flash-badge {
+      color: var(--daraz-orange);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .countdown-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--ink-700);
+      font-weight: 600;
+    }
+
+    .timer-box {
+      background: var(--daraz-orange);
+      color: var(--white);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 8px;
+      border-radius: 4px;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .stock-bar-wrap {
+      margin-top: 8px;
+    }
+
+    .stock-track {
+      height: 6px;
+      background: #ffe1d2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stock-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--daraz-orange), #ff8a00);
+      border-radius: 999px;
+    }
+
+    .stock-label {
+      font-size: 0.7rem;
+      color: var(--daraz-orange-dark);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* ===== Product Grid & Cards ===== */
+    .filter-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reset-filter-btn {
+      border: 1px solid var(--daraz-orange);
+      background: var(--white);
+      color: var(--daraz-orange);
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .reset-filter-btn:hover {
+      background: var(--daraz-orange-soft);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .product-card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+      position: relative;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-thumb {
+      position: relative;
+      height: 168px;
+      background: #fafafa;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .mall-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--daraz-navy);
+      color: var(--white);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .discount-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: var(--daraz-orange);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .wish-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-400);
+      display: grid;
+      place-items: center;
+      transition: all var(--transition);
+    }
+
+    .wish-btn.active,
+    .wish-btn:hover {
+      color: var(--rose);
+      border-color: #fecdd3;
+    }
+
+    .product-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-title {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink-900);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.4em;
+      cursor: pointer;
+    }
+
+    .product-title:hover {
+      color: var(--daraz-orange);
+    }
+
+    .price-row {
+      margin-top: 8px;
+    }
+
+    .price-current {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--daraz-orange);
+    }
+
+    .price-old {
+      font-size: 0.74rem;
+      color: var(--ink-400);
+      text-decoration: line-through;
+      margin-right: 6px;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: var(--ink-500);
+      margin-top: 5px;
+    }
+
+    .stars {
+      color: var(--star-gold);
+      letter-spacing: -1px;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+
+    .btn-add-cart {
+      border: 0;
+      background: var(--daraz-orange);
+      color: var(--white);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: background var(--transition);
+    }
+
+    .btn-add-cart:hover {
+      background: var(--daraz-orange-dark);
+    }
+
+    .btn-quick-view {
+      border: 1px solid var(--border-light);
+      background: var(--white);
+      color: var(--ink-700);
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .btn-quick-view:hover {
+      border-color: var(--daraz-orange);
+      color: var(--daraz-orange);
+    }
+
+    /* ===== Slide-over Shopping Cart Drawer ===== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: flex-end;
+      z-index: 80;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .cart-drawer {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: slideLeft 0.22s ease;
+    }
+
+    @keyframes slideLeft {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--daraz-orange);
+      color: var(--white);
+    }
+
+    .drawer-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .icon-close-btn {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #fafafa;
+    }
+
+    .cart-item-img {
+      width: 64px;
+      height: 64px;
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      display: grid;
+      place-items: center;
+    }
+
+    .cart-item-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-900);
+      margin-bottom: 4px;
+    }
+
+    .cart-item-price {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--daraz-orange);
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      font-weight: 700;
+      color: var(--ink-700);
+    }
+
+    .qty-val {
+      min-width: 26px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .remove-item-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-500);
+      font-size: 0.76rem;
+      text-decoration: underline;
+    }
+
+    .remove-item-btn:hover {
+      color: var(--rose);
+    }
+
+    .drawer-footer {
+      border-top: 1px solid var(--border-light);
+      padding: 14px 18px 18px;
+      background: var(--white);
+    }
+
+    .voucher-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .voucher-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+    }
+
+    .voucher-apply-btn {
+      border: 0;
+      background: var(--daraz-navy);
+      color: var(--white);
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .voucher-feedback {
+      font-size: 0.76rem;
+      margin-bottom: 10px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: var(--ink-700);
+      margin-bottom: 6px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink-900);
+      border-top: 1px solid var(--border-light);
+      padding-top: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      border: 0;
+      background: var(--daraz-orange);
+      color: var(--white);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .btn-checkout:hover:not(:disabled) {
+      background: var(--daraz-orange-dark);
+    }
+
+    .btn-checkout:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ===== Modals (Quick View, Login, Checkout) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-card.wide {
+      max-width: 720px;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .qv-grid {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .qv-art {
+      background: #fafafa;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      height: 230px;
+      display: grid;
+      place-items: center;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-700);
+    }
+
+    .form-input {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #d4d4d4;
+      border-radius: var(--radius-sm);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--daraz-orange);
+    }
+
+    .pay-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pay-option {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pay-option.selected {
+      border-color: var(--daraz-orange);
+      background: var(--daraz-orange-soft);
+      color: var(--daraz-orange-dark);
+    }
+
+    /* ===== Footer ===== */
+    .site-footer {
+      background: var(--white);
+      border-top: 1px solid var(--border-light);
+      margin-top: 36px;
+      padding: 34px 0 22px;
+      color: var(--ink-700);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+
+    .footer-heading {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--daraz-navy);
+      margin-bottom: 10px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--daraz-orange);
+      text-decoration: underline;
+    }
+
+    .payment-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #fafafa;
+      color: var(--ink-700);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-light);
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-500);
+    }
+
+    /* ===== Toast ===== */
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #212121;
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 120;
+      display: none;
+    }
+
+    .toast-box.show {
+      display: block;
+    }
+
+    /* ===== Responsive Breakpoints ===== */
+    @media (max-width: 1060px) {
+      .flash-grid,
+      .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .category-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-side-card {
+        display: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .flash-grid,
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .carousel {
+        height: 250px;
+      }
+
+      .carousel-slide {
+        padding: 24px 36px;
+      }
+
+      .slide-title {
+        font-size: 1.4rem;
+      }
+
+      .slide-art {
+        display: none;
+      }
+
+      .qv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .category-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .search-category-select {
+        display: none;
+      }
+
+      .pay-options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== Header & Utility Bar ===== -->
+  <header class="site-header">
+    <div class="utility-bar">
+      <div class="utility-inner">
+        <div class="utility-links">
+          <button type="button" class="utility-btn" data-toast="Download the Daraz App for exclusive Rs. 500 Welcome Voucher!">Save More on App</button>
+          <button type="button" class="utility-btn" data-toast="Daraz Seller Center — Start selling across 150+ cities in Pakistan.">Sell on Daraz</button>
+          <button type="button" class="utility-btn" data-toast="24/7 Live Customer Care &amp; Easy 14-Day Returns.">Help &amp; Support</button>
+          <button type="button" class="utility-btn" id="trackOrderBtn">Track My Order</button>
+        </div>
+        <div class="utility-links">
+          <button type="button" class="utility-btn" id="utilityAuthBtn">Login / Sign Up</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-header-inner">
+      <a href="#top" class="daraz-logo" id="logoHomeBtn" aria-label="Daraz.pk Home">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#ffffff"/>
+          <path d="M12 10h9c6.6 0 11 4.1 11 10s-4.4 10-11 10h-9V10z" fill="#f85606"/>
+          <path d="M17 15v10h4c3.4 0 5.5-1.9 5.5-5s-2.1-5-5.5-5h-4z" fill="#ffffff"/>
+        </svg>
+        <span style="color:#fff;font-size:1.55rem;font-weight:900;letter-spacing:-0.03em;">Daraz<span style="font-weight:500;font-size:0.9rem;opacity:0.9;">.pk</span></span>
+      </a>
+
+      <form id="searchForm" class="search-bar" role="search">
+        <select id="headerCategorySelect" class="search-category-select" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+        </select>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search in Daraz (e.g. AirPods, Lawn Suit, Basmati)...">
+        <button type="submit" class="search-submit-btn" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="header-actions">
+        <button type="button" id="wishlistHeaderBtn" class="header-action-btn" title="View Wishlist">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span>Wishlist</span>
+          <span id="wishlistBadge" class="count-badge">0</span>
+        </button>
+
+        <button type="button" id="accountHeaderBtn" class="header-action-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span id="accountLabel">Account</span>
+        </button>
+
+        <button type="button" id="openCartBtn" class="header-action-btn" aria-label="Open Shopping Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="9" cy="21" r="1"/>
+            <circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <span>Cart</span>
+          <span id="cartBadge" class="count-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Main Marketplace Content ===== -->
+  <main id="top" class="container">
+    <!-- ===== Hero Promo Carousel ===== -->
+    <section class="hero-section" aria-label="Featured promotions">
+      <div class="hero-grid">
+        <div class="carousel">
+          <div id="carouselTrack" class="carousel-track">
+            <article class="carousel-slide slide-1">
+              <div>
+                <span class="slide-tag">12.12 Grand Year End Sale</span>
+                <h1 class="slide-title">Up to 60% Off Tech &amp; Home Essentials</h1>
+                <p class="slide-desc">Use voucher <strong>DARAZ10</strong> at checkout for an extra 10% instant discount on your entire cart.</p>
+                <button type="button" class="slide-cta" data-scroll="#justForYouSection">Shop Flash Deals</button>
+              </div>
+              <div class="slide-art" aria-hidden="true">
+                <svg width="170" height="170" viewBox="0 0 180 180" fill="none">
+                  <circle cx="90" cy="90" r="80" fill="rgba(255,255,255,0.16)"/>
+                  <rect x="46" y="34" width="88" height="114" rx="14" fill="#ffffff"/>
+                  <rect x="54" y="46" width="72" height="84" rx="6" fill="#fff2eb"/>
+                  <circle cx="90" cy="139" r="4" fill="#f85606"/>
+                  <path d="M72 86l14 14 24-28" stroke="#f85606" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="carousel-slide slide-2">
+              <div>
+                <span class="slide-tag">DarazMall Official Stores</span>
+                <h2 class="slide-title">100% Authentic Brands with Brand Warranty</h2>
+                <p class="slide-desc">Shop verified electronics, skincare, and kitchen appliances delivered across Karachi, Lahore, and Islamabad.</p>
+                <button type="button" class="slide-cta" data-cat-jump="Electronic Devices">Explore Electronics</button>
+              </div>
+              <div class="slide-art" aria-hidden="true">
+                <svg width="170" height="170" viewBox="0 0 180 180" fill="none">
+                  <circle cx="90" cy="90" r="80" fill="rgba(255,255,255,0.15)"/>
+                  <rect x="35" y="48" width="110" height="72" rx="10" fill="#ffffff"/>
+                  <rect x="45" y="58" width="90" height="52" rx="4" fill="#dbeafe"/>
+                  <path d="M68 128h44" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M74 84l10 10 22-22" stroke="#0f136d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="carousel-slide slide-3">
+              <div>
+                <span class="slide-tag">Daraz Mart &amp; Fashion</span>
+                <h2 class="slide-title">Fresh Groceries &amp; Unstitched Lawn Collections</h2>
+                <p class="slide-desc">Free delivery on orders above Rs. 5,000 with Cash on Delivery, Easypaisa, and JazzCash.</p>
+                <button type="button" class="slide-cta" data-cat-jump="Groceries">Shop Groceries</button>
+              </div>
+              <div class="slide-art" aria-hidden="true">
+                <svg width="170" height="170" viewBox="0 0 180 180" fill="none">
+                  <circle cx="90" cy="90" r="80" fill="rgba(255,255,255,0.16)"/>
+                  <path d="M54 66h72l-8 66H62l-8-66z" fill="#ffffff"/>
+                  <path d="M72 66V54a18 18 0 0 1 36 0v12" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+                  <circle cx="90" cy="98" r="14" fill="#047857"/>
+                </svg>
+              </div>
+            </article>
+          </div>
+
+          <button type="button" id="prevSlideBtn" class="carousel-arrow prev" aria-label="Previous slide">&#10094;</button>
+          <button type="button" id="nextSlideBtn" class="carousel-arrow next" aria-label="Next slide">&#10095;</button>
+          <div id="carouselDots" class="carousel-dots"></div>
+        </div>
+
+        <aside class="hero-side-card" aria-label="Daraz shopping perks">
+          <div>
+            <strong style="font-size:0.95rem;color:var(--daraz-navy);">Why Shop on Daraz.pk?</strong>
+            <div class="perk-list">
+              <div class="perk-item">
+                <div class="perk-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1" y="3" width="15" height="13"/>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                  </svg>
+                </div>
+                <span>Free Shipping over Rs. 5,000</span>
+              </div>
+              <div class="perk-item">
+                <div class="perk-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                </div>
+                <span>14-Day Buyer Protection</span>
+              </div>
+              <div class="perk-item">
+                <div class="perk-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/>
+                    <line x1="2" y1="10" x2="22" y2="10"/>
+                  </svg>
+                </div>
+                <span>COD, Easypaisa &amp; JazzCash</span>
+              </div>
+            </div>
+          </div>
+          <div class="voucher-pill-box">
+            <div style="font-size:0.75rem;font-weight:600;color:var(--ink-700);">Flat 10% Off Cart Voucher</div>
+            <button type="button" id="copyVoucherBtn" class="voucher-code-chip" title="Click to apply DARAZ10">DARAZ10</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== Category Strip ===== -->
+    <section class="section-block" aria-label="Shop by category">
+      <div class="section-header">
+        <h2 class="section-title">Categories</h2>
+      </div>
+      <nav id="categoryStrip" class="category-strip"></nav>
+    </section>
+
+    <!-- ===== Flash Sale Section ===== -->
+    <section class="section-block" aria-label="Flash Sale">
+      <div class="section-header">
+        <h2 class="section-title">Flash Sale</h2>
+      </div>
+      <div class="flash-card">
+        <div class="flash-topbar">
+          <div class="flash-left">
+            <span class="flash-badge">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              On Sale Now
+            </span>
+            <div class="countdown-wrap">
+              <span>Ending in</span>
+              <span id="cdHours" class="timer-box">04</span> :
+              <span id="cdMins" class="timer-box">42</span> :
+              <span id="cdSecs" class="timer-box">19</span>
+            </div>
+          </div>
+          <button type="button" id="shopAllFlashBtn" class="reset-filter-btn">Show All Products</button>
+        </div>
+        <div id="flashSaleGrid" class="flash-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== Just For You Product Grid ===== -->
+    <section id="justForYouSection" class="section-block" aria-label="Just For You products">
+      <div class="section-header">
+        <h2 class="section-title" id="gridSectionTitle">Just For You</h2>
+        <div class="filter-status-bar">
+          <span id="resultsCountLabel" style="font-size:0.84rem;color:var(--ink-500);"></span>
+          <button type="button" id="clearFiltersBtn" class="reset-filter-btn" style="display:none;">Clear Filters</button>
+        </div>
+      </div>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+  </main>
+
+  <!-- ===== Slide-over Shopping Cart Drawer ===== -->
+  <div id="cartDrawerBackdrop" class="drawer-backdrop" aria-hidden="true">
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+      <div class="drawer-header">
+        <h2 id="cartDrawerTitle" class="drawer-title">Shopping Cart (<span id="drawerItemCount">0</span>)</h2>
+        <button type="button" id="closeCartBtn" class="icon-close-btn" aria-label="Close cart">&times;</button>
+      </div>
+      <div id="cartItemsContainer" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <div class="voucher-row">
+          <input id="voucherInput" type="text" class="voucher-input" placeholder="Enter voucher (e.g. DARAZ10)">
+          <button type="button" id="applyVoucherBtn" class="voucher-apply-btn">APPLY</button>
+        </div>
+        <div id="voucherFeedback" class="voucher-feedback"></div>
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <strong id="cartSubtotal">Rs. 0</strong>
+        </div>
+        <div class="summary-line" id="discountLine" style="display:none;color:var(--emerald);">
+          <span>Voucher Discount (DARAZ10)</span>
+          <strong id="cartDiscount">- Rs. 0</strong>
+        </div>
+        <div class="summary-line">
+          <span>Delivery Fee</span>
+          <strong id="cartShipping">Rs. 0</strong>
+        </div>
+        <div class="summary-total">
+          <span>Total</span>
+          <span id="cartTotal" style="color:var(--daraz-orange);">Rs. 0</span>
+        </div>
+        <button type="button" id="proceedCheckoutBtn" class="btn-checkout" disabled>PROCEED TO CHECKOUT</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===== Quick View Modal ===== -->
+  <div id="quickViewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <strong id="qvTitle">Product Details</strong>
+        <button type="button" class="icon-close-btn" data-close="quickViewModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="qvBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== Login / Account Modal ===== -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="authTitle">Daraz Account Sign In</strong>
+        <button type="button" class="icon-close-btn" data-close="authModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="authForm">
+          <div class="form-field">
+            <label for="authNameInput">Full Name</label>
+            <input id="authNameInput" class="form-input" type="text" required placeholder="e.g. Hamza Tariq">
+          </div>
+          <div class="form-field">
+            <label for="authPhoneInput">Mobile Number or Email</label>
+            <input id="authPhoneInput" class="form-input" type="text" required placeholder="0300-1234567 or name@example.pk">
+          </div>
+          <button type="submit" class="btn-checkout">Continue to Daraz</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Checkout Modal ===== -->
+  <div id="checkoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="checkoutTitle">Checkout &amp; Payment</strong>
+        <button type="button" class="icon-close-btn" data-close="checkoutModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="checkoutBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 class="footer-heading">Customer Care</h3>
+          <ul class="footer-links">
+            <li><a href="#top">Help Center</a></li>
+            <li><a href="#top">How to Buy on Daraz</a></li>
+            <li><a href="#top">Returns &amp; Refunds</a></li>
+            <li><a href="#top">Daraz Pick-up Points</a></li>
+            <li><a href="#top">Contact Us (111-1-32729)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Daraz Pakistan</h3>
+          <ul class="footer-links">
+            <li><a href="#top">About Daraz</a></li>
+            <li><a href="#top">DarazMall Authentic Stores</a></li>
+            <li><a href="#top">Sell on Daraz</a></li>
+            <li><a href="#top">Privacy Policy</a></li>
+            <li><a href="#top">Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Payment Methods</h3>
+          <div class="payment-badges">
+            <span class="pay-badge">Cash on Delivery</span>
+            <span class="pay-badge" style="color:#059669;border-color:#a7f3d0;">Easypaisa</span>
+            <span class="pay-badge" style="color:#be123c;border-color:#fecdd3;">JazzCash</span>
+            <span class="pay-badge" style="color:#1e3a8a;">VISA</span>
+            <span class="pay-badge" style="color:#d97706;">Mastercard</span>
+          </div>
+        </div>
+        <div>
+          <h3 class="footer-heading">Verified &amp; Trusted</h3>
+          <div class="payment-badges">
+            <span class="pay-badge" style="background:var(--daraz-orange-soft);color:var(--daraz-orange);border-color:#fed7aa;">Daraz Verified</span>
+            <span class="pay-badge">PCI-DSS Secure</span>
+            <span class="pay-badge">14-Day Return</span>
+          </div>
+          <p style="font-size:0.76rem;color:var(--ink-500);margin-top:10px;">
+            Delivering nationwide across Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan &amp; Peshawar.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Daraz.pk — Online Shopping Marketplace in Pakistan</span>
+        <span>All prices in Pakistani Rupees (PKR)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== Toast Feedback ===== -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "daraz_pk_store_v1";
+
+      const CATEGORIES = [
+        { id: "Electronic Devices", label: "Electronic Devices", icon: "phone" },
+        { id: "Electronic Accessories", label: "Electronic Accessories", icon: "headphones" },
+        { id: "TV & Home Appliances", label: "TV & Home Appliances", icon: "tv" },
+        { id: "Health & Beauty", label: "Health & Beauty", icon: "sparkle" },
+        { id: "Fashion", label: "Fashion", icon: "shirt" },
+        { id: "Groceries", label: "Groceries", icon: "basket" },
+        { id: "Sports", label: "Sports", icon: "ball" },
+        { id: "Home & Lifestyle", label: "Home & Lifestyle", icon: "lamp" }
+      ];
+
+      const PRODUCTS = [
+        {
+          id: 1,
+          title: "Redmi Note 13 Pro (8GB/256GB) PTA Approved Official Warranty",
+          category: "Electronic Devices",
+          price: 74999,
+          oldPrice: 89999,
+          rating: 4.9,
+          reviews: 412,
+          mall: true,
+          flash: true,
+          stockLeft: 7,
+          stockTotal: 40,
+          seller: "Xiaomi Official Store",
+          art: "phone",
+          color: "#1e293b",
+          desc: "6.67-inch 120Hz AMOLED display, 200MP OIS camera, 67W turbo charging, PTA approved with 1-year official warranty."
+        },
+        {
+          id: 2,
+          title: "Audionic Airbud 550 Pro ANC Wireless Earbuds - 40Hr Battery",
+          category: "Electronic Accessories",
+          price: 4490,
+          oldPrice: 7500,
+          rating: 4.7,
+          reviews: 928,
+          mall: true,
+          flash: true,
+          stockLeft: 12,
+          stockTotal: 50,
+          seller: "Audionic Flagship",
+          art: "earbuds",
+          color: "#0f172a",
+          desc: "Active Noise Cancellation, Quad Mic ENC for crystal clear calls, Bluetooth 5.3 and Type-C fast charge."
+        },
+        {
+          id: 3,
+          title: "Haier 43-Inch Bezel-Less Full HD Smart Android LED TV",
+          category: "TV & Home Appliances",
+          price: 72500,
+          oldPrice: 88000,
+          rating: 4.8,
+          reviews: 164,
+          mall: true,
+          flash: false,
+          seller: "Haier Pakistan",
+          art: "tv",
+          color: "#1e3a8a",
+          desc: "Built-in Google Assistant, YouTube & Netflix certified, Dolby Audio, 2-year panel warranty."
+        },
+        {
+          id: 4,
+          title: "Saeed Ghani Vitamin C Brightening Serum + Face Wash Combo",
+          category: "Health & Beauty",
+          price: 1350,
+          oldPrice: 2100,
+          rating: 4.6,
+          reviews: 1240,
+          mall: true,
+          flash: true,
+          stockLeft: 9,
+          stockTotal: 45,
+          seller: "Saeed Ghani Official",
+          art: "serum",
+          color: "#f59e0b",
+          desc: "Dermatologically tested Pakistani skincare combo enriched with Vitamin C and Hyaluronic Acid."
+        },
+        {
+          id: 5,
+          title: "Khaadi 3-Piece Embroidered Unstitched Summer Lawn Suit",
+          category: "Fashion",
+          price: 5490,
+          oldPrice: 7490,
+          rating: 4.8,
+          reviews: 315,
+          mall: true,
+          flash: false,
+          seller: "Khaadi Studio",
+          art: "dress",
+          color: "#0d9488",
+          desc: "Printed & embroidered lawn shirt, dyed cotton trouser, and chiffon dupatta in vibrant seasonal print."
+        },
+        {
+          id: 6,
+          title: "Guard Ultimate Super Kernel Basmati Rice - 5 KG Family Pack",
+          category: "Groceries",
+          price: 2180,
+          oldPrice: 2650,
+          rating: 4.9,
+          reviews: 678,
+          mall: true,
+          flash: true,
+          stockLeft: 18,
+          stockTotal: 60,
+          seller: "Daraz Mart Karachi",
+          art: "grocery",
+          color: "#15803d",
+          desc: "Extra-long aged aromatic Punjab basmati rice, hygienically packed for everyday biryani and pulao."
+        },
+        {
+          id: 7,
+          title: "CA Gold Edition Kashmir Willow Tape-Ball & Hard-Ball Cricket Bat",
+          category: "Sports",
+          price: 4250,
+          oldPrice: 5800,
+          rating: 4.7,
+          reviews: 204,
+          mall: false,
+          flash: false,
+          seller: "Sialkot Sports Hub",
+          art: "bat",
+          color: "#b45309",
+          desc: "Handcrafted in Sialkot with balanced sweet spot, Singapore cane handle, and anti-scuff sheet."
+        },
+        {
+          id: 8,
+          title: "Dawlance 20L Microwave Oven with Defrost & Auto Cook Menu",
+          category: "TV & Home Appliances",
+          price: 24999,
+          oldPrice: 31500,
+          rating: 4.8,
+          reviews: 97,
+          mall: true,
+          flash: false,
+          seller: "Dawlance Official",
+          art: "microwave",
+          color: "#334155",
+          desc: "Compact 20-liter capacity, 5 power levels, easy-clean enamel cavity, 1-year nationwide warranty."
+        },
+        {
+          id: 9,
+          title: "Anker 20,000mAh 22.5W Fast Charging Power Bank (Dual USB-C)",
+          category: "Electronic Accessories",
+          price: 8990,
+          oldPrice: 12500,
+          rating: 4.9,
+          reviews: 518,
+          mall: true,
+          flash: true,
+          stockLeft: 5,
+          stockTotal: 30,
+          seller: "Anker Flagship PK",
+          art: "powerbank",
+          color: "#0284c7",
+          desc: "High-capacity airline-safe portable charger supporting PD & QC 3.0 fast charging for phones & tablets."
+        },
+        {
+          id: 10,
+          title: "HP EliteBook 840 G7 (Core i5 10th Gen, 16GB RAM, 512GB NVMe)",
+          category: "Electronic Devices",
+          price: 94500,
+          oldPrice: 115000,
+          rating: 4.7,
+          reviews: 82,
+          mall: false,
+          flash: false,
+          seller: "Lahore Tech Plaza",
+          art: "laptop",
+          color: "#475569",
+          desc: "14-inch Full HD IPS anti-glare laptop with backlit keyboard, aluminum chassis, and 6-hour battery."
+        },
+        {
+          id: 11,
+          title: "J. Fragrances Janan Gold Edition Eau De Parfum 100ml",
+          category: "Health & Beauty",
+          price: 4950,
+          oldPrice: 6200,
+          rating: 4.9,
+          reviews: 742,
+          mall: true,
+          flash: false,
+          seller: "Junaid Jamshed Official",
+          art: "perfume",
+          color: "#7c2d12",
+          desc: "Long-lasting woody aromatic fragrance with notes of bergamot, saffron, and warm amber."
+        },
+        {
+          id: 12,
+          title: "Nordic Warm Touch Bedside LED Table Lamp with Wooden Base",
+          category: "Home & Lifestyle",
+          price: 2690,
+          oldPrice: 3900,
+          rating: 4.6,
+          reviews: 189,
+          mall: false,
+          flash: false,
+          seller: "Islamabad Living",
+          art: "lamp",
+          color: "#d97706",
+          desc: "Soft warm-white linen shade ideal for bedrooms and study desks, energy-saving E27 LED bulb included."
+        },
+        {
+          id: 13,
+          title: "Tapal Danedar Leaf Black Tea - 900g Family Economy Pack",
+          category: "Groceries",
+          price: 1620,
+          oldPrice: 1950,
+          rating: 4.9,
+          reviews: 1410,
+          mall: true,
+          flash: false,
+          seller: "Daraz Mart Lahore",
+          art: "grocery",
+          color: "#dc2626",
+          desc: "Rich aroma and authentic strong Pakistani chai flavor from the finest Kenyan tea leaves."
+        },
+        {
+          id: 14,
+          title: "Ndure Men's Lightweight Breathable Running Sneakers",
+          category: "Fashion",
+          price: 3890,
+          oldPrice: 5499,
+          rating: 4.5,
+          reviews: 276,
+          mall: true,
+          flash: false,
+          seller: "Ndure Official Store",
+          art: "shoe",
+          color: "#2563eb",
+          desc: "Shock-absorbing EVA sole with airy knit upper designed for daily walking, gym, and casual wear."
+        },
+        {
+          id: 15,
+          title: "MoltyFoam Orthopedic Memory Foam Cervical Pillow",
+          category: "Home & Lifestyle",
+          price: 3450,
+          oldPrice: 4600,
+          rating: 4.8,
+          reviews: 344,
+          mall: true,
+          flash: false,
+          seller: "Master MoltyFoam",
+          art: "pillow",
+          color: "#059669",
+          desc: "Ergonomic contour design for neck alignment and restful sleep with washable breathable cover."
+        },
+        {
+          id: 16,
+          title: "SpeedX Pro 20KG Adjustable Dumbbell & Barbell Home Gym Set",
+          category: "Sports",
+          price: 6890,
+          oldPrice: 9200,
+          rating: 4.7,
+          reviews: 158,
+          mall: false,
+          flash: false,
+          seller: "FitPK Warehouse",
+          art: "dumbbell",
+          color: "#374151",
+          desc: "Convertible dumbbell-to-barbell set with non-slip grip bars and floor-safe protective plates."
+        }
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+              wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
+              voucherApplied: Boolean(parsed.voucherApplied),
+              user: parsed.user || null
+            };
+          }
+        } catch (err) {
+          // Ignore invalid JSON
+        }
+        return { cart: [], wishlist: [], voucherApplied: false, user: null };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage error
+        }
+      }
+
+      let state = loadState();
+      let activeCategory = "all";
+      let searchQuery = "";
+      let wishlistOnly = false;
+      let currentSlide = 0;
+      let selectedPayMethod = "Cash on Delivery (COD)";
+
+      function formatPkr(amount) {
+        return "Rs. " + Math.round(amount).toLocaleString("en-PK");
+      }
+
+      function escapeHtml(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          box.classList.remove("show");
+        }, 2600);
+      }
+
+      /* ===== Inline SVG Product & Category Illustrations ===== */
+      function getCategorySvg(iconName) {
+        const map = {
+          phone: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+          headphones: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+          tv: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>',
+          sparkle: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>',
+          shirt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>',
+          basket: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+          ball: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/><path d="M14.83 9.17l-5.66 5.66"/></svg>',
+          lamp: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2h8l4 10H4L8 2z"/><path d="M12 12v6"/><path d="M8 22h8"/></svg>'
+        };
+        return map[iconName] || map.basket;
+      }
+
+      function getProductArtSvg(product, size) {
+        const s = size || 108;
+        const c = product.color || "#f85606";
+        switch (product.art) {
+          case "phone":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="34" y="10" width="52" height="100" rx="10" fill="' + c + '"/><rect x="39" y="18" width="42" height="82" rx="5" fill="#e0f2fe"/><circle cx="60" cy="104" r="2.5" fill="#fff"/><rect x="46" y="25" width="14" height="18" rx="3" fill="#0f172a"/></svg>';
+          case "earbuds":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="26" y="34" width="68" height="58" rx="20" fill="' + c + '"/><path d="M26 56h68" stroke="#f85606" stroke-width="4"/><circle cx="48" cy="45" r="7" fill="#fff"/><circle cx="72" cy="45" r="7" fill="#fff"/></svg>';
+          case "tv":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="12" y="24" width="96" height="62" rx="6" fill="' + c + '"/><rect x="17" y="29" width="86" height="52" rx="2" fill="#93c5fd"/><path d="M44 96h32M60 86v10" stroke="#334155" stroke-width="5" stroke-linecap="round"/></svg>';
+          case "serum":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="42" y="42" width="36" height="62" rx="8" fill="' + c + '"/><rect x="50" y="24" width="20" height="18" rx="3" fill="#1e293b"/><rect x="55" y="14" width="10" height="10" rx="4" fill="#fbbf24"/><rect x="48" y="58" width="24" height="28" rx="4" fill="#fff"/></svg>';
+          case "dress":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><path d="M40 20l20 10 20-10 18 18-12 14-6-6v54H40V46l-6 6-12-14 18-18z" fill="' + c + '"/><path d="M48 48h24M48 60h24" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/></svg>';
+          case "grocery":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="28" y="22" width="64" height="82" rx="8" fill="' + c + '"/><rect x="36" y="40" width="48" height="38" rx="6" fill="#fff"/><circle cx="60" cy="59" r="11" fill="#f85606"/></svg>';
+          case "bat":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><g transform="rotate(-32 60 60)"><rect x="54" y="12" width="12" height="32" rx="4" fill="#1e293b"/><rect x="46" y="44" width="28" height="64" rx="8" fill="#eab308" stroke="' + c + '" stroke-width="4"/></g></svg>';
+          case "microwave":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="16" y="30" width="88" height="58" rx="8" fill="' + c + '"/><rect x="24" y="38" width="52" height="42" rx="4" fill="#0f172a"/><circle cx="89" cy="48" r="5" fill="#f85606"/><circle cx="89" cy="66" r="5" fill="#cbd5e1"/></svg>';
+          case "powerbank":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="34" y="18" width="52" height="84" rx="10" fill="' + c + '"/><polygon points="64,40 50,62 60,62 56,80 70,58 60,58" fill="#fde047"/></svg>';
+          case "laptop":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="20" y="24" width="80" height="52" rx="5" fill="' + c + '"/><rect x="26" y="30" width="68" height="40" fill="#e2e8f0"/><path d="M12 80h96l6 12H6l6-12z" fill="#334155"/></svg>';
+          case "perfume":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="34" y="38" width="52" height="62" rx="10" fill="' + c + '"/><rect x="48" y="20" width="24" height="18" rx="3" fill="#eab308"/><rect x="44" y="54" width="32" height="28" rx="4" fill="#fef3c7"/></svg>';
+          case "lamp":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><path d="M36 24h48l12 38H24l12-38z" fill="#fde68a" stroke="' + c + '" stroke-width="3"/><rect x="56" y="62" width="8" height="28" fill="#78350f"/><rect x="40" y="90" width="40" height="10" rx="5" fill="#92400e"/></svg>';
+          case "shoe":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><path d="M18 76c0-14 14-26 28-26 10 0 18 12 30 14 14 2 26 8 26 18v8H18v-14z" fill="' + c + '"/><rect x="18" y="84" width="84" height="10" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/></svg>';
+          case "pillow":
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="18" y="36" width="84" height="48" rx="18" fill="' + c + '"/><path d="M30 60c18-8 42-8 60 0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+          default:
+            return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 120 120"><rect x="20" y="54" width="80" height="12" rx="4" fill="#94a3b8"/><rect x="26" y="36" width="14" height="48" rx="4" fill="' + c + '"/><rect x="80" y="36" width="14" height="48" rx="4" fill="' + c + '"/></svg>';
+        }
+      }
+
+      /* ===== Carousel ===== */
+      const carouselTrack = document.getElementById("carouselTrack");
+      const carouselDots = document.getElementById("carouselDots");
+      const totalSlides = 3;
+
+      function renderDots() {
+        carouselDots.innerHTML = Array.from({ length: totalSlides }, function (_, idx) {
+          return '<button type="button" class="carousel-dot' + (idx === currentSlide ? " active" : "") + '" data-slide="' + idx + '" aria-label="Slide ' + (idx + 1) + '"></button>';
+        }).join("");
+      }
+
+      function goToSlide(idx) {
+        currentSlide = (idx + totalSlides) % totalSlides;
+        carouselTrack.style.transform = "translateX(-" + (currentSlide * 100) + "%)";
+        renderDots();
+      }
+
+      document.getElementById("prevSlideBtn").addEventListener("click", function () { goToSlide(currentSlide - 1); });
+      document.getElementById("nextSlideBtn").addEventListener("click", function () { goToSlide(currentSlide + 1); });
+      carouselDots.addEventListener("click", function (e) {
+        const dot = e.target.closest(".carousel-dot");
+        if (dot) goToSlide(Number(dot.getAttribute("data-slide")));
+      });
+      setInterval(function () { goToSlide(currentSlide + 1); }, 5500);
+
+      /* ===== Flash Sale Countdown Timer ===== */
+      let countdownSeconds = 4 * 3600 + 42 * 60 + 19;
+      function tickCountdown() {
+        countdownSeconds = countdownSeconds > 0 ? countdownSeconds - 1 : 5 * 3600;
+        const h = Math.floor(countdownSeconds / 3600);
+        const m = Math.floor((countdownSeconds % 3600) / 60);
+        const s = countdownSeconds % 60;
+        document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+      }
+      setInterval(tickCountdown, 1000);
+
+      /* ===== Render Categories ===== */
+      function populateCategories() {
+        const select = document.getElementById("headerCategorySelect");
+        select.innerHTML = '<option value="all">All Categories</option>' + CATEGORIES.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + "</option>";
+        }).join("");
+
+        document.getElementById("categoryStrip").innerHTML = CATEGORIES.map(function (c) {
+          const isActive = activeCategory === c.id;
+          return (
+            '<button type="button" class="category-tile' + (isActive ? " active" : "") + '" data-cat="' + escapeHtml(c.id) + '">' +
+              '<div class="cat-icon-wrap">' + getCategorySvg(c.icon) + "</div>" +
+              '<span class="cat-name">' + escapeHtml(c.label) + "</span>" +
+            "</button>"
+          );
+        }).join("");
+      }
+
+      document.getElementById("categoryStrip").addEventListener("click", function (e) {
+        const tile = e.target.closest(".category-tile");
+        if (!tile) return;
+        const cat = tile.getAttribute("data-cat");
+        activeCategory = activeCategory === cat ? "all" : cat;
+        wishlistOnly = false;
+        document.getElementById("headerCategorySelect").value = activeCategory;
+        populateCategories();
+        renderProducts();
+        document.getElementById("justForYouSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      /* ===== Render Product Cards ===== */
+      function buildProductCardHtml(p, isFlash) {
+        const discountPct = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+        const isWished = state.wishlist.indexOf(p.id) !== -1;
+        const stockPct = isFlash ? Math.max(12, Math.min(95, Math.round(((p.stockTotal - p.stockLeft) / p.stockTotal) * 100))) : 0;
+
+        return (
+          '<article class="product-card">' +
+            '<div class="product-thumb" data-qv="' + p.id + '">' +
+              (p.mall ? '<span class="mall-tag">DarazMall</span>' : "") +
+              '<span class="discount-tag">-' + discountPct + "%</span>" +
+              '<button type="button" class="wish-btn' + (isWished ? " active" : "") + '" data-wish="' + p.id + '" aria-label="Toggle wishlist">' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isWished ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' +
+              "</button>" +
+              getProductArtSvg(p, 108) +
+            "</div>" +
+            '<div class="product-body">' +
+              '<h3 class="product-title" data-qv="' + p.id + '">' + escapeHtml(p.title) + "</h3>" +
+              '<div class="price-row">' +
+                '<div class="price-current">' + formatPkr(p.price) + "</div>" +
+                '<div><span class="price-old">' + formatPkr(p.oldPrice) + '</span><span style="font-size:0.74rem;color:var(--ink-700);">-' + discountPct + "%</span></div>" +
+              "</div>" +
+              (isFlash
+                ? '<div class="stock-bar-wrap"><div class="stock-track"><div class="stock-fill" style="width:' + stockPct + '%"></div></div><div class="stock-label">Only ' + p.stockLeft + " left in stock!</div></div>"
+                : '<div class="rating-row"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span>' + p.rating + " (" + p.reviews + ")</span></div>"
+              ) +
+              '<div class="card-actions">' +
+                '<button type="button" class="btn-add-cart" data-add="' + p.id + '">Add to Cart</button>' +
+                '<button type="button" class="btn-quick-view" data-qv="' + p.id + '">View</button>' +
+              "</div>" +
+            "</div>" +
+          "</article>"
+        );
+      }
+
+      function renderFlashSale() {
+        const flashItems = PRODUCTS.filter(function (p) { return p.flash; });
+        document.getElementById("flashSaleGrid").innerHTML = flashItems.map(function (p) {
+          return buildProductCardHtml(p, true);
+        }).join("");
+      }
+
+      function renderProducts() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = PRODUCTS.filter(function (p) {
+          if (wishlistOnly && state.wishlist.indexOf(p.id) === -1) return false;
+          if (activeCategory !== "all" && p.category !== activeCategory) return false;
+          if (q) {
+            return (
+              p.title.toLowerCase().includes(q) ||
+              p.category.toLowerCase().includes(q) ||
+              p.seller.toLowerCase().includes(q)
+            );
+          }
+          return true;
+        });
+
+        const titleEl = document.getElementById("gridSectionTitle");
+        if (wishlistOnly) titleEl.textContent = "My Wishlist";
+        else if (activeCategory !== "all") titleEl.textContent = activeCategory;
+        else if (q) titleEl.textContent = 'Results for "' + searchQuery + '"';
+        else titleEl.textContent = "Just For You";
+
+        document.getElementById("resultsCountLabel").textContent = filtered.length + " items available";
+        document.getElementById("clearFiltersBtn").style.display =
+          (activeCategory !== "all" || q || wishlistOnly) ? "inline-block" : "none";
+
+        if (filtered.length === 0) {
+          document.getElementById("productGrid").innerHTML =
+            '<div style="grid-column:1/-1;background:#fff;padding:38px;text-align:center;border-radius:8px;color:var(--ink-500);">No matching products found. Try clearing filters or searching another term.</div>';
+          return;
+        }
+
+        document.getElementById("productGrid").innerHTML = filtered.map(function (p) {
+          return buildProductCardHtml(p, false);
+        }).join("");
+      }
+
+      /* ===== Cart & Wishlist Actions ===== */
+      function getProduct(id) {
+        return PRODUCTS.find(function (p) { return p.id === Number(id); });
+      }
+
+      function addToCart(productId, qty) {
+        const amount = qty || 1;
+        const p = getProduct(productId);
+        if (!p) return;
+        const existing = state.cart.find(function (item) { return item.id === p.id; });
+        if (existing) existing.qty += amount;
+        else state.cart.push({ id: p.id, qty: amount });
+        saveState();
+        renderCart();
+        showToast("Added to Cart: " + p.title.slice(0, 32) + "...");
+      }
+
+      function toggleWishlist(productId) {
+        const pid = Number(productId);
+        const idx = state.wishlist.indexOf(pid);
+        if (idx === -1) {
+          state.wishlist.push(pid);
+          showToast("Saved to your Wishlist!");
+        } else {
+          state.wishlist.splice(idx, 1);
+          showToast("Removed from Wishlist.");
+        }
+        saveState();
+        updateHeaderBadges();
+        renderFlashSale();
+        renderProducts();
+      }
+
+      function updateHeaderBadges() {
+        const totalQty = state.cart.reduce(function (sum, item) { return sum + item.qty; }, 0);
+        document.getElementById("cartBadge").textContent = totalQty;
+        document.getElementById("drawerItemCount").textContent = totalQty;
+        document.getElementById("wishlistBadge").textContent = state.wishlist.length;
+        document.getElementById("accountLabel").textContent = state.user ? state.user.name.split(" ")[0] : "Account";
+        document.getElementById("utilityAuthBtn").textContent = state.user ? "Hi, " + state.user.name.split(" ")[0] : "Login / Sign Up";
+      }
+
+      function computeCartTotals() {
+        let subtotal = 0;
+        state.cart.forEach(function (item) {
+          const p = getProduct(item.id);
+          if (p) subtotal += p.price * item.qty;
+        });
+        const discount = state.voucherApplied ? Math.round(subtotal * 0.1) : 0;
+        const afterDiscount = subtotal - discount;
+        const shipping = subtotal === 0 ? 0 : (afterDiscount >= 5000 ? 0 : 199);
+        const total = afterDiscount + shipping;
+        return { subtotal: subtotal, discount: discount, shipping: shipping, total: total };
+      }
+
+      function renderCart() {
+        updateHeaderBadges();
+        const container = document.getElementById("cartItemsContainer");
+        const totals = computeCartTotals();
+
+        if (state.cart.length === 0) {
+          container.innerHTML =
+            '<div style="text-align:center;padding:48px 16px;color:var(--ink-500);">' +
+              '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:10px;opacity:0.5;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>' +
+              '<p style="font-weight:600;margin-bottom:4px;">Your Daraz cart is empty</p>' +
+              '<p style="font-size:0.82rem;">Add items from Flash Sale or Just For You to get started.</p>' +
+            "</div>";
+        } else {
+          container.innerHTML = state.cart.map(function (item) {
+            const p = getProduct(item.id);
+            if (!p) return "";
+            return (
+              '<div class="cart-item">' +
+                '<div class="cart-item-img">' + getProductArtSvg(p, 52) + "</div>" +
+                "<div>" +
+                  '<div class="cart-item-title">' + escapeHtml(p.title) + "</div>" +
+                  '<div class="cart-item-price">' + formatPkr(p.price) + "</div>" +
+                  '<div class="cart-item-controls">' +
+                    '<div class="qty-stepper">' +
+                      '<button type="button" class="qty-btn" data-qty-delta="-1" data-id="' + p.id + '" aria-label="Decrease quantity">-</button>' +
+                      '<span class="qty-val">' + item.qty + "</span>" +
+                      '<button type="button" class="qty-btn" data-qty-delta="1" data-id="' + p.id + '" aria-label="Increase quantity">+</button>' +
+                    "</div>" +
+                    '<button type="button" class="remove-item-btn" data-remove-id="' + p.id + '">Remove</button>' +
+                  "</div>" +
+                "</div>" +
+              "</div>"
+            );
+          }).join("");
+        }
+
+        document.getElementById("cartSubtotal").textContent = formatPkr(totals.subtotal);
+        document.getElementById("discountLine").style.display = state.voucherApplied && totals.discount > 0 ? "flex" : "none";
+        document.getElementById("cartDiscount").textContent = "- " + formatPkr(totals.discount);
+        document.getElementById("cartShipping").textContent = totals.subtotal === 0 ? "Rs. 0" : (totals.shipping === 0 ? "FREE" : formatPkr(totals.shipping));
+        document.getElementById("cartTotal").textContent = formatPkr(totals.total);
+        document.getElementById("proceedCheckoutBtn").disabled = state.cart.length === 0;
+
+        const feedback = document.getElementById("voucherFeedback");
+        if (state.voucherApplied) {
+          feedback.style.color = "var(--emerald)";
+          feedback.textContent = "Voucher DARAZ10 applied (10% off)!";
+        } else {
+          feedback.textContent = "";
+        }
+      }
+
+      /* ===== Event Delegation for Product Grids ===== */
+      function handleProductClick(e) {
+        const addBtn = e.target.closest("[data-add]");
+        if (addBtn) {
+          addToCart(addBtn.getAttribute("data-add"), 1);
+          return;
+        }
+        const wishBtn = e.target.closest("[data-wish]");
+        if (wishBtn) {
+          toggleWishlist(wishBtn.getAttribute("data-wish"));
+          return;
+        }
+        const qvBtn = e.target.closest("[data-qv]");
+        if (qvBtn) {
+          openQuickView(qvBtn.getAttribute("data-qv"));
+        }
+      }
+
+      document.getElementById("flashSaleGrid").addEventListener("click", handleProductClick);
+      document.getElementById("productGrid").addEventListener("click", handleProductClick);
+
+      /* ===== Quick View Modal ===== */
+      function openQuickView(productId) {
+        const p = getProduct(productId);
+        if (!p) return;
+        const discountPct = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+
+        document.getElementById("qvTitle").textContent = p.category;
+        document.getElementById("qvBody").innerHTML =
+          '<div class="qv-grid">' +
+            '<div class="qv-art">' + getProductArtSvg(p, 150) + "</div>" +
+            "<div>" +
+              (p.mall ? '<span style="display:inline-block;background:var(--daraz-navy);color:#fff;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:3px;margin-bottom:6px;">DarazMall Official</span>' : "") +
+              '<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">' + escapeHtml(p.title) + "</h3>" +
+              '<div class="rating-row" style="margin-bottom:10px;"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span>' + p.rating + " Rating &bull; " + p.reviews + " Reviews &bull; Sold by <strong>" + escapeHtml(p.seller) + "</strong></span></div>" +
+              '<div style="margin-bottom:10px;">' +
+                '<span style="font-size:1.45rem;font-weight:800;color:var(--daraz-orange);">' + formatPkr(p.price) + "</span> " +
+                '<span class="price-old">' + formatPkr(p.oldPrice) + "</span> " +
+                '<span style="font-size:0.84rem;font-weight:700;color:var(--daraz-orange);">-' + discountPct + "% OFF</span>" +
+              "</div>" +
+              '<p style="font-size:0.86rem;color:var(--ink-700);margin-bottom:16px;">' + escapeHtml(p.desc) + "</p>" +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+                '<button type="button" id="qvAddBtn" class="btn-add-cart" style="padding:10px 22px;font-size:0.88rem;">Add to Cart</button>' +
+                '<button type="button" id="qvBuyNowBtn" class="btn-add-cart" style="background:var(--daraz-navy);padding:10px 22px;font-size:0.88rem;">Buy Now</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("qvAddBtn").addEventListener("click", function () {
+          addToCart(p.id, 1);
+          closeModal("quickViewModal");
+        });
+        document.getElementById("qvBuyNowBtn").addEventListener("click", function () {
+          addToCart(p.id, 1);
+          closeModal("quickViewModal");
+          openCartDrawer();
+        });
+        openModal("quickViewModal");
+      }
+
+      /* ===== Cart Drawer & Voucher ===== */
+      const cartBackdrop = document.getElementById("cartDrawerBackdrop");
+      function openCartDrawer() {
+        renderCart();
+        cartBackdrop.classList.add("open");
+      }
+      function closeCartDrawer() {
+        cartBackdrop.classList.remove("open");
+      }
+
+      document.getElementById("openCartBtn").addEventListener("click", openCartDrawer);
+      document.getElementById("closeCartBtn").addEventListener("click", closeCartDrawer);
+      cartBackdrop.addEventListener("click", function (e) {
+        if (e.target === cartBackdrop) closeCartDrawer();
+      });
+
+      document.getElementById("cartItemsContainer").addEventListener("click", function (e) {
+        const qtyBtn = e.target.closest("[data-qty-delta]");
+        if (qtyBtn) {
+          const id = Number(qtyBtn.getAttribute("data-id"));
+          const delta = Number(qtyBtn.getAttribute("data-qty-delta"));
+          const item = state.cart.find(function (c) { return c.id === id; });
+          if (!item) return;
+          item.qty += delta;
+          if (item.qty <= 0) {
+            state.cart = state.cart.filter(function (c) { return c.id !== id; });
+          }
+          saveState();
+          renderCart();
+          return;
+        }
+        const remBtn = e.target.closest("[data-remove-id]");
+        if (remBtn) {
+          const id = Number(remBtn.getAttribute("data-remove-id"));
+          state.cart = state.cart.filter(function (c) { return c.id !== id; });
+          saveState();
+          renderCart();
+        }
+      });
+
+      document.getElementById("applyVoucherBtn").addEventListener("click", function () {
+        const code = document.getElementById("voucherInput").value.trim().toUpperCase();
+        const fb = document.getElementById("voucherFeedback");
+        if (code === "DARAZ10") {
+          state.voucherApplied = true;
+          saveState();
+          renderCart();
+          showToast("10% Voucher DARAZ10 applied!");
+        } else {
+          state.voucherApplied = false;
+          saveState();
+          renderCart();
+          fb.style.color = "var(--rose)";
+          fb.textContent = "Invalid code. Try DARAZ10 for 10% off.";
+        }
+      });
+
+      document.getElementById("copyVoucherBtn").addEventListener("click", function () {
+        state.voucherApplied = true;
+        document.getElementById("voucherInput").value = "DARAZ10";
+        saveState();
+        renderCart();
+        showToast("Voucher DARAZ10 activated in your cart!");
+      });
+
+      /* ===== Checkout Modal ===== */
+      function renderCheckoutForm() {
+        const totals = computeCartTotals();
+        const defaultName = state.user ? state.user.name : "";
+        const defaultPhone = state.user ? state.user.contact : "";
+
+        document.getElementById("checkoutBody").innerHTML =
+          '<form id="checkoutForm">' +
+            '<div class="form-field"><label for="coName">Recipient Full Name</label><input id="coName" class="form-input" required value="' + escapeHtml(defaultName) + '" placeholder="e.g. Ali Haider"></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+              '<div class="form-field"><label for="coPhone">Mobile Number</label><input id="coPhone" class="form-input" required value="' + escapeHtml(defaultPhone) + '" placeholder="0300-1234567"></div>' +
+              '<div class="form-field"><label for="coCity">City</label><select id="coCity" class="form-input"><option>Karachi</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option><option>Peshawar</option></select></div>' +
+            "</div>" +
+            '<div class="form-field"><label for="coAddr">Delivery Street Address</label><input id="coAddr" class="form-input" required placeholder="House #, Street, Sector / Block"></div>' +
+            '<div class="form-field"><label>Select Payment Method</label>' +
+              '<div class="pay-options" id="payOptions">' +
+                '<div class="pay-option selected" data-pay="Cash on Delivery (COD)">&#128181; Cash on Delivery</div>' +
+                '<div class="pay-option" data-pay="Easypaisa">&#128241; Easypaisa</div>' +
+                '<div class="pay-option" data-pay="JazzCash">&#128179; JazzCash</div>' +
+                '<div class="pay-option" data-pay="Debit / Credit Card">&#128179; Visa / Mastercard</div>' +
+              "</div>" +
+            "</div>" +
+            '<div class="summary-total" style="margin-top:8px;"><span>Payable Total</span><span style="color:var(--daraz-orange);">' + formatPkr(totals.total) + "</span></div>" +
+            '<button type="submit" class="btn-checkout">PLACE ORDER NOW</button>' +
+          "</form>";
+
+        document.getElementById("payOptions").addEventListener("click", function (e) {
+          const opt = e.target.closest(".pay-option");
+          if (!opt) return;
+          selectedPayMethod = opt.getAttribute("data-pay");
+          document.querySelectorAll(".pay-option").forEach(function (el) {
+            el.classList.toggle("selected", el === opt);
+          });
+        });
+
+        document.getElementById("checkoutForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = document.getElementById("coName").value.trim();
+          const city = document.getElementById("coCity").value;
+          const orderNo = "DRZ-2026-" + Math.floor(100000 + Math.random() * 900000);
+          const paidTotal = formatPkr(totals.total);
+
+          state.cart = [];
+          state.voucherApplied = false;
+          saveState();
+          renderCart();
+
+          document.getElementById("checkoutBody").innerHTML =
+            '<div style="text-align:center;padding:18px 8px;">' +
+              '<div style="width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#d1fae5;color:#059669;display:grid;place-items:center;font-size:1.6rem;">&#10003;</div>' +
+              '<h3 style="font-size:1.18rem;font-weight:800;margin-bottom:6px;">Thank You, ' + escapeHtml(name) + "!</h3>" +
+              '<p style="font-size:0.88rem;color:var(--ink-700);margin-bottom:14px;">Your Daraz order <strong>' + orderNo + '</strong> has been confirmed.</p>' +
+              '<div style="background:#fafafa;border:1px solid var(--border-light);border-radius:8px;padding:12px;text-align:left;font-size:0.82rem;margin-bottom:16px;">' +
+                "<div><strong>Delivery City:</strong> " + escapeHtml(city) + " (Est. 2–4 working days)</div>" +
+                "<div><strong>Payment Method:</strong> " + escapeHtml(selectedPayMethod) + "</div>" +
+                "<div><strong>Order Total:</strong> " + paidTotal + "</div>" +
+              "</div>" +
+              '<button type="button" id="doneOrderBtn" class="btn-checkout">Continue Shopping</button>' +
+            "</div>";
+
+          document.getElementById("doneOrderBtn").addEventListener("click", function () {
+            closeModal("checkoutModal");
+          });
+        });
+      }
+
+      document.getElementById("proceedCheckoutBtn").addEventListener("click", function () {
+        closeCartDrawer();
+        renderCheckoutForm();
+        openModal("checkoutModal");
+      });
+
+      /* ===== Modals & Auth ===== */
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      document.querySelectorAll("[data-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          closeModal(btn.getAttribute("data-close"));
+        });
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      document.getElementById("accountHeaderBtn").addEventListener("click", function () { openModal("authModal"); });
+      document.getElementById("utilityAuthBtn").addEventListener("click", function () { openModal("authModal"); });
+
+      document.getElementById("authForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const name = document.getElementById("authNameInput").value.trim();
+        const contact = document.getElementById("authPhoneInput").value.trim();
+        state.user = { name: name, contact: contact };
+        saveState();
+        updateHeaderBadges();
+        closeModal("authModal");
+        showToast("Welcome back, " + name + "!");
+      });
+
+      /* ===== Search, Wishlist Filter, & Helpers ===== */
+      document.getElementById("searchForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        searchQuery = document.getElementById("searchInput").value;
+        activeCategory = document.getElementById("headerCategorySelect").value;
+        wishlistOnly = false;
+        populateCategories();
+        renderProducts();
+        document.getElementById("justForYouSection").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        searchQuery = e.target.value;
+        renderProducts();
+      });
+
+      document.getElementById("headerCategorySelect").addEventListener("change", function (e) {
+        activeCategory = e.target.value;
+        wishlistOnly = false;
+        populateCategories();
+        renderProducts();
+      });
+
+      document.getElementById("wishlistHeaderBtn").addEventListener("click", function () {
+        wishlistOnly = !wishlistOnly;
+        renderProducts();
+        document.getElementById("justForYouSection").scrollIntoView({ behavior: "smooth" });
+      });
+
+      function resetAllFilters() {
+        activeCategory = "all";
+        searchQuery = "";
+        wishlistOnly = false;
+        document.getElementById("searchInput").value = "";
+        document.getElementById("headerCategorySelect").value = "all";
+        populateCategories();
+        renderProducts();
+      }
+
+      document.getElementById("clearFiltersBtn").addEventListener("click", resetAllFilters);
+      document.getElementById("shopAllFlashBtn").addEventListener("click", function () {
+        resetAllFilters();
+        document.getElementById("justForYouSection").scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("logoHomeBtn").addEventListener("click", resetAllFilters);
+
+      document.querySelectorAll("[data-scroll]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = document.querySelector(btn.getAttribute("data-scroll"));
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      document.querySelectorAll("[data-cat-jump]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeCategory = btn.getAttribute("data-cat-jump");
+          wishlistOnly = false;
+          document.getElementById("headerCategorySelect").value = activeCategory;
+          populateCategories();
+          renderProducts();
+          document.getElementById("justForYouSection").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      document.querySelectorAll("[data-toast]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          showToast(btn.getAttribute("data-toast"));
+        });
+      });
+
+      document.getElementById("trackOrderBtn").addEventListener("click", function () {
+        showToast("Enter your DRZ order ID in Account > My Orders or place a test checkout!");
+      });
+
+      /* ===== Initial Render ===== */
+      renderDots();
+      populateCategories();
+      renderFlashSale();
+      renderProducts();
+      renderCart();
+    })();
+  </script>
+</body>
+</html>

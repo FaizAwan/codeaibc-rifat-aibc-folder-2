@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin', 'teacher', 'student', 'parent']);
+    if (s) {
+      let content = '';
+      if (s.role === 'admin' || s.role === 'teacher') {
+        const students = DB.all('students').filter(x => x.status === 'Active');
+        const fees = DB.all('fees');
+        const collected = fees.reduce((sum, f) => sum + Number(f.paid_amount), 0);
+        const outstanding = fees.reduce((sum, f) => sum + Calc.feeBalance(f), 0);
+        const att = DB.all('attendance');
+        const schoolAtt = Calc.attendancePercent(att);
+        content = `
+          <div class="grid">
+            <div class="stat"><div class="label">Active students</div><div class="value">${students.length}</div></div>
+            <div class="stat"><div class="label">Classes</div><div class="value">${DB.all('classes').length}</div></div>
+            <div class="stat"><div class="label">Fees collected</div><div class="value">PKR ${collected.toFixed(2)}</div></div>
+            <div class="stat"><div class="label">Fees outstanding</div><div class="value">PKR ${outstanding.toFixed(2)}</div></div>
+            <div class="stat"><div class="label">School attendance</div><div class="value">${schoolAtt}%</div></div>
+          </div>
+          <div class="card">
+            <h3>Quick links</h3>
+            <p>
+              <a class="btn small" href="students.html">Admissions</a>
+              <a class="btn small" href="attendance.html">Mark attendance</a>
+              <a class="btn small" href="fees.html">Fees & challans</a>
+              <a class="btn small" href="results.html">Results</a>
+            </p>
+            <p class="muted">Attendance % = (Present + Late) ÷ (all days except Leave) × 100.</p>
+          </div>`;
+      } else {
+        const myAtt = DB.all('attendance').filter(a => a.student_id === s.student_id);
+        const myDue = DB.all('fees').filter(f => f.student_id === s.student_id)
+          .reduce((sum, f) => sum + Calc.feeBalance(f), 0);
+        content = `
+          <div class="grid">
+            <div class="stat"><div class="label">Attendance</div><div class="value">${Calc.attendancePercent(myAtt)}%</div></div>
+            <div class="stat"><div class="label">Fees outstanding</div><div class="value">PKR ${myDue.toFixed(2)}</div></div>
+          </div>
+          <div class="card">
+            <h3>Quick links</h3>
+            <p>
+              <a class="btn small" href="my_attendance.html">Attendance</a>
+              <a class="btn small" href="my_fees.html">Fees & challans</a>
+              <a class="btn small" href="my_results.html">Result card</a>
+            </p>
+          </div>`;
+      }
+      Layout.render(s, 'Dashboard', content);
+    }
+  </script>
+</body>
+</html>

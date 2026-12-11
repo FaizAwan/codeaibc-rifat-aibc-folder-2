@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin', 'teacher']);
+    if (s) {
+      const esc = Layout.esc;
+      let editingId = null;
+      let query = '';
+
+      function studentName(id) {
+        const st = DB.find('students', id);
+        return st ? st.full_name : '-';
+      }
+
+      function studentOptions(selected) {
+        return DB.all('students').filter(x => x.status === 'Active').map(st =>
+          `<option value="${st.id}" ${st.id === selected ? 'selected' : ''}>${esc(st.full_name)} (${esc(st.admission_no)})</option>`
+        ).join('');
+      }
+
+      function formHtml(a = {}) {
+        const today = new Date().toISOString().slice(0, 10);
+        return `
+          <div class="card">
+            <h3>${editingId ? 'Edit attendance' : 'Mark attendance'}</h3>
+            <form id="attForm">
+              <div class="form-grid">
+                <div><label>Student</label><select name="student_id" required>${studentOptions(a.student_id)}</select></div>
+                <div><label>Date</label><input type="date" name="attendance_date" required value="${esc(a.attendance_date || today)}"></div>
+                <div><label>Status</label>
+                  <select name="status">
+                    ${['Present','Absent','Late','Leave'].map(x => `<option ${a.status === x ? 'selected' : ''}>${x}</option>`).join('')}
+                  </select></div>
+                <div><label>Remarks</label><input name="remarks" value="${esc(a.remarks || '')}"></div>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">${editingId ? 'Save changes' : 'Save attendance'}</button>
+                ${editingId ? '<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>' : ''}
+              </div>
+            </form>
+          </div>`;
+      }
+
+      function listHtml() {
+        const q = query.toLowerCase();
+        const rows = DB.all('attendance')
+          .map(a => ({ ...a, _name: studentName(a.student_id) }))
+          .filter(a => !q || [a._name, a.status, a.attendance_date].some(v => String(v).toLowerCase().includes(q)))
+          .sort((x, y) => y.attendance_date.localeCompare(x.attendance_date));
+        const body = rows.map(a => `
+          <tr>
+            <td>${esc(a.attendance_date)}</td>
+            <td>${esc(a._name)}</td>
+            <td><span class="badge ${a.status === 'Present' ? 'green' : a.status === 'Absent' ? 'red' : a.status === 'Late' ? 'yellow' : 'blue'}">${esc(a.status)}</span></td>
+            <td>${esc(a.remarks)}</td>
+            <td class="no-print">
+              <button class="btn small" data-edit="${a.id}">Edit</button>
+              <button class="btn small danger" data-del="${a.id}">Delete</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="5">No records found.</td></tr>';
+
+        // Attendance % per student (Leave excluded)
+        const students = DB.all('students');
+        const pctRows = students.map(st => {
+          const recs = DB.all('attendance').filter(a => a.student_id === st.id);
+          return `<tr><td>${esc(st.full_name)}</td><td class="num">${recs.length}</td><td class="num">${Calc.attendancePercent(recs)}%</td></tr>`;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div class="search-bar no-print">
+              <input id="search" placeholder="Search by student, date or status" value="${esc(query)}">
+              <button class="btn secondary" id="printBtn">Print report</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Date</th><th>Student</th><th>Status</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>${body}</tbody>
+            </table></div>
+          </div>
+          <div class="card">
+            <h3>Attendance % per student</h3>
+            <p class="muted">Present + Late counted as attended. Leave days excluded.</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Student</th><th class="num">Days recorded</th><th class="num">Attendance %</th></tr></thead>
+              <tbody>${pctRows}</tbody>
+            </table></div>
+          </div>`;
+      }
+
+      function render(editRow) {
+        document.getElementById('pageContent').innerHTML =
+          `<div class="no-print">${formHtml(editRow || {})}</div>
+           <div id="printArea"><h3>Attendance Report</h3>${listHtml()}</div>`;
+        bind();
+      }
+
+      function bind() {
+        document.getElementById('attForm').onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          const studentId = Number(f.student_id);
+          const st = DB.find('students', studentId);
+          const data = {
+            student_id: studentId,
+            class_id: st ? st.class_id : null,
+            attendance_date: f.attendance_date,
+            status: f.status,
+            remarks: f.remarks.trim(),
+          };
+          // One record per student per day
+          const dup = DB.all('attendance').find(a =>
+            a.student_id === studentId && a.attendance_date === data.attendance_date && a.id !== editingId);
+          if (dup) { Layout.flash('danger', 'Attendance already marked for this student on this date.'); return; }
+          if (editingId) { DB.update('attendance', editingId, data); Layout.flash('success', 'Attendance updated.'); }
+          else { DB.insert('attendance', data); Layout.flash('success', 'Attendance saved.'); }
+          editingId = null;
+          render();
+        };
+        const cancel = document.getElementById('cancelEdit');
+        if (cancel) cancel.onclick = () => { editingId = null; render(); };
+
+        document.getElementById('search').oninput = (e) => {
+          query = e.target.value;
+          document.getElementById('printArea').innerHTML = `<h3>Attendance Report</h3>${listHtml()}`;
+          bind();
+        };
+        document.getElementById('printBtn').onclick = () => printReport();
+
+        document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+          editingId = Number(b.dataset.edit);
+          render(DB.find('attendance', editingId));
+          window.scrollTo(0, 0);
+        });
+        document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          if (!confirm('Delete this attendance record?')) return;
+          DB.remove('attendance', Number(b.dataset.del));
+          Layout.flash('success', 'Record deleted.');
+          render();
+        });
+      }
+
+      Layout.render(s, 'Attendance', '');
+      render();
+    }
+  </script>
+</body>
+</html>

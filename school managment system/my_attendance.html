@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['student', 'parent']);
+    if (s) {
+      const esc = Layout.esc;
+      const recs = DB.all('attendance')
+        .filter(a => a.student_id === s.student_id)
+        .sort((x, y) => y.attendance_date.localeCompare(x.attendance_date));
+      const pct = Calc.attendancePercent(recs);
+      const present = recs.filter(r => r.status === 'Present').length;
+      const late = recs.filter(r => r.status === 'Late').length;
+      const absent = recs.filter(r => r.status === 'Absent').length;
+      const leave = recs.filter(r => r.status === 'Leave').length;
+
+      const body = recs.map(a => `
+        <tr>
+          <td>${esc(a.attendance_date)}</td>
+          <td><span class="badge ${a.status === 'Present' ? 'green' : a.status === 'Absent' ? 'red' : a.status === 'Late' ? 'yellow' : 'blue'}">${esc(a.status)}</span></td>
+          <td>${esc(a.remarks)}</td>
+        </tr>`).join('') || '<tr><td colspan="3">No attendance yet.</td></tr>';
+
+      const content = `
+        <div class="grid">
+          <div class="stat"><div class="label">Attendance %</div><div class="value">${pct}%</div></div>
+          <div class="stat"><div class="label">Present</div><div class="value">${present}</div></div>
+          <div class="stat"><div class="label">Late</div><div class="value">${late}</div></div>
+          <div class="stat"><div class="label">Absent</div><div class="value">${absent}</div></div>
+          <div class="stat"><div class="label">Leave</div><div class="value">${leave}</div></div>
+        </div>
+        <div class="card" id="printArea">
+          <div class="search-bar no-print">
+            <button class="btn secondary" onclick="printReport()">Print report</button>
+          </div>
+          <h3>Attendance Record</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead>
+            <tbody>${body}</tbody>
+          </table></div>
+        </div>`;
+      Layout.render(s, 'Attendance', content);
+    }
+  </script>
+</body>
+</html>

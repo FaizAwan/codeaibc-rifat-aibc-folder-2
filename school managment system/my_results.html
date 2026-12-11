@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Result Card | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['student', 'parent']);
+    if (s) {
+      const esc = Layout.esc;
+      const student = DB.find('students', s.student_id) || {};
+      const rows = DB.all('results').filter(r => r.student_id === s.student_id).map(r => {
+        const x = DB.find('exams', r.exam_id) || { total_marks: 0, passing_marks: 0, exam_name: '-', subject: '-' };
+        return { ...r, exam: x };
+      });
+      const totalMarks = rows.reduce((a, r) => a + Number(r.exam.total_marks), 0);
+      const gotMarks = rows.reduce((a, r) => a + Number(r.marks_obtained), 0);
+      const overallPct = Calc.resultPercent(gotMarks, totalMarks);
+
+      const body = rows.map(r => {
+        const pct = Calc.resultPercent(r.marks_obtained, r.exam.total_marks);
+        const pass = Calc.isPass(r.marks_obtained, r.exam.passing_marks);
+        return `
+          <tr>
+            <td>${esc(r.exam.subject)}</td>
+            <td class="num">${r.exam.total_marks}</td>
+            <td class="num">${r.exam.passing_marks}</td>
+            <td class="num">${Number(r.marks_obtained)}</td>
+            <td class="num">${pct}%</td>
+            <td>${Calc.grade(pct)}</td>
+            <td><span class="badge ${pass ? 'green' : 'red'}">${pass ? 'Pass' : 'Fail'}</span></td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="7">No results yet.</td></tr>';
+
+      const content = `
+        <div class="card" id="printArea">
+          <div class="search-bar no-print">
+            <button class="btn secondary" onclick="printReport()">Print result card</button>
+          </div>
+          <h2>Result Card</h2>
+          <p><strong>${esc(student.full_name || s.full_name)}</strong><br>
+          <span class="muted">Admission no: ${esc(student.admission_no || '-')}</span></p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Subject</th><th class="num">Total</th><th class="num">Passing</th><th class="num">Obtained</th><th class="num">%</th><th>Grade</th><th>Result</th></tr></thead>
+            <tbody>${body}</tbody>
+            <tfoot><tr>
+              <td>Overall</td>
+              <td class="num">${totalMarks}</td>
+              <td></td>
+              <td class="num">${gotMarks}</td>
+              <td class="num">${overallPct}%</td>
+              <td>${Calc.grade(overallPct)}</td>
+              <td></td>
+            </tr></tfoot>
+          </table></div>
+        </div>`;
+      Layout.render(s, 'Result Card', content);
+    }
+  </script>
+</body>
+</html>

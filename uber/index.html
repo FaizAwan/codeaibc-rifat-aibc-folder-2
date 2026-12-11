@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uber — Ride Hailing &amp; Delivery</title>
+  <style>
+    /* ===== Design Tokens & Reset ===== */
+    :root {
+      --uber-black: #000000;
+      --uber-white: #FFFFFF;
+      --uber-gray-50: #F6F6F6;
+      --uber-gray-100: #EEEEEE;
+      --uber-gray-200: #E2E2E2;
+      --uber-gray-400: #AFAFAF;
+      --uber-gray-600: #545454;
+      --uber-blue: #276EF1;
+      --uber-blue-soft: #EEF4FF;
+      --uber-green: #05944F;
+      --uber-green-soft: #E6F7EE;
+      --uber-red: #E11900;
+      --uber-red-soft: #FDECE9;
+      --uber-gold: #FFC043;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --transition: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--uber-black);
+      background-color: var(--uber-white);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ===== Header & Navbar ===== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--uber-black);
+      color: var(--uber-white);
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--uber-white);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .primary-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      color: rgba(255, 255, 255, 0.82);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: var(--uber-white);
+    }
+
+    .nav-btn.active {
+      background-color: var(--uber-white);
+      color: var(--uber-black);
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill-btn {
+      color: var(--uber-white);
+      background-color: rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--transition);
+    }
+
+    .nav-pill-btn:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .badge-count {
+      background-color: var(--uber-blue);
+      color: var(--uber-white);
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .account-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(255, 255, 255, 0.14);
+      color: var(--uber-white);
+      padding: 5px 12px 5px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color var(--transition);
+    }
+
+    .account-badge:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--uber-blue), var(--uber-green));
+      color: var(--uber-white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ===== Main Workspace Layout ===== */
+    .main-container {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ride-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+
+    /* ===== Left Booking Panel ===== */
+    .booking-panel {
+      background-color: var(--uber-white);
+      border-right: 1px solid var(--uber-gray-200);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      max-height: calc(100vh - 64px);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .city-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--uber-gray-50);
+      border: 1px solid var(--uber-gray-200);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--uber-gray-600);
+    }
+
+    /* Route Inputs Card */
+    .route-card {
+      background-color: var(--uber-gray-50);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid var(--uber-gray-100);
+    }
+
+    .input-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .route-connector {
+      position: absolute;
+      left: 19px;
+      top: 26px;
+      bottom: 26px;
+      width: 2px;
+      background-color: var(--uber-black);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .location-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--uber-white);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: border-color var(--transition);
+    }
+
+    .location-row.focused {
+      border-color: var(--uber-black);
+    }
+
+    .dot-pickup {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--uber-green);
+      flex-shrink: 0;
+      margin: 0 4px;
+    }
+
+    .dot-dropoff {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background-color: var(--uber-black);
+      flex-shrink: 0;
+      margin: 0 4px;
+    }
+
+    .location-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--uber-black);
+      min-width: 0;
+    }
+
+    .location-input::placeholder {
+      color: var(--uber-gray-400);
+      font-weight: 400;
+    }
+
+    .icon-action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--uber-gray-600);
+      transition: background-color var(--transition), color var(--transition);
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn:hover {
+      background-color: var(--uber-gray-100);
+      color: var(--uber-black);
+    }
+
+    /* Quick Presets */
+    .presets-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--uber-gray-600);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .presets-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      background-color: var(--uber-white);
+      border: 1px solid var(--uber-gray-200);
+      border-radius: var(--radius-pill);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--uber-black);
+      transition: all var(--transition);
+    }
+
+    .preset-chip:hover {
+      background-color: var(--uber-black);
+      color: var(--uber-white);
+      border-color: var(--uber-black);
+    }
+
+    /* Schedule & Payment Row */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .select-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .select-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--uber-gray-600);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .styled-select,
+    .styled-datetime {
+      width: 100%;
+      background-color: var(--uber-gray-50);
+      border: 1px solid var(--uber-gray-200);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--uber-black);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .styled-select:focus,
+    .styled-datetime:focus {
+      border-color: var(--uber-black);
+    }
+
+    .schedule-time-wrap {
+      display: none;
+    }
+
+    .schedule-time-wrap.visible {
+      display: block;
+    }
+
+    /* Ride Options List */
+    .rides-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rides-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .route-meta-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--uber-blue);
+      background-color: var(--uber-blue-soft);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .rides-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ride-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--uber-gray-100);
+      background-color: var(--uber-white);
+      transition: all var(--transition);
+      text-align: left;
+      width: 100%;
+    }
+
+    .ride-card:hover {
+      border-color: var(--uber-gray-400);
+      background-color: var(--uber-gray-50);
+    }
+
+    .ride-card.selected {
+      border-color: var(--uber-black);
+      background-color: var(--uber-gray-50);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ride-icon-wrap {
+      width: 56px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ride-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ride-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .ride-cap {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--uber-gray-600);
+    }
+
+    .ride-sub {
+      font-size: 12px;
+      color: var(--uber-gray-600);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ride-price-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .ride-fare {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--uber-black);
+    }
+
+    .ride-eta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--uber-green);
+      margin-top: 2px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      background-color: var(--uber-black);
+      color: var(--uber-white);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 0.1s ease, background-color var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-cta:hover {
+      background-color: #1f1f1f;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.99);
+    }
+
+    .primary-cta:disabled {
+      background-color: var(--uber-gray-200);
+      color: var(--uber-gray-600);
+      cursor: not-allowed;
+    }
+
+    /* ===== Live Driver Tracking Panel ===== */
+    .tracking-card {
+      background-color: var(--uber-gray-50);
+      border: 1.5px solid var(--uber-gray-200);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .tracking-card.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--uber-blue-soft);
+      color: var(--uber-blue);
+    }
+
+    .status-badge.green {
+      background-color: var(--uber-green-soft);
+      color: var(--uber-green);
+    }
+
+    .progress-track {
+      height: 6px;
+      background-color: var(--uber-gray-200);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, var(--uber-blue), var(--uber-green));
+      border-radius: var(--radius-pill);
+      transition: width 0.4s ease;
+    }
+
+    .driver-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--uber-white);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--uber-gray-200);
+    }
+
+    .driver-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--uber-black);
+      color: var(--uber-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .driver-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .driver-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .driver-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--uber-gray-100);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .driver-vehicle {
+      font-size: 13px;
+      color: var(--uber-gray-600);
+      margin-top: 2px;
+    }
+
+    .otp-box {
+      background-color: var(--uber-black);
+      color: var(--uber-white);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .otp-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+    }
+
+    .otp-code {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .tracking-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background-color: var(--uber-white);
+      border: 1px solid var(--uber-gray-200);
+      color: var(--uber-black);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--uber-gray-100);
+    }
+
+    .btn-danger {
+      background-color: var(--uber-red-soft);
+      color: var(--uber-red);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color var(--transition);
+    }
+
+    .btn-danger:hover {
+      background-color: #fad7d1;
+    }
+
+    .btn-complete {
+      background-color: var(--uber-green);
+      color: var(--uber-white);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: opacity var(--transition);
+    }
+
+    .btn-complete:hover {
+      opacity: 0.92;
+    }
+
+    /* ===== Right Interactive Map Stage ===== */
+    .map-stage {
+      position: relative;
+      background-color: #EAECEF;
+      overflow: hidden;
+      min-height: 520px;
+    }
+
+    #cityMapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .map-overlay-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 12px;
+    }
+
+    .map-info-pill {
+      pointer-events: auto;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--uber-gray-600);
+    }
+
+    .map-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .map-ctrl-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background-color: var(--uber-white);
+      color: var(--uber-black);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      transition: background-color var(--transition);
+    }
+
+    .map-ctrl-btn:hover {
+      background-color: var(--uber-gray-50);
+    }
+
+    .map-hint-bar {
+      position: absolute;
+      left: 16px;
+      bottom: 24px;
+      background-color: rgba(0, 0, 0, 0.84);
+      color: var(--uber-white);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      pointer-events: none;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ===== Uber Eats View ===== */
+    .eats-workspace {
+      display: none;
+      flex: 1;
+      background-color: var(--uber-gray-50);
+      padding: 24px;
+    }
+
+    .eats-workspace.active {
+      display: block;
+    }
+
+    .eats-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .eats-hero {
+      background: linear-gradient(120deg, #000000 0%, #1c2e24 100%);
+      color: var(--uber-white);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .eats-hero h2 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .eats-hero p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 4px;
+    }
+
+    .eats-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--uber-white);
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      min-width: 280px;
+    }
+
+    .eats-search-bar input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      color: var(--uber-black);
+    }
+
+    .eats-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .eats-cat-btn {
+      background-color: var(--uber-white);
+      border: 1px solid var(--uber-gray-200);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--uber-black);
+      transition: all var(--transition);
+    }
+
+    .eats-cat-btn.active,
+    .eats-cat-btn:hover {
+      background-color: var(--uber-green);
+      color: var(--uber-white);
+      border-color: var(--uber-green);
+    }
+
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .restaurant-card {
+      background-color: var(--uber-white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--uber-gray-200);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .restaurant-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .restaurant-banner {
+      height: 132px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .restaurant-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .restaurant-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .restaurant-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .rating-pill {
+      background-color: var(--uber-gray-100);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .restaurant-meta {
+      font-size: 12px;
+      color: var(--uber-gray-600);
+    }
+
+    .menu-items-list {
+      margin-top: 6px;
+      border-top: 1px solid var(--uber-gray-100);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .add-item-btn {
+      background-color: var(--uber-gray-100);
+      color: var(--uber-black);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .add-item-btn:hover {
+      background-color: var(--uber-black);
+      color: var(--uber-white);
+    }
+
+    /* Eats Cart */
+    .eats-cart {
+      background-color: var(--uber-white);
+      border: 1px solid var(--uber-gray-200);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--uber-gray-100);
+      font-size: 13px;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--uber-gray-100);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background-color: var(--uber-gray-200);
+    }
+
+    .cart-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      border-top: 1px solid var(--uber-gray-200);
+      padding-top: 12px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--uber-gray-600);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--uber-black);
+      margin-top: 4px;
+    }
+
+    /* ===== Modals ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--uber-white);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--uber-gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--uber-gray-100);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background-color: var(--uber-gray-200);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trip-item {
+      border: 1px solid var(--uber-gray-200);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .trip-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .trip-sub {
+      font-size: 12px;
+      color: var(--uber-gray-600);
+      margin-top: 3px;
+    }
+
+    .trip-fare {
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: var(--uber-black);
+      color: var(--uber-white);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Footer ===== */
+    .site-footer {
+      background-color: var(--uber-black);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 12px 24px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 960px) {
+      .ride-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-panel {
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--uber-gray-200);
+      }
+
+      .map-stage {
+        min-height: 420px;
+      }
+
+      .eats-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .primary-nav {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== Header Navigation ===== -->
+  <header class="site-header">
+    <div class="nav-left">
+      <a href="#top" class="brand-logo" id="logoHomeBtn" aria-label="Uber Home">
+        <svg width="64" height="22" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+          <text x="0" y="18" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.8">Uber</text>
+        </svg>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-btn active" data-mode="ride">Ride</button>
+        <button type="button" class="nav-btn" data-mode="eats">Uber Eats</button>
+        <button type="button" class="nav-btn" id="openDriveModalBtn">Drive</button>
+        <button type="button" class="nav-btn" id="openBusinessModalBtn">Business</button>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <button type="button" class="nav-pill-btn" id="mobileModeToggleBtn" title="Switch Ride / Uber Eats">
+        <span id="mobileModeLabel">Switch to Eats</span>
+      </button>
+      <button type="button" class="nav-pill-btn" id="openActivityBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 8v4l3 3"/>
+          <circle cx="12" cy="12" r="9"/>
+        </svg>
+        Activity
+        <span class="badge-count" id="activityCountBadge">2</span>
+      </button>
+      <button type="button" class="account-badge" id="accountBtn" title="Rider Profile">
+        <span class="avatar-circle">AK</span>
+        <span>Ahmar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Main Content ===== -->
+  <main class="main-container">
+    <!-- ===== Ride Hailing Split Workspace ===== -->
+    <section class="ride-workspace" id="rideWorkspace" aria-label="Ride Booking Workspace">
+      <!-- Left Booking Panel -->
+      <aside class="booking-panel">
+        <div class="panel-header">
+          <h1 class="panel-title">Get a ride</h1>
+          <span class="city-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>
+            </svg>
+            Lahore, PK
+          </span>
+        </div>
+
+        <!-- Pickup & Dropoff Inputs -->
+        <div class="route-card">
+          <div class="input-stack">
+            <div class="route-connector" aria-hidden="true"></div>
+            <div class="location-row" id="pickupRow">
+              <span class="dot-pickup" aria-hidden="true"></span>
+              <input type="text" id="pickupInput" class="location-input" placeholder="Pickup location (e.g. Gulberg III)" autocomplete="off">
+              <button type="button" class="icon-action-btn" id="swapLocationsBtn" title="Swap pickup &amp; destination" aria-label="Swap locations">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="location-row" id="dropoffRow">
+              <span class="dot-dropoff" aria-hidden="true"></span>
+              <input type="text" id="dropoffInput" class="location-input" placeholder="Drop-off destination (e.g. Packages Mall)" autocomplete="off">
+              <button type="button" class="icon-action-btn" id="clearDropoffBtn" title="Clear destination" aria-label="Clear destination">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="presets-label">
+            <span>Quick landmarks</span>
+            <span id="presetTargetHint">Sets: Drop-off</span>
+          </div>
+          <div class="presets-chips" id="presetChips"></div>
+        </div>
+
+        <!-- Schedule & Payment -->
+        <div class="options-grid">
+          <div class="select-box">
+            <label for="scheduleSelect" class="select-label">Schedule</label>
+            <select id="scheduleSelect" class="styled-select">
+              <option value="now">Pickup now</option>
+              <option value="later">Schedule later</option>
+            </select>
+          </div>
+          <div class="select-box">
+            <label for="paymentSelect" class="select-label">Payment</label>
+            <select id="paymentSelect" class="styled-select">
+              <option value="Cash">Cash</option>
+              <option value="Card •••• 4821">Card •••• 4821</option>
+              <option value="JazzCash">JazzCash</option>
+              <option value="Easypaisa">Easypaisa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="schedule-time-wrap" id="scheduleTimeWrap">
+          <label for="scheduleDateTime" class="select-label">Scheduled pickup time</label>
+          <input type="datetime-local" id="scheduleDateTime" class="styled-datetime">
+        </div>
+
+        <!-- Ride Options & Booking Controls -->
+        <div id="rideSelectionSection">
+          <div class="rides-header">
+            <h2 class="rides-title">Choose a ride</h2>
+            <span class="route-meta-pill" id="routeMetaPill">5.4 km • ~14 min</span>
+          </div>
+
+          <div class="rides-list" id="ridesList" style="margin-top: 10px;"></div>
+
+          <button type="button" class="primary-cta" id="requestRideBtn" style="margin-top: 14px;">
+            Request UberGo
+          </button>
+        </div>
+
+        <!-- Live Driver Tracking Card -->
+        <div class="tracking-card" id="trackingCard" aria-live="polite">
+          <div class="status-banner">
+            <span class="status-title" id="trackingStatusTitle">Finding nearby driver...</span>
+            <span class="status-badge" id="trackingEtaBadge">Searching</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="trackingProgressFill"></div>
+          </div>
+
+          <div class="driver-profile" id="driverProfileBox" style="display: none;">
+            <div class="driver-avatar" id="driverAvatar">UT</div>
+            <div class="driver-details">
+              <div class="driver-name">
+                <span id="driverName">Usman Tariq</span>
+                <span class="driver-rating">★ <span id="driverRating">4.94</span></span>
+              </div>
+              <div class="driver-vehicle" id="driverVehicle">White Honda City • LEA-4921</div>
+            </div>
+            <div class="otp-box">
+              <div class="otp-label">OTP PIN</div>
+              <div class="otp-code" id="driverOtp">4829</div>
+            </div>
+          </div>
+
+          <div class="tracking-actions">
+            <button type="button" class="btn-danger" id="cancelRideBtn">Cancel Ride</button>
+            <button type="button" class="btn-complete" id="completeRideBtn" disabled>Complete Ride</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Interactive Canvas Map Stage -->
+      <section class="map-stage" aria-label="Interactive Lahore City Map">
+        <canvas id="cityMapCanvas"></canvas>
+
+        <div class="map-overlay-top">
+          <div class="map-info-pill">
+            <div class="map-legend">
+              <span class="legend-item">
+                <span class="dot-pickup" style="margin:0;"></span> Pickup
+              </span>
+              <span class="legend-item">
+                <span class="dot-dropoff" style="margin:0;"></span> Drop-off
+              </span>
+              <span class="legend-item">
+                <span style="width:14px;height:3px;background:var(--uber-blue);display:inline-block;border-radius:2px;"></span> Route
+              </span>
+            </div>
+          </div>
+
+          <div class="map-info-pill" id="liveTripSummaryPill">
+            <strong id="mapDistanceText">5.4 km</strong>
+            <span style="color:var(--uber-gray-400);">|</span>
+            <span id="mapDurationText">Est. 14 mins</span>
+          </div>
+        </div>
+
+        <div class="map-hint-bar">
+          Tip: Click any landmark pin on the map to set Pickup or Drop-off
+        </div>
+
+        <div class="map-controls">
+          <button type="button" class="map-ctrl-btn" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" class="map-ctrl-btn" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" class="map-ctrl-btn" id="recenterMapBtn" title="Recenter map" aria-label="Recenter map">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== Uber Eats Food Delivery Workspace ===== -->
+    <section class="eats-workspace" id="eatsWorkspace" aria-label="Uber Eats Food Delivery">
+      <div class="eats-inner">
+        <div>
+          <div class="eats-hero">
+            <div>
+              <h2>Crave it? Get it delivered.</h2>
+              <p>Delivering to <strong id="eatsAddressText">Gulberg III</strong> • Hot meals in 25–40 mins</p>
+            </div>
+            <div class="eats-search-bar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#545454" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input type="text" id="eatsSearchInput" placeholder="Search karahi, burgers, biryani...">
+            </div>
+          </div>
+
+          <div class="eats-cats" id="eatsCategories"></div>
+          <div class="restaurant-grid" id="restaurantGrid"></div>
+        </div>
+
+        <aside class="eats-cart" aria-label="Food Order Cart">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:18px;font-weight:700;">Your Basket</h3>
+            <span id="cartItemCountBadge" class="badge-count" style="background:var(--uber-green);">0</span>
+          </div>
+
+          <div class="cart-items" id="cartItemsList">
+            <p style="font-size:13px;color:var(--uber-gray-600);">Add items from any restaurant to start an order.</p>
+          </div>
+
+          <div class="select-box">
+            <label for="eatsPaymentSelect" class="select-label">Payment Method</label>
+            <select id="eatsPaymentSelect" class="styled-select">
+              <option value="Cash on Delivery">Cash on Delivery</option>
+              <option value="Card •••• 4821">Card •••• 4821</option>
+              <option value="JazzCash">JazzCash</option>
+              <option value="Easypaisa">Easypaisa</option>
+            </select>
+          </div>
+
+          <div class="cart-summary">
+            <div class="summary-line"><span>Subtotal</span><span id="cartSubtotal">Rs. 0</span></div>
+            <div class="summary-line"><span>Delivery fee</span><span id="cartDeliveryFee">Rs. 0</span></div>
+            <div class="summary-total"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
+          </div>
+
+          <button type="button" class="primary-cta" id="placeOrderBtn" disabled style="background-color:var(--uber-green);">
+            Place Eats Order
+          </button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <span>© 2026 Uber Technologies • Lahore Demo Experience (Offline Self-Contained)</span>
+    <span>Payments: Cash • Visa • JazzCash • Easypaisa</span>
+  </footer>
+
+  <!-- ===== Activity / Past Trips Modal ===== -->
+  <div class="modal-backdrop" id="activityModal" role="dialog" aria-modal="true" aria-labelledby="activityModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="activityModalTitle">Your Activity &amp; Past Trips</h2>
+        <button type="button" class="modal-close" data-close-modal="activityModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="activityListBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== Info Modal (Drive / Business / Account) ===== -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="infoModalTitle">Information</h2>
+        <button type="button" class="modal-close" data-close-modal="infoModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="infoModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===== Landmarks & Map Coordinates (Normalized 0..1000 x 0..640 world space) ===== */
+      const LANDMARKS = [
+        { id: 'gulberg', name: 'Gulberg III', x: 460, y: 290, zone: 'Main Boulevard' },
+        { id: 'liberty', name: 'Liberty Market', x: 410, y: 235, zone: 'Gulberg Roundabout' },
+        { id: 'mallroad', name: 'Mall Road', x: 265, y: 145, zone: 'Charing Cross' },
+        { id: 'dha5', name: 'DHA Phase 5', x: 745, y: 465, zone: 'Pentagon Chowk' },
+        { id: 'airport', name: 'Allama Iqbal Airport', x: 825, y: 245, zone: 'Terminal Road' },
+        { id: 'packages', name: 'Packages Mall', x: 540, y: 470, zone: 'Walton Road' },
+        { id: 'johar', name: 'Johar Town', x: 215, y: 430, zone: 'Expo Center' },
+        { id: 'bahria', name: 'Model Town Park', x: 350, y: 375, zone: 'Circular Road' }
+      ];
+
+      /* ===== Ride Types ===== */
+      const RIDE_TYPES = [
+        {
+          id: 'ubermini',
+          name: 'UberMini',
+          capacity: 4,
+          desc: 'Affordable compact hatchbacks',
+          baseFare: 120,
+          perKm: 36,
+          etaOffset: 3,
+          speedFactor: 1.0,
+          vehicleModels: ['Suzuki Alto • LEB-2190', 'Suzuki Cultus • LEA-8812'],
+          color: '#000000'
+        },
+        {
+          id: 'ubergo',
+          name: 'UberGo',
+          capacity: 4,
+          desc: 'Everyday AC rides, best value',
+          baseFare: 160,
+          perKm: 44,
+          etaOffset: 2,
+          speedFactor: 0.95,
+          vehicleModels: ['Toyota Yaris • LED-5514', 'Honda City • LEA-4921'],
+          color: '#276EF1'
+        },
+        {
+          id: 'uberauto',
+          name: 'UberAuto',
+          capacity: 3,
+          desc: 'Quick open-air auto rickshaw',
+          baseFare: 85,
+          perKm: 26,
+          etaOffset: 2,
+          speedFactor: 1.1,
+          vehicleModels: ['Sazgar Rickshaw • LHR-7432', 'Qingqi Auto • LEF-1109'],
+          color: '#05944F'
+        },
+        {
+          id: 'uberx',
+          name: 'UberX',
+          capacity: 4,
+          desc: 'Premium comfort sedans & top drivers',
+          baseFare: 260,
+          perKm: 64,
+          etaOffset: 4,
+          speedFactor: 0.9,
+          vehicleModels: ['Toyota Corolla Altis • LEG-902', 'Honda Civic • LEH-331'],
+          color: '#111111'
+        },
+        {
+          id: 'ubermoto',
+          name: 'UberMoto',
+          capacity: 1,
+          desc: 'Beat traffic on a 2-wheeler',
+          baseFare: 50,
+          perKm: 16,
+          etaOffset: 1,
+          speedFactor: 0.78,
+          vehicleModels: ['Honda CD 70 • LHR-9921', 'Honda CG 125 • LEE-4420'],
+          color: '#D97706'
+        }
+      ];
+
+      const DRIVERS_POOL = [
+        { name: 'Usman Tariq', rating: '4.94', initials: 'UT' },
+        { name: 'Bilal Mahmood', rating: '4.89', initials: 'BM' },
+        { name: 'Hamza Sheikh', rating: '4.97', initials: 'HS' },
+        { name: 'Zain Abbas', rating: '4.91', initials: 'ZA' }
+      ];
+
+      /* ===== Uber Eats Catalog ===== */
+      const EATS_CATEGORIES = ['All', 'Desi & BBQ', 'Burgers', 'Biryani', 'Pizza', 'Desserts'];
+      const RESTAURANTS = [
+        {
+          id: 'r1',
+          name: 'Butt Karahi Tikka',
+          category: 'Desi & BBQ',
+          rating: '4.8',
+          time: '25–35 min',
+          fee: 99,
+          accent: '#D9381E',
+          items: [
+            { id: 'm1', name: 'Half Chicken Karahi (Desi Ghee)', price: 1450 },
+            { id: 'm2', name: 'Seekh Kabab Platter (4 pcs)', price: 780 }
+          ]
+        },
+        {
+          id: 'r2',
+          name: 'Monolith Smash Burgers',
+          category: 'Burgers',
+          rating: '4.9',
+          time: '20–30 min',
+          fee: 120,
+          accent: '#1F2937',
+          items: [
+            { id: 'm3', name: 'Double Oklahoma Smash Meal', price: 1190 },
+            { id: 'm4', name: 'Truffle Loaded Fries', price: 540 }
+          ]
+        },
+        {
+          id: 'r3',
+          name: 'Savour Foods Pulao',
+          category: 'Biryani',
+          rating: '4.7',
+          time: '20–25 min',
+          fee: 79,
+          accent: '#B45309',
+          items: [
+            { id: 'm5', name: 'Special Pulao Kabab Crown', price: 650 },
+            { id: 'm6', name: 'Single Chicken Piece + Kheer', price: 480 }
+          ]
+        },
+        {
+          id: 'r4',
+          name: '14th Street Pizza Co.',
+          category: 'Pizza',
+          rating: '4.6',
+          time: '30–40 min',
+          fee: 110,
+          accent: '#B91C1C',
+          items: [
+            { id: 'm7', name: '14" Extreme Fajita Slice Box', price: 1690 },
+            { id: 'm8', name: 'Garlic Bread Supreme', price: 490 }
+          ]
+        },
+        {
+          id: 'r5',
+          name: 'Layers Bakeshop',
+          category: 'Desserts',
+          rating: '4.9',
+          time: '15–25 min',
+          fee: 89,
+          accent: '#7C2D12',
+          items: [
+            { id: 'm9', name: 'Lotus Three Milk Sundae', price: 590 },
+            { id: 'm10', name: 'Belgian Chocolate Malt Cake Slice', price: 520 }
+          ]
+        },
+        {
+          id: 'r6',
+          name: 'Spice Bazaar Gulberg',
+          category: 'Desi & BBQ',
+          rating: '4.8',
+          time: '30–40 min',
+          fee: 130,
+          accent: '#065F46',
+          items: [
+            { id: 'm11', name: 'Mutton Kunna Handi', price: 1950 },
+            { id: 'm12', name: 'Roghni Naan Basket', price: 240 }
+          ]
+        }
+      ];
+
+      /* ===== Application State ===== */
+      const STORAGE_KEY = 'uber_lahore_activity_v1';
+      const state = {
+        mode: 'ride',
+        activeField: 'dropoff',
+        pickup: LANDMARKS[0],
+        dropoff: LANDMARKS[5],
+        selectedRideId: 'ubergo',
+        schedule: 'now',
+        payment: 'Cash',
+        rideStatus: 'idle', // idle | finding | arriving | on_trip | completed
+        rideProgress: 0,
+        assignedDriver: null,
+        otp: '4829',
+        activeFare: 0,
+        driverPos: { x: 420, y: 270 },
+        mapZoom: 1,
+        mapPan: { x: 0, y: 0 },
+        hoveredLandmark: null,
+        ambientCars: [],
+        eatsCategory: 'All',
+        eatsSearch: '',
+        cart: [],
+        activity: []
+      };
+
+      let trackingInterval = null;
+      let animFrameId = null;
+      let dashOffset = 0;
+
+      /* ===== DOM References ===== */
+      const pickupInput = document.getElementById('pickupInput');
+      const dropoffInput = document.getElementById('dropoffInput');
+      const pickupRow = document.getElementById('pickupRow');
+      const dropoffRow = document.getElementById('dropoffRow');
+      const presetChips = document.getElementById('presetChips');
+      const presetTargetHint = document.getElementById('presetTargetHint');
+      const scheduleSelect = document.getElementById('scheduleSelect');
+      const scheduleTimeWrap = document.getElementById('scheduleTimeWrap');
+      const scheduleDateTime = document.getElementById('scheduleDateTime');
+      const paymentSelect = document.getElementById('paymentSelect');
+      const ridesList = document.getElementById('ridesList');
+      const routeMetaPill = document.getElementById('routeMetaPill');
+      const requestRideBtn = document.getElementById('requestRideBtn');
+      const rideSelectionSection = document.getElementById('rideSelectionSection');
+      const trackingCard = document.getElementById('trackingCard');
+      const trackingStatusTitle = document.getElementById('trackingStatusTitle');
+      const trackingEtaBadge = document.getElementById('trackingEtaBadge');
+      const trackingProgressFill = document.getElementById('trackingProgressFill');
+      const driverProfileBox = document.getElementById('driverProfileBox');
+      const driverAvatar = document.getElementById('driverAvatar');
+      const driverName = document.getElementById('driverName');
+      const driverRating = document.getElementById('driverRating');
+      const driverVehicle = document.getElementById('driverVehicle');
+      const driverOtp = document.getElementById('driverOtp');
+      const cancelRideBtn = document.getElementById('cancelRideBtn');
+      const completeRideBtn = document.getElementById('completeRideBtn');
+      const mapDistanceText = document.getElementById('mapDistanceText');
+      const mapDurationText = document.getElementById('mapDurationText');
+      const canvas = document.getElementById('cityMapCanvas');
+      const ctx = canvas.getContext('2d');
+      const rideWorkspace = document.getElementById('rideWorkspace');
+      const eatsWorkspace = document.getElementById('eatsWorkspace');
+      const activityCountBadge = document.getElementById('activityCountBadge');
+      const activityListBody = document.getElementById('activityListBody');
+      const toastEl = document.getElementById('toastEl');
+
+      /* ===== Utility Helpers ===== */
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      function loadActivity() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            state.activity = JSON.parse(saved);
+            return;
+          }
+        } catch (err) {
+          /* ignore storage errors */
+        }
+        state.activity = [
+          {
+            id: 't-101',
+            type: 'Ride',
+            title: 'Gulberg III → Allama Iqbal Airport',
+            detail: 'UberX • Card •••• 4821 • 11.2 km',
+            fare: 'Rs. 980',
+            time: 'Yesterday, 6:40 PM'
+          },
+          {
+            id: 't-102',
+            type: 'Eats',
+            title: 'Monolith Smash Burgers (2 items)',
+            detail: 'Delivered to Gulberg III • JazzCash',
+            fare: 'Rs. 1,850',
+            time: '2 days ago, 9:15 PM'
+          }
+        ];
+        saveActivity();
+      }
+
+      function saveActivity() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.activity));
+        } catch (err) {
+          /* ignore storage errors */
+        }
+        activityCountBadge.textContent = String(state.activity.length);
+      }
+
+      function addActivityRecord(record) {
+        state.activity.unshift(record);
+        saveActivity();
+      }
+
+      function computeDistanceKm() {
+        const dx = state.dropoff.x - state.pickup.x;
+        const dy = state.dropoff.y - state.pickup.y;
+        const pixelDist = Math.sqrt(dx * dx + dy * dy);
+        return Math.max(1.2, Number((pixelDist * 0.029).toFixed(1)));
+      }
+
+      function computeDurationMin(distKm, speedFactor) {
+        return Math.max(4, Math.round(distKm * 2.5 * (speedFactor || 1)));
+      }
+
+      function computeFare(ride, distKm) {
+        const raw = ride.baseFare + distKm * ride.perKm;
+        return Math.round(raw / 10) * 10;
+      }
+
+      function resolveLandmarkByName(text) {
+        const q = text.trim().toLowerCase();
+        if (!q) return null;
+        const match = LANDMARKS.find(function (lm) {
+          return lm.name.toLowerCase() === q || lm.name.toLowerCase().includes(q);
+        });
+        if (match) return match;
+        // Custom typed address gets deterministic coordinates inside map bounds
+        let hash = 0;
+        for (let i = 0; i < q.length; i += 1) {
+          hash = (hash * 31 + q.charCodeAt(i)) % 10000;
+        }
+        return {
+          id: 'custom-' + hash,
+          name: text.trim(),
+          x: 160 + (hash % 680),
+          y: 120 + ((hash * 7) % 400),
+          zone: 'Custom Pin'
+        };
+      }
+
+      /* ===== Inline Vehicle SVG Builder ===== */
+      function getVehicleSvg(rideId, accent) {
+        if (rideId === 'ubermoto') {
+          return '<svg width="52" height="34" viewBox="0 0 64 40" fill="none" aria-hidden="true">' +
+            '<circle cx="15" cy="29" r="7" stroke="#111" stroke-width="3.5" fill="#fff"/>' +
+            '<circle cx="49" cy="29" r="7" stroke="#111" stroke-width="3.5" fill="#fff"/>' +
+            '<path d="M15 29l11-12h11l8 12" stroke="' + accent + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M35 17l4-6h6" stroke="#111" stroke-width="3" stroke-linecap="round"/>' +
+            '</svg>';
+        }
+        if (rideId === 'uberauto') {
+          return '<svg width="52" height="34" viewBox="0 0 64 40" fill="none" aria-hidden="true">' +
+            '<path d="M14 27V14c0-4 3-7 7-7h18c5 0 11 7 12 14v6H14z" fill="' + accent + '"/>' +
+            '<path d="M19 11h15l5 8H19v-8z" fill="#E6F7EE"/>' +
+            '<circle cx="18" cy="30" r="5" fill="#111"/>' +
+            '<circle cx="46" cy="30" r="5" fill="#111"/>' +
+            '</svg>';
+        }
+        const roofColor = rideId === 'uberx' ? '#1F2937' : '#E5E7EB';
+        return '<svg width="52" height="34" viewBox="0 0 64 40" fill="none" aria-hidden="true">' +
+          '<path d="M10 25l6-10c2-3 5-5 9-5h16c4 0 8 2 10 5l5 10v4H10v-4z" fill="' + accent + '"/>' +
+          '<path d="M18 19l4-6h18l4 6H18z" fill="' + roofColor + '"/>' +
+          '<circle cx="19" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="1.5"/>' +
+          '<circle cx="45" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="1.5"/>' +
+          '</svg>';
+      }
+
+      /* ===== Render Ride Options & Route Summary ===== */
+      function renderPresets() {
+        presetChips.innerHTML = '';
+        LANDMARKS.slice(0, 6).forEach(function (lm) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip';
+          btn.textContent = lm.name;
+          btn.addEventListener('click', function () {
+            if (state.rideStatus !== 'idle') {
+              showToast('Cancel or finish your active ride first.');
+              return;
+            }
+            if (state.activeField === 'pickup') {
+              state.pickup = lm;
+              pickupInput.value = lm.name;
+              setActiveField('dropoff');
+            } else {
+              state.dropoff = lm;
+              dropoffInput.value = lm.name;
+            }
+            updateRideUI();
+          });
+          presetChips.appendChild(btn);
+        });
+      }
+
+      function setActiveField(field) {
+        state.activeField = field;
+        pickupRow.classList.toggle('focused', field === 'pickup');
+        dropoffRow.classList.toggle('focused', field === 'dropoff');
+        presetTargetHint.textContent = field === 'pickup' ? 'Sets: Pickup' : 'Sets: Drop-off';
+      }
+
+      function updateRideUI() {
+        const distKm = computeDistanceKm();
+        const estMinutes = computeDurationMin(distKm, 1);
+        routeMetaPill.textContent = distKm + ' km • ~' + estMinutes + ' min';
+        mapDistanceText.textContent = distKm + ' km';
+        mapDurationText.textContent = 'Est. ' + estMinutes + ' mins';
+        document.getElementById('eatsAddressText').textContent = state.pickup.name;
+
+        ridesList.innerHTML = '';
+        let selectedRide = RIDE_TYPES[1];
+
+        RIDE_TYPES.forEach(function (ride) {
+          const fare = computeFare(ride, distKm);
+          const eta = ride.etaOffset + Math.floor(distKm / 5);
+          const isSelected = ride.id === state.selectedRideId;
+          if (isSelected) {
+            selectedRide = ride;
+            state.activeFare = fare;
+          }
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'ride-card' + (isSelected ? ' selected' : '');
+          card.innerHTML =
+            '<div class="ride-icon-wrap">' + getVehicleSvg(ride.id, ride.color) + '</div>' +
+            '<div class="ride-info">' +
+              '<div class="ride-name-row">' +
+                '<span>' + ride.name + '</span>' +
+                '<span class="ride-cap">👤 ' + ride.capacity + '</span>' +
+              '</div>' +
+              '<div class="ride-sub">' + ride.desc + '</div>' +
+            '</div>' +
+            '<div class="ride-price-col">' +
+              '<div class="ride-fare">Rs. ' + fare.toLocaleString() + '</div>' +
+              '<div class="ride-eta">' + eta + ' min away</div>' +
+            '</div>';
+
+          card.addEventListener('click', function () {
+            state.selectedRideId = ride.id;
+            updateRideUI();
+          });
+          ridesList.appendChild(card);
+        });
+
+        const prefix = state.schedule === 'later' ? 'Schedule ' : 'Request ';
+        requestRideBtn.textContent = prefix + selectedRide.name + ' • Rs. ' + state.activeFare.toLocaleString();
+      }
+
+      /* ===== Live Ride Simulation ===== */
+      function startRideRequest() {
+        if (!pickupInput.value.trim() || !dropoffInput.value.trim()) {
+          showToast('Please enter both pickup and drop-off locations.');
+          return;
+        }
+        if (state.pickup.name === state.dropoff.name) {
+          showToast('Pickup and drop-off cannot be the same landmark.');
+          return;
+        }
+
+        if (state.schedule === 'later') {
+          const chosenTime = scheduleDateTime.value ? scheduleDateTime.value.replace('T', ' ') : 'Later today';
+          addActivityRecord({
+            id: 't-' + Date.now(),
+            type: 'Scheduled Ride',
+            title: state.pickup.name + ' → ' + state.dropoff.name,
+            detail: selectedRideName() + ' • ' + state.payment + ' • ' + chosenTime,
+            fare: 'Rs. ' + state.activeFare.toLocaleString(),
+            time: 'Scheduled'
+          });
+          showToast('Ride scheduled for ' + chosenTime + '!');
+          return;
+        }
+
+        state.rideStatus = 'finding';
+        state.rideProgress = 12;
+        rideSelectionSection.style.display = 'none';
+        trackingCard.classList.add('active');
+        driverProfileBox.style.display = 'none';
+        completeRideBtn.disabled = true;
+        trackingStatusTitle.textContent = 'Finding nearby drivers...';
+        trackingEtaBadge.textContent = 'Searching';
+        trackingEtaBadge.classList.remove('green');
+        trackingProgressFill.style.width = '12%';
+
+        // Position driver nearby pickup
+        state.driverPos = {
+          x: state.pickup.x + (Math.random() > 0.5 ? 55 : -55),
+          y: state.pickup.y + (Math.random() > 0.5 ? 45 : -45)
+        };
+
+        clearInterval(trackingInterval);
+        let tick = 0;
+
+        trackingInterval = setInterval(function () {
+          tick += 1;
+          if (state.rideStatus === 'finding' && tick >= 4) {
+            // Assign driver
+            const rideObj = RIDE_TYPES.find(function (r) { return r.id === state.selectedRideId; }) || RIDE_TYPES[1];
+            const driver = DRIVERS_POOL[Math.floor(Math.random() * DRIVERS_POOL.length)];
+            const model = rideObj.vehicleModels[Math.floor(Math.random() * rideObj.vehicleModels.length)];
+            state.assignedDriver = driver;
+            state.otp = String(1000 + Math.floor(Math.random() * 9000));
+
+            driverAvatar.textContent = driver.initials;
+            driverName.textContent = driver.name;
+            driverRating.textContent = driver.rating;
+            driverVehicle.textContent = model;
+            driverOtp.textContent = state.otp;
+            driverProfileBox.style.display = 'flex';
+
+            state.rideStatus = 'arriving';
+            trackingStatusTitle.textContent = 'Driver is on the way';
+            trackingEtaBadge.textContent = '2 min away';
+            trackingProgressFill.style.width = '35%';
+            showToast(driver.name + ' accepted your ' + rideObj.name + '!');
+          } else if (state.rideStatus === 'arriving') {
+            // Move driver toward pickup
+            state.driverPos.x += (state.pickup.x - state.driverPos.x) * 0.25;
+            state.driverPos.y += (state.pickup.y - state.driverPos.y) * 0.25;
+            const distToPickup = Math.hypot(state.pickup.x - state.driverPos.x, state.pickup.y - state.driverPos.y);
+            if (distToPickup < 8) {
+              state.rideStatus = 'on_trip';
+              state.driverPos.x = state.pickup.x;
+              state.driverPos.y = state.pickup.y;
+              trackingStatusTitle.textContent = 'On trip to ' + state.dropoff.name;
+              trackingEtaBadge.textContent = 'En route';
+              trackingEtaBadge.classList.add('green');
+              trackingProgressFill.style.width = '55%';
+              completeRideBtn.disabled = false;
+            }
+          } else if (state.rideStatus === 'on_trip') {
+            // Move driver along route toward dropoff
+            state.driverPos.x += (state.dropoff.x - state.driverPos.x) * 0.14;
+            state.driverPos.y += (state.dropoff.y - state.driverPos.y) * 0.14;
+            const totalDist = Math.max(1, Math.hypot(state.dropoff.x - state.pickup.x, state.dropoff.y - state.pickup.y));
+            const remDist = Math.hypot(state.dropoff.x - state.driverPos.x, state.dropoff.y - state.driverPos.y);
+            const pct = Math.min(98, Math.round(55 + (1 - remDist / totalDist) * 45));
+            trackingProgressFill.style.width = pct + '%';
+            if (remDist < 10) {
+              finishRide(true);
+            }
+          }
+        }, 650);
+      }
+
+      function selectedRideName() {
+        const r = RIDE_TYPES.find(function (item) { return item.id === state.selectedRideId; });
+        return r ? r.name : 'UberGo';
+      }
+
+      function resetRideSimulation() {
+        clearInterval(trackingInterval);
+        state.rideStatus = 'idle';
+        trackingCard.classList.remove('active');
+        rideSelectionSection.style.display = 'block';
+      }
+
+      function finishRide(arrived) {
+        clearInterval(trackingInterval);
+        const distKm = computeDistanceKm();
+        addActivityRecord({
+          id: 't-' + Date.now(),
+          type: 'Ride',
+          title: state.pickup.name + ' → ' + state.dropoff.name,
+          detail: selectedRideName() + ' • ' + state.payment + ' • ' + distKm + ' km',
+          fare: 'Rs. ' + state.activeFare.toLocaleString(),
+          time: 'Just now'
+        });
+        trackingStatusTitle.textContent = arrived ? 'You have arrived!' : 'Trip completed!';
+        trackingEtaBadge.textContent = 'Completed';
+        trackingEtaBadge.classList.add('green');
+        trackingProgressFill.style.width = '100%';
+        showToast('Trip completed! Rs. ' + state.activeFare.toLocaleString() + ' via ' + state.payment);
+        setTimeout(resetRideSimulation, 1800);
+      }
+
+      /* ===== Interactive City Canvas Map ===== */
+      function initAmbientCars() {
+        state.ambientCars = [];
+        for (let i = 0; i < 9; i += 1) {
+          state.ambientCars.push({
+            x: 120 + Math.random() * 760,
+            y: 100 + Math.random() * 440,
+            vx: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45),
+            vy: (Math.random() > 0.5 ? 0.25 : -0.25),
+            kind: i % 3 === 0 ? 'moto' : 'car'
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function worldToScreen(wx, wy) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const baseScale = Math.min(rect.width / 1000, rect.height / 640);
+        const scale = baseScale * state.mapZoom;
+        const cx = rect.width / 2 + state.mapPan.x;
+        const cy = rect.height / 2 + state.mapPan.y;
+        return {
+          x: cx + (wx - 500) * scale,
+          y: cy + (wy - 320) * scale,
+          scale: scale
+        };
+      }
+
+      function drawMap() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Base map background
+        ctx.fillStyle = '#EFECE6';
+        ctx.fillRect(0, 0, w, h);
+
+        // Parks / Green zones
+        const parks = [
+          { x: 345, y: 365, rx: 65, ry: 45, label: 'Model Town Park' },
+          { x: 195, y: 175, rx: 55, ry: 40, label: 'Race Course Park' },
+          { x: 640, y: 185, rx: 60, ry: 38, label: 'Jilani Greens' }
+        ];
+        parks.forEach(function (p) {
+          const pt = worldToScreen(p.x, p.y);
+          ctx.fillStyle = '#D5EBD8';
+          ctx.beginPath();
+          ctx.ellipse(pt.x, pt.y, p.rx * pt.scale, p.ry * pt.scale, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Lahore Canal waterway
+        ctx.save();
+        ctx.strokeStyle = '#9BC8F5';
+        ctx.lineWidth = 14 * worldToScreen(500, 320).scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const c1 = worldToScreen(60, 480);
+        const c2 = worldToScreen(350, 320);
+        const c3 = worldToScreen(690, 210);
+        const c4 = worldToScreen(950, 120);
+        ctx.moveTo(c1.x, c1.y);
+        ctx.bezierCurveTo(c2.x, c2.y, c3.x, c3.y, c4.x, c4.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // City Grid Roads
+        const scale = worldToScreen(500, 320).scale;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 6 * scale;
+        for (let gx = 100; gx <= 900; gx += 120) {
+          const a = worldToScreen(gx, 40);
+          const b = worldToScreen(gx, 600);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+        for (let gy = 80; gy <= 560; gy += 100) {
+          const a = worldToScreen(40, gy);
+          const b = worldToScreen(960, gy);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+
+        // Major Arterials (Main Blvd, Ring Road, Ferozepur Rd)
+        const arterials = [
+          [[140, 120], [460, 290], [840, 245]],
+          [[265, 145], [410, 235], [540, 470]],
+          [[215, 430], [540, 470], [745, 465]]
+        ];
+        ctx.strokeStyle = '#FCD87D';
+        ctx.lineWidth = 7 * scale;
+        arterials.forEach(function (road) {
+          ctx.beginPath();
+          road.forEach(function (pt, idx) {
+            const s = worldToScreen(pt[0], pt[1]);
+            if (idx === 0) ctx.moveTo(s.x, s.y);
+            else ctx.lineTo(s.x, s.y);
+          });
+          ctx.stroke();
+        });
+
+        // Road Labels
+        ctx.fillStyle = '#7A7A7A';
+        ctx.font = '600 ' + Math.max(10, Math.round(11 * scale)) + 'px sans-serif';
+        const lbl1 = worldToScreen(490, 255);
+        ctx.fillText('CANAL BANK RD', lbl1.x, lbl1.y);
+        const lbl2 = worldToScreen(440, 390);
+        ctx.fillText('FEROZEPUR RD', lbl2.x, lbl2.y);
+
+        // Route Polyline between Pickup & Dropoff
+        const pScreen = worldToScreen(state.pickup.x, state.pickup.y);
+        const dScreen = worldToScreen(state.dropoff.x, state.dropoff.y);
+        const midWorldX = (state.pickup.x + state.dropoff.x) / 2 + 25;
+        const midWorldY = (state.pickup.y + state.dropoff.y) / 2 - 35;
+        const mScreen = worldToScreen(midWorldX, midWorldY);
+
+        // Route soft halo
+        ctx.save();
+        ctx.strokeStyle = 'rgba(39, 110, 241, 0.25)';
+        ctx.lineWidth = 10 * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pScreen.x, pScreen.y);
+        ctx.quadraticCurveTo(mScreen.x, mScreen.y, dScreen.x, dScreen.y);
+        ctx.stroke();
+
+        // Route solid blue line
+        ctx.strokeStyle = '#276EF1';
+        ctx.lineWidth = 4.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(pScreen.x, pScreen.y);
+        ctx.quadraticCurveTo(mScreen.x, mScreen.y, dScreen.x, dScreen.y);
+        ctx.stroke();
+
+        // Animated flow dashes
+        ctx.strokeStyle = '#93C5FD';
+        ctx.lineWidth = 2.5 * scale;
+        ctx.setLineDash([8, 12]);
+        ctx.lineDashOffset = -dashOffset;
+        ctx.beginPath();
+        ctx.moveTo(pScreen.x, pScreen.y);
+        ctx.quadraticCurveTo(mScreen.x, mScreen.y, dScreen.x, dScreen.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Ambient Cars & Bikes
+        state.ambientCars.forEach(function (car) {
+          car.x += car.vx;
+          car.y += car.vy;
+          if (car.x < 90 || car.x > 910) car.vx *= -1;
+          if (car.y < 80 || car.y > 560) car.vy *= -1;
+
+          const s = worldToScreen(car.x, car.y);
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(Math.atan2(car.vy, car.vx));
+          ctx.fillStyle = car.kind === 'moto' ? '#D97706' : '#111111';
+          ctx.fillRect(-6 * scale, -3.5 * scale, 12 * scale, 7 * scale);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(2 * scale, -2.5 * scale, 3 * scale, 5 * scale);
+          ctx.restore();
+        });
+
+        // Landmark Pins
+        LANDMARKS.forEach(function (lm) {
+          const pt = worldToScreen(lm.x, lm.y);
+          const isPickup = state.pickup.id === lm.id;
+          const isDropoff = state.dropoff.id === lm.id;
+          const isHovered = state.hoveredLandmark && state.hoveredLandmark.id === lm.id;
+
+          if (isPickup || isDropoff) return; // Drawn prominently below
+
+          ctx.fillStyle = isHovered ? '#000000' : '#FFFFFF';
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, isHovered ? 7 : 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#222222';
+          ctx.font = '600 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(lm.name, pt.x, pt.y - 11);
+        });
+
+        // Draw Pickup Marker (Green Circle)
+        ctx.save();
+        ctx.fillStyle = 'rgba(5, 148, 79, 0.2)';
+        ctx.beginPath();
+        ctx.arc(pScreen.x, pScreen.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#05944F';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pScreen.x, pScreen.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawMapTag(pScreen.x, pScreen.y - 24, 'Pickup: ' + state.pickup.name, '#05944F');
+        ctx.restore();
+
+        // Draw Drop-off Marker (Black Square)
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.beginPath();
+        ctx.arc(dScreen.x, dScreen.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#000000';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(dScreen.x - 8, dScreen.y - 8, 16, 16);
+        ctx.strokeRect(dScreen.x - 8, dScreen.y - 8, 16, 16);
+        drawMapTag(dScreen.x, dScreen.y - 24, 'Drop-off: ' + state.dropoff.name, '#000000');
+        ctx.restore();
+
+        // Active Driver Marker (when finding / arriving / on_trip)
+        if (state.rideStatus !== 'idle') {
+          const dr = worldToScreen(state.driverPos.x, state.driverPos.y);
+          if (state.rideStatus === 'finding') {
+            const pulse = 16 + Math.sin(dashOffset * 0.12) * 8;
+            ctx.strokeStyle = 'rgba(39, 110, 241, 0.5)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(pScreen.x, pScreen.y, pulse, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.save();
+            ctx.fillStyle = '#276EF1';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(dr.x, dr.y, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '700 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', dr.x, dr.y + 0.5);
+            ctx.restore();
+          }
+        }
+
+        dashOffset = (dashOffset + 0.6) % 200;
+        animFrameId = requestAnimationFrame(drawMap);
+      }
+
+      function drawMapTag(x, y, text, bgColor) {
+        ctx.save();
+        ctx.font = '600 11px sans-serif';
+        const padX = 8;
+        const w = ctx.measureText(text).width + padX * 2;
+        const h = 22;
+        ctx.fillStyle = bgColor;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function findLandmarkAtScreenPos(sx, sy) {
+        let closest = null;
+        let minDist = 24;
+        LANDMARKS.forEach(function (lm) {
+          const pt = worldToScreen(lm.x, lm.y);
+          const d = Math.hypot(pt.x - sx, pt.y - sy);
+          if (d < minDist) {
+            minDist = d;
+            closest = lm;
+          }
+        });
+        return closest;
+      }
+
+      /* ===== Uber Eats Rendering & Cart ===== */
+      function renderEatsCategories() {
+        const container = document.getElementById('eatsCategories');
+        container.innerHTML = '';
+        EATS_CATEGORIES.forEach(function (cat) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'eats-cat-btn' + (state.eatsCategory === cat ? ' active' : '');
+          btn.textContent = cat;
+          btn.addEventListener('click', function () {
+            state.eatsCategory = cat;
+            renderEatsCategories();
+            renderRestaurants();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function getRestaurantArtwork(accent, title) {
+        return '<svg viewBox="0 0 320 132" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">' +
+          '<defs><linearGradient id="g-' + title.replace(/\W+/g, '') + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="' + accent + '"/><stop offset="100%" stop-color="#111827"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="320" height="132" fill="url(#g-' + title.replace(/\W+/g, '') + ')"/>' +
+          '<circle cx="275" cy="28" r="46" fill="rgba(255,255,255,0.12)"/>' +
+          '<circle cx="48" cy="108" r="34" fill="rgba(255,255,255,0.08)"/>' +
+          '<text x="18" y="82" fill="rgba(255,255,255,0.92)" font-size="18" font-weight="700" font-family="sans-serif">' + title + '</text>' +
+          '<text x="18" y="104" fill="rgba(255,255,255,0.72)" font-size="12" font-family="sans-serif">Freshly prepared • Lahore</text>' +
+          '</svg>';
+      }
+
+      function renderRestaurants() {
+        const grid = document.getElementById('restaurantGrid');
+        const q = state.eatsSearch.trim().toLowerCase();
+        const filtered = RESTAURANTS.filter(function (rest) {
+          const matchesCat = state.eatsCategory === 'All' || rest.category === state.eatsCategory;
+          const matchesQuery = !q ||
+            rest.name.toLowerCase().includes(q) ||
+            rest.category.toLowerCase().includes(q) ||
+            rest.items.some(function (it) { return it.name.toLowerCase().includes(q); });
+          return matchesCat && matchesQuery;
+        });
+
+        grid.innerHTML = '';
+        if (!filtered.length) {
+          grid.innerHTML = '<p style="font-size:14px;color:var(--uber-gray-600);">No restaurants matched your search.</p>';
+          return;
+        }
+
+        filtered.forEach(function (rest) {
+          const card = document.createElement('article');
+          card.className = 'restaurant-card';
+          card.innerHTML =
+            '<div class="restaurant-banner">' + getRestaurantArtwork(rest.accent, rest.name) + '</div>' +
+            '<div class="restaurant-body">' +
+              '<div class="restaurant-top">' +
+                '<h3 class="restaurant-name">' + rest.name + '</h3>' +
+                '<span class="rating-pill">★ ' + rest.rating + '</span>' +
+              '</div>' +
+              '<div class="restaurant-meta">' + rest.category + ' • ' + rest.time + ' • Delivery Rs. ' + rest.fee + '</div>' +
+              '<div class="menu-items-list"></div>' +
+            '</div>';
+
+          const menuList = card.querySelector('.menu-items-list');
+          rest.items.forEach(function (item) {
+            const row = document.createElement('div');
+            row.className = 'menu-item-row';
+            row.innerHTML =
+              '<span style="flex:1;">' + item.name + ' <strong style="display:block;font-size:12px;">Rs. ' + item.price.toLocaleString() + '</strong></span>' +
+              '<button type="button" class="add-item-btn">+ Add</button>';
+            row.querySelector('.add-item-btn').addEventListener('click', function () {
+              addToCart(rest, item);
+            });
+            menuList.appendChild(row);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function addToCart(rest, item) {
+        const existing = state.cart.find(function (c) { return c.id === item.id; });
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({
+            id: item.id,
+            name: item.name,
+            restaurant: rest.name,
+            fee: rest.fee,
+            price: item.price,
+            qty: 1
+          });
+        }
+        renderCart();
+        showToast('Added ' + item.name + ' to basket');
+      }
+
+      function renderCart() {
+        const list = document.getElementById('cartItemsList');
+        const badge = document.getElementById('cartItemCountBadge');
+        const subEl = document.getElementById('cartSubtotal');
+        const feeEl = document.getElementById('cartDeliveryFee');
+        const totalEl = document.getElementById('cartTotal');
+        const placeBtn = document.getElementById('placeOrderBtn');
+
+        const totalItems = state.cart.reduce(function (acc, item) { return acc + item.qty; }, 0);
+        badge.textContent = String(totalItems);
+
+        if (!state.cart.length) {
+          list.innerHTML = '<p style="font-size:13px;color:var(--uber-gray-600);">Add items from any restaurant to start an order.</p>';
+          subEl.textContent = 'Rs. 0';
+          feeEl.textContent = 'Rs. 0';
+          totalEl.textContent = 'Rs. 0';
+          placeBtn.disabled = true;
+          return;
+        }
+
+        list.innerHTML = '';
+        let subtotal = 0;
+        const deliveryFee = state.cart[0].fee;
+
+        state.cart.forEach(function (item) {
+          subtotal += item.price * item.qty;
+          const row = document.createElement('div');
+          row.className = 'cart-row';
+          row.innerHTML =
+            '<div style="flex:1;min-width:0;">' +
+              '<div style="font-weight:600;">' + item.name + '</div>' +
+              '<div style="font-size:11px;color:var(--uber-gray-600);">' + item.restaurant + ' • Rs. ' + item.price.toLocaleString() + '</div>' +
+            '</div>' +
+            '<div class="qty-controls">' +
+              '<button type="button" class="qty-btn" data-act="dec">−</button>' +
+              '<span style="font-weight:700;min-width:16px;text-align:center;">' + item.qty + '</span>' +
+              '<button type="button" class="qty-btn" data-act="inc">+</button>' +
+            '</div>';
+          row.querySelector('[data-act="dec"]').addEventListener('click', function () {
+            item.qty -= 1;
+            if (item.qty <= 0) {
+              state.cart = state.cart.filter(function (c) { return c.id !== item.id; });
+            }
+            renderCart();
+          });
+          row.querySelector('[data-act="inc"]').addEventListener('click', function () {
+            item.qty += 1;
+            renderCart();
+          });
+          list.appendChild(row);
+        });
+
+        const total = subtotal + deliveryFee;
+        subEl.textContent = 'Rs. ' + subtotal.toLocaleString();
+        feeEl.textContent = 'Rs. ' + deliveryFee.toLocaleString();
+        totalEl.textContent = 'Rs. ' + total.toLocaleString();
+        placeBtn.disabled = false;
+      }
+
+      /* ===== Mode Switching & Modals ===== */
+      function switchMode(mode) {
+        state.mode = mode;
+        document.querySelectorAll('.nav-btn[data-mode]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        rideWorkspace.style.display = mode === 'ride' ? 'grid' : 'none';
+        eatsWorkspace.classList.toggle('active', mode === 'eats');
+        document.getElementById('mobileModeLabel').textContent = mode === 'ride' ? 'Switch to Eats' : 'Switch to Ride';
+        if (mode === 'ride') {
+          resizeCanvas();
+        }
+      }
+
+      function openActivityModal() {
+        activityListBody.innerHTML = '';
+        if (!state.activity.length) {
+          activityListBody.innerHTML = '<p style="font-size:14px;color:var(--uber-gray-600);">No trips or food orders recorded yet.</p>';
+        } else {
+          state.activity.forEach(function (item) {
+            const div = document.createElement('div');
+            div.className = 'trip-item';
+            div.innerHTML =
+              '<div>' +
+                '<div class="trip-title">' + item.type + ': ' + item.title + '</div>' +
+                '<div class="trip-sub">' + item.detail + ' • ' + item.time + '</div>' +
+              '</div>' +
+              '<div class="trip-fare">' + item.fare + '</div>';
+            activityListBody.appendChild(div);
+          });
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'btn-secondary';
+          clearBtn.textContent = 'Clear Activity History';
+          clearBtn.addEventListener('click', function () {
+            state.activity = [];
+            saveActivity();
+            openActivityModal();
+          });
+          activityListBody.appendChild(clearBtn);
+        }
+        document.getElementById('activityModal').classList.add('open');
+      }
+
+      function openInfoModal(title, html) {
+        document.getElementById('infoModalTitle').textContent = title;
+        document.getElementById('infoModalBody').innerHTML = html;
+        document.getElementById('infoModal').classList.add('open');
+      }
+
+      /* ===== Event Listeners ===== */
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn[data-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchMode(btn.dataset.mode);
+          });
+        });
+
+        document.getElementById('mobileModeToggleBtn').addEventListener('click', function () {
+          switchMode(state.mode === 'ride' ? 'eats' : 'ride');
+        });
+
+        pickupInput.addEventListener('focus', function () { setActiveField('pickup'); });
+        dropoffInput.addEventListener('focus', function () { setActiveField('dropoff'); });
+
+        pickupInput.addEventListener('change', function () {
+          const lm = resolveLandmarkByName(pickupInput.value);
+          if (lm) {
+            state.pickup = lm;
+            updateRideUI();
+          }
+        });
+
+        dropoffInput.addEventListener('change', function () {
+          const lm = resolveLandmarkByName(dropoffInput.value);
+          if (lm) {
+            state.dropoff = lm;
+            updateRideUI();
+          }
+        });
+
+        document.getElementById('swapLocationsBtn').addEventListener('click', function () {
+          if (state.rideStatus !== 'idle') return;
+          const temp = state.pickup;
+          state.pickup = state.dropoff;
+          state.dropoff = temp;
+          pickupInput.value = state.pickup.name;
+          dropoffInput.value = state.dropoff.name;
+          updateRideUI();
+        });
+
+        document.getElementById('clearDropoffBtn').addEventListener('click', function () {
+          if (state.rideStatus !== 'idle') return;
+          dropoffInput.value = '';
+          setActiveField('dropoff');
+          dropoffInput.focus();
+        });
+
+        scheduleSelect.addEventListener('change', function () {
+          state.schedule = scheduleSelect.value;
+          scheduleTimeWrap.classList.toggle('visible', state.schedule === 'later');
+          updateRideUI();
+        });
+
+        paymentSelect.addEventListener('change', function () {
+          state.payment = paymentSelect.value;
+        });
+
+        requestRideBtn.addEventListener('click', startRideRequest);
+
+        cancelRideBtn.addEventListener('click', function () {
+          resetRideSimulation();
+          showToast('Ride cancelled.');
+        });
+
+        completeRideBtn.addEventListener('click', function () {
+          finishRide(false);
+        });
+
+        // Canvas interactions
+        canvas.addEventListener('mousemove', function (e) {
+          const rect = canvas.getBoundingClientRect();
+          const lm = findLandmarkAtScreenPos(e.clientX - rect.left, e.clientY - rect.top);
+          state.hoveredLandmark = lm;
+          canvas.style.cursor = lm ? 'pointer' : 'crosshair';
+        });
+
+        canvas.addEventListener('click', function (e) {
+          if (state.rideStatus !== 'idle') {
+            showToast('Trip in progress — cancel or complete first.');
+            return;
+          }
+          const rect = canvas.getBoundingClientRect();
+          const lm = findLandmarkAtScreenPos(e.clientX - rect.left, e.clientY - rect.top);
+          if (!lm) return;
+
+          if (state.activeField === 'pickup') {
+            state.pickup = lm;
+            pickupInput.value = lm.name;
+            setActiveField('dropoff');
+            showToast('Pickup set to ' + lm.name);
+          } else {
+            state.dropoff = lm;
+            dropoffInput.value = lm.name;
+            showToast('Drop-off set to ' + lm.name);
+          }
+          updateRideUI();
+        });
+
+        document.getElementById('zoomInBtn').addEventListener('click', function () {
+          state.mapZoom = Math.min(1.6, Number((state.mapZoom + 0.15).toFixed(2)));
+        });
+
+        document.getElementById('zoomOutBtn').addEventListener('click', function () {
+          state.mapZoom = Math.max(0.75, Number((state.mapZoom - 0.15).toFixed(2)));
+        });
+
+        document.getElementById('recenterMapBtn').addEventListener('click', function () {
+          state.mapZoom = 1;
+          state.mapPan = { x: 0, y: 0 };
+        });
+
+        // Eats events
+        document.getElementById('eatsSearchInput').addEventListener('input', function (e) {
+          state.eatsSearch = e.target.value;
+          renderRestaurants();
+        });
+
+        document.getElementById('placeOrderBtn').addEventListener('click', function () {
+          if (!state.cart.length) return;
+          const totalText = document.getElementById('cartTotal').textContent;
+          const itemCount = state.cart.reduce(function (sum, it) { return sum + it.qty; }, 0);
+          const restName = state.cart[0].restaurant;
+          const eatsPay = document.getElementById('eatsPaymentSelect').value;
+
+          addActivityRecord({
+            id: 'e-' + Date.now(),
+            type: 'Eats',
+            title: restName + ' (' + itemCount + ' items)',
+            detail: 'Delivering to ' + state.pickup.name + ' • ' + eatsPay,
+            fare: totalText,
+            time: 'Just now'
+          });
+          state.cart = [];
+          renderCart();
+          showToast('Order placed! Courier assigned to ' + restName + '.');
+        });
+
+        // Modals
+        document.getElementById('openActivityBtn').addEventListener('click', openActivityModal);
+
+        document.getElementById('openDriveModalBtn').addEventListener('click', function () {
+          openInfoModal(
+            'Drive with Uber in Lahore',
+            '<p style="font-size:14px;color:var(--uber-gray-600);">Earn on your own schedule with zero weekly commitments. Drive UberMini, UberGo, UberX, or deliver on UberMoto.</p>' +
+            '<div class="trip-item"><div><div class="trip-title">Instant JazzCash &amp; Bank Payouts</div><div class="trip-sub">Cash out daily earnings with 0% delay</div></div><span class="status-badge green">Active</span></div>' +
+            '<div class="trip-item"><div><div class="trip-title">Peak Hour Surge Guarantees</div><div class="trip-sub">Up to 1.6x boost in Gulberg &amp; DHA</div></div><span class="status-badge">24/7 Support</span></div>'
+          );
+        });
+
+        document.getElementById('openBusinessModalBtn').addEventListener('click', function () {
+          openInfoModal(
+            'Uber for Business',
+            '<p style="font-size:14px;color:var(--uber-gray-600);">Manage employee commutes, airport transfers, and client meal vouchers from one centralized dashboard.</p>' +
+            '<div class="trip-item"><div><div class="trip-title">Automated PKR Invoicing</div><div class="trip-sub">Monthly GST-ready corporate statements</div></div><span class="status-badge">Enterprise</span></div>'
+          );
+        });
+
+        document.getElementById('accountBtn').addEventListener('click', function () {
+          openInfoModal(
+            'Rider Account • Ahmar Khan',
+            '<div class="trip-item"><div><div class="trip-title">Rider Rating</div><div class="trip-sub">Verified account since 2021</div></div><div class="trip-fare">★ 4.92</div></div>' +
+            '<div class="trip-item"><div><div class="trip-title">Saved Places</div><div class="trip-sub">Home: Gulberg III • Work: DHA Phase 5</div></div><div class="trip-fare">2 Pins</div></div>' +
+            '<div class="trip-item"><div><div class="trip-title">Default Payment</div><div class="trip-sub">Cash, Visa •••• 4821, JazzCash, Easypaisa</div></div><div class="trip-fare">' + state.payment + '</div></div>'
+          );
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.getElementById(btn.dataset.closeModal).classList.remove('open');
+          });
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+          backdrop.addEventListener('click', function (e) {
+            if (e.target === backdrop) backdrop.classList.remove('open');
+          });
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      /* ===== Initialization ===== */
+      function init() {
+        loadActivity();
+        activityCountBadge.textContent = String(state.activity.length);
+        pickupInput.value = state.pickup.name;
+        dropoffInput.value = state.dropoff.name;
+        setActiveField('dropoff');
+        renderPresets();
+        updateRideUI();
+        renderEatsCategories();
+        renderRestaurants();
+        renderCart();
+        initAmbientCars();
+        resizeCanvas();
+        bindEvents();
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        drawMap();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

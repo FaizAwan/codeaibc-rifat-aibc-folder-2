@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facebook — Social Networking</title>
+  <style>
+    /* ===== CSS Variables & Theme ===== */
+    :root {
+      --fb-blue: #1877F2;
+      --fb-blue-hover: #166FE5;
+      --fb-blue-soft: #E7F3FF;
+      --fb-green: #42B72A;
+      --fb-bg: #F0F2F5;
+      --fb-card: #FFFFFF;
+      --fb-card-hover: #F2F2F2;
+      --fb-input: #F0F2F5;
+      --fb-text: #050505;
+      --fb-text-sec: #65676B;
+      --fb-border: #CED0D4;
+      --fb-divider: #E4E6EB;
+      --fb-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      --fb-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.1);
+      --fb-overlay: rgba(244, 244, 244, 0.8);
+      --fb-nav-h: 56px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --transition: 0.18s ease;
+    }
+
+    body.dark {
+      --fb-bg: #18191A;
+      --fb-card: #242526;
+      --fb-card-hover: #3A3B3C;
+      --fb-input: #3A3B3C;
+      --fb-text: #E4E6EB;
+      --fb-text-sec: #B0B3B8;
+      --fb-border: #3E4042;
+      --fb-divider: #3E4042;
+      --fb-blue-soft: rgba(45, 136, 255, 0.2);
+      --fb-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --fb-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.3);
+      --fb-overlay: rgba(11, 11, 11, 0.82);
+    }
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--fb-bg);
+      color: var(--fb-text);
+      line-height: 1.4;
+      padding-top: var(--fb-nav-h);
+      transition: background-color var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* ===== Top Navigation Bar ===== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--fb-nav-h);
+      background: var(--fb-card);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--fb-divider);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+    }
+
+    .logo-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--fb-input);
+      border-radius: 999px;
+      padding: 0 14px;
+      height: 40px;
+      width: 240px;
+      transition: width var(--transition);
+    }
+
+    .search-wrap svg {
+      color: var(--fb-text-sec);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 6px 8px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .search-input::placeholder {
+      color: var(--fb-text-sec);
+    }
+
+    .search-clear {
+      display: none;
+      font-size: 16px;
+      color: var(--fb-text-sec);
+      padding: 2px 4px;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      gap: 4px;
+      flex: 1;
+      max-width: 600px;
+      justify-content: center;
+    }
+
+    .nav-tab {
+      position: relative;
+      flex: 1;
+      max-width: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fb-text-sec);
+      border-radius: 8px;
+      margin: 4px 0;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .nav-tab:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .nav-tab.active {
+      color: var(--fb-blue);
+    }
+
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--fb-blue);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 240px;
+      justify-content: flex-end;
+    }
+
+    .icon-circle-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--fb-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fb-text);
+      transition: background-color var(--transition), transform 0.1s;
+    }
+
+    .icon-circle-btn:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .icon-circle-btn.active {
+      background: var(--fb-blue-soft);
+      color: var(--fb-blue);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #E41E3F;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--fb-card);
+    }
+
+    .avatar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid transparent;
+      transition: border-color var(--transition);
+    }
+
+    .avatar-btn:hover, .avatar-btn.active {
+      border-color: var(--fb-blue);
+    }
+
+    /* ===== Dropdown Panels ===== */
+    .dropdown-panel {
+      position: fixed;
+      top: calc(var(--fb-nav-h) + 6px);
+      right: 16px;
+      width: 360px;
+      max-height: calc(100vh - 80px);
+      background: var(--fb-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--fb-shadow-lg);
+      border: 1px solid var(--fb-divider);
+      z-index: 150;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .dropdown-panel.open {
+      display: flex;
+      animation: fadeSlideDown 0.16s ease;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dropdown-header {
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--fb-divider);
+    }
+
+    .dropdown-header h3 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .dropdown-list {
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      width: 100%;
+      text-align: left;
+      transition: background-color var(--transition);
+    }
+
+    .dropdown-item:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .dropdown-item.unread {
+      background: var(--fb-blue-soft);
+    }
+
+    .unread-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--fb-blue);
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    /* ===== Main 3-Column Layout ===== */
+    .app-shell {
+      display: flex;
+      justify-content: space-between;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 8px 40px;
+      gap: 16px;
+    }
+
+    .sidebar-left,
+    .sidebar-right {
+      width: 300px;
+      flex-shrink: 0;
+      position: sticky;
+      top: calc(var(--fb-nav-h) + 16px);
+      height: calc(100vh - var(--fb-nav-h) - 24px);
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    .sidebar-left::-webkit-scrollbar,
+    .sidebar-right::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-left::-webkit-scrollbar-thumb,
+    .sidebar-right::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 4px;
+    }
+
+    .sidebar-left:hover::-webkit-scrollbar-thumb,
+    .sidebar-right:hover::-webkit-scrollbar-thumb {
+      background: var(--fb-border);
+    }
+
+    .feed-column {
+      flex: 1;
+      max-width: 680px;
+      min-width: 0;
+      margin: 0 auto;
+    }
+
+    /* ===== Sidebar Items ===== */
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      transition: background-color var(--transition);
+    }
+
+    .sidebar-link:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .sidebar-link.active {
+      background: var(--fb-blue-soft);
+      color: var(--fb-blue);
+      font-weight: 600;
+    }
+
+    .sidebar-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--fb-text-sec);
+      padding: 12px 10px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--fb-divider);
+      margin: 10px 10px;
+    }
+
+    .sidebar-footer {
+      padding: 10px;
+      font-size: 12px;
+      color: var(--fb-text-sec);
+      line-height: 1.6;
+    }
+
+    /* ===== Cards & General UI ===== */
+    .card {
+      background: var(--fb-card);
+      border-radius: var(--radius-md);
+      box-shadow: var(--fb-shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: var(--fb-blue);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: background-color var(--transition);
+    }
+
+    .btn-primary:hover {
+      background: var(--fb-blue-hover);
+    }
+
+    .btn-secondary {
+      background: var(--fb-input);
+      color: var(--fb-text);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: var(--fb-card-hover);
+    }
+
+    /* ===== Stories Strip ===== */
+    .stories-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      scrollbar-width: none;
+    }
+
+    .stories-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-card {
+      position: relative;
+      width: 112px;
+      height: 198px;
+      flex-shrink: 0;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--fb-shadow);
+      background: var(--fb-card);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .story-card:hover {
+      transform: scale(1.02);
+    }
+
+    .story-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-create-top {
+      height: 142px;
+      overflow: hidden;
+    }
+
+    .story-create-bottom {
+      height: 56px;
+      background: var(--fb-card);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .story-plus-badge {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--fb-blue);
+      color: #FFFFFF;
+      border: 4px solid var(--fb-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .story-avatar-ring {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid var(--fb-blue);
+      overflow: hidden;
+      background: var(--fb-card);
+      z-index: 2;
+    }
+
+    .story-card.viewed .story-avatar-ring {
+      border-color: var(--fb-border);
+    }
+
+    .story-name {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      z-index: 2;
+    }
+
+    .story-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* ===== Post Composer ===== */
+    .composer-card {
+      padding: 12px 16px 10px;
+    }
+
+    .composer-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .composer-trigger {
+      flex: 1;
+      text-align: left;
+      background: var(--fb-input);
+      border-radius: 999px;
+      padding: 10px 16px;
+      color: var(--fb-text-sec);
+      font-size: 15px;
+      transition: background-color var(--transition);
+    }
+
+    .composer-trigger:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .composer-divider {
+      height: 1px;
+      background: var(--fb-divider);
+      margin: 12px 0 8px;
+    }
+
+    .composer-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .composer-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fb-text-sec);
+      transition: background-color var(--transition);
+    }
+
+    .composer-action-btn:hover {
+      background: var(--fb-card-hover);
+    }
+
+    /* ===== Post Cards ===== */
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-author-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .post-feeling {
+      font-weight: 400;
+      color: var(--fb-text-sec);
+    }
+
+    .post-meta {
+      font-size: 12.5px;
+      color: var(--fb-text-sec);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .post-header-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .post-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fb-text-sec);
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .post-icon-btn:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .post-icon-btn.saved {
+      color: var(--fb-blue);
+    }
+
+    .post-text {
+      padding: 0 16px 12px;
+      font-size: 15px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-bg-banner {
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .post-media {
+      width: 100%;
+      background: #111;
+      overflow: hidden;
+    }
+
+    .post-media svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .post-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      color: var(--fb-text-sec);
+    }
+
+    .reaction-summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reaction-pills {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .reaction-pills span {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      background: var(--fb-card);
+      margin-left: -4px;
+      box-shadow: 0 0 0 1.5px var(--fb-card);
+    }
+
+    .reaction-pills span:first-child {
+      margin-left: 0;
+    }
+
+    .post-stats-right {
+      display: flex;
+      gap: 12px;
+    }
+
+    .post-stats-right button {
+      color: var(--fb-text-sec);
+      font-size: 13.5px;
+    }
+
+    .post-stats-right button:hover {
+      text-decoration: underline;
+    }
+
+    .post-actions-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0 12px;
+      padding: 4px 0;
+      border-top: 1px solid var(--fb-divider);
+      border-bottom: 1px solid var(--fb-divider);
+    }
+
+    .reaction-wrapper {
+      position: relative;
+      display: flex;
+    }
+
+    .post-action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 6px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fb-text-sec);
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .post-action-btn:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .post-action-btn.reacted-like { color: #1877F2; }
+    .post-action-btn.reacted-love { color: #F33E58; }
+    .post-action-btn.reacted-care,
+    .post-action-btn.reacted-haha,
+    .post-action-btn.reacted-wow { color: #F7B125; }
+
+    /* Reaction Picker Popover */
+    .reaction-picker {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      background: var(--fb-card);
+      border-radius: 999px;
+      padding: 5px 8px;
+      box-shadow: var(--fb-shadow-lg);
+      border: 1px solid var(--fb-divider);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .reaction-wrapper:hover .reaction-picker,
+    .reaction-wrapper.picker-open .reaction-picker {
+      display: flex;
+      animation: popUp 0.15s ease;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(6px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reaction-choice {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .reaction-choice:hover {
+      transform: scale(1.28) translateY(-4px);
+    }
+
+    /* Comments Section */
+    .comments-section {
+      padding: 10px 16px 14px;
+      display: none;
+    }
+
+    .comments-section.open {
+      display: block;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+
+    .comment-bubble {
+      background: var(--fb-input);
+      border-radius: 16px;
+      padding: 8px 12px;
+      max-width: 88%;
+    }
+
+    .comment-author {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .comment-text {
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .comment-time {
+      font-size: 11px;
+      color: var(--fb-text-sec);
+      padding: 2px 12px 0;
+    }
+
+    .comment-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .comment-input {
+      flex: 1;
+      background: var(--fb-input);
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* ===== Right Sidebar ===== */
+    .sponsored-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      transition: background-color var(--transition);
+      text-align: left;
+      width: 100%;
+    }
+
+    .sponsored-card:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .sponsored-thumb {
+      width: 108px;
+      height: 76px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .friend-req-card {
+      padding: 10px;
+      border-radius: var(--radius-md);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: background-color var(--transition);
+    }
+
+    .friend-req-card:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .friend-req-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .friend-req-actions button {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .contact-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-align: left;
+      transition: background-color var(--transition);
+    }
+
+    .contact-btn:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .avatar-online-wrap {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #31A24C;
+      border: 2px solid var(--fb-bg);
+    }
+
+    /* ===== Alternate Views (Friends, Video, Marketplace, Groups, Saved) ===== */
+    .view-header-card {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .view-header-card h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .person-card, .market-card {
+      background: var(--fb-card);
+      border-radius: var(--radius-md);
+      box-shadow: var(--fb-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .person-card-body, .market-card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .market-price {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .market-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .market-loc {
+      font-size: 12px;
+      color: var(--fb-text-sec);
+    }
+
+    /* ===== Modals (Post Composer & Story Viewer) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--fb-overlay);
+      backdrop-filter: blur(2px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      background: var(--fb-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--fb-shadow-lg);
+      overflow: hidden;
+      animation: fadeSlideDown 0.16s ease;
+    }
+
+    .modal-header {
+      position: relative;
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--fb-divider);
+    }
+
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--fb-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .modal-close:hover {
+      background: var(--fb-card-hover);
+    }
+
+    .modal-body {
+      padding: 16px;
+    }
+
+    .composer-textarea {
+      width: 100%;
+      min-height: 110px;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-size: 18px;
+      margin: 10px 0;
+    }
+
+    .composer-textarea.with-bg {
+      min-height: 170px;
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 22px;
+    }
+
+    .composer-textarea.with-bg::placeholder {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--fb-text);
+      transform: scale(1.08);
+    }
+
+    .photo-preset-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--fb-input);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .photo-preset-btn.active {
+      background: var(--fb-blue-soft);
+      color: var(--fb-blue);
+    }
+
+    /* Story Viewer Modal */
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      background: #0B0B0C;
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .story-modal.open {
+      display: flex;
+    }
+
+    .story-viewer-frame {
+      position: relative;
+      width: min(410px, 94vw);
+      height: min(720px, 90vh);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1C1E21;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .story-progress-track {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      gap: 4px;
+      padding: 12px 12px 8px;
+    }
+
+    .story-progress-seg {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .story-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #FFFFFF;
+      transition: width 0.1s linear;
+    }
+
+    .story-viewer-header {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 12px;
+    }
+
+    .story-viewer-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .story-viewer-caption {
+      position: relative;
+      z-index: 3;
+      padding: 16px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent);
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .story-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .story-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .story-prev { left: 16px; }
+    .story-next { right: 16px; }
+
+    /* ===== Floating Mini Messenger Chat Window ===== */
+    .chat-dock {
+      position: fixed;
+      bottom: 0;
+      right: 24px;
+      display: flex;
+      gap: 12px;
+      z-index: 250;
+      pointer-events: none;
+    }
+
+    .mini-chat {
+      pointer-events: auto;
+      width: 328px;
+      height: 410px;
+      background: var(--fb-card);
+      border-radius: 10px 10px 0 0;
+      box-shadow: var(--fb-shadow-lg);
+      border: 1px solid var(--fb-divider);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mini-chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--fb-divider);
+      background: var(--fb-card);
+    }
+
+    .mini-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-bubble {
+      max-width: 78%;
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+
+    .chat-bubble.them {
+      align-self: flex-start;
+      background: var(--fb-input);
+    }
+
+    .chat-bubble.me {
+      align-self: flex-end;
+      background: var(--fb-blue);
+      color: #FFFFFF;
+    }
+
+    .mini-chat-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--fb-divider);
+    }
+
+    .mini-chat-input {
+      flex: 1;
+      background: var(--fb-input);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    /* ===== Toast Notification ===== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      background: #242526;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      box-shadow: var(--fb-shadow-lg);
+      z-index: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== Responsive Breakpoints ===== */
+    @media (max-width: 1180px) {
+      .sidebar-left {
+        display: none;
+      }
+      .topbar-left {
+        min-width: auto;
+      }
+      .search-wrap {
+        width: 190px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar-right {
+        display: none;
+      }
+      .topbar-right {
+        min-width: auto;
+      }
+      .search-wrap {
+        width: 40px;
+        padding: 0;
+        justify-content: center;
+      }
+      .search-wrap:focus-within {
+        width: 180px;
+        padding: 0 12px;
+      }
+      .search-wrap:not(:focus-within) .search-input {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-center {
+        display: none;
+      }
+      .chat-dock {
+        right: 8px;
+      }
+      .mini-chat {
+        width: calc(100vw - 16px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== Fixed Top Navigation Bar ===== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="logo-btn" id="logoHomeBtn" aria-label="Facebook Home" title="Facebook Home">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="20" fill="#1877F2"/>
+          <path d="M27.8 25.7l.9-5.8h-5.6v-3.8c0-1.6.8-3.1 3.3-3.1h2.5V8.1s-2.3-.4-4.5-.4c-4.6 0-7.6 2.8-7.6 7.8v4.4h-5.1v5.8h5.1v14.1a20.4 20.4 0 0 0 6.3 0V25.7h4.7z" fill="#FFFFFF"/>
+        </svg>
+      </button>
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-4.2-4.2"/>
+        </svg>
+        <input type="search" id="globalSearchInput" class="search-input" placeholder="Search Facebook" aria-label="Search Facebook posts and people">
+        <button id="searchClearBtn" class="search-clear" aria-label="Clear search">&times;</button>
+      </div>
+    </div>
+
+    <nav class="topbar-center" aria-label="Primary Navigation">
+      <button class="nav-tab active" data-view="home" title="Home" aria-label="Home">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/>
+        </svg>
+      </button>
+      <button class="nav-tab" data-view="friends" title="Friends" aria-label="Friends">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </button>
+      <button class="nav-tab" data-view="video" title="Video" aria-label="Video">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="14" rx="2"/>
+          <polygon points="10,8 16,11 10,14" fill="currentColor" stroke="none"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+        </svg>
+      </button>
+      <button class="nav-tab" data-view="marketplace" title="Marketplace" aria-label="Marketplace">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 9l1.5-5h15L21 9"/>
+          <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+          <path d="M5 12v8h14v-8"/>
+        </svg>
+      </button>
+      <button class="nav-tab" data-view="groups" title="Groups" aria-label="Groups">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="8" r="3"/>
+          <circle cx="5" cy="11" r="2.5"/>
+          <circle cx="19" cy="11" r="2.5"/>
+          <path d="M7 20c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
+          <path d="M2 20c0-2 1.4-3.6 3.2-4"/>
+          <path d="M22 20c0-2-1.4-3.6-3.2-4"/>
+        </svg>
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="icon-circle-btn" id="openCreateQuickBtn" title="Create Post" aria-label="Create Post">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+      <button class="icon-circle-btn" id="messengerBtn" title="Messenger" aria-label="Messenger">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.14 2 11.26c0 2.91 1.45 5.51 3.72 7.21V22l3.4-1.87c.91.25 1.88.39 2.88.39 5.52 0 10-4.14 10-9.26S17.52 2 12 2zm1 12.46l-2.54-2.71-4.96 2.71 5.45-5.78 2.61 2.71 4.89-2.71-5.45 5.78z"/>
+        </svg>
+        <span class="badge-count" id="msgBadge">2</span>
+      </button>
+      <button class="icon-circle-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm6.5-6v-5c0-3.32-2.16-6.11-5.25-6.82V3.5a1.25 1.25 0 0 0-2.5 0v.68C7.66 4.89 5.5 7.68 5.5 11v5L3.5 18v1h17v-1l-2-2z"/>
+        </svg>
+        <span class="badge-count" id="notifBadge">3</span>
+      </button>
+      <button class="avatar-btn" id="profileMenuBtn" title="Account" aria-label="Account menu">
+        <div id="topbarAvatar"></div>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Topbar Dropdowns ===== -->
+  <section class="dropdown-panel" id="messengerDropdown" aria-label="Messenger Chats">
+    <div class="dropdown-header">
+      <h3>Chats</h3>
+      <button class="btn-secondary" id="markChatsReadBtn" style="font-size:12px;padding:5px 10px;">Mark read</button>
+    </div>
+    <div class="dropdown-list" id="messengerList"></div>
+  </section>
+
+  <section class="dropdown-panel" id="notifDropdown" aria-label="Notifications">
+    <div class="dropdown-header">
+      <h3>Notifications</h3>
+      <button class="btn-secondary" id="markNotifsReadBtn" style="font-size:12px;padding:5px 10px;">Mark all read</button>
+    </div>
+    <div class="dropdown-list" id="notifList"></div>
+  </section>
+
+  <section class="dropdown-panel" id="profileDropdown" aria-label="Account Menu" style="width:310px;">
+    <div class="dropdown-list">
+      <div class="dropdown-item" style="cursor:default;">
+        <div id="profileMenuAvatar"></div>
+        <div>
+          <div style="font-weight:700;font-size:16px;">Hamza Tariq</div>
+          <div style="font-size:13px;color:var(--fb-text-sec);">Lahore, Pakistan</div>
+        </div>
+      </div>
+      <div class="sidebar-divider"></div>
+      <button class="dropdown-item" id="darkModeToggleBtn">
+        <span class="sidebar-icon-box" style="background:var(--fb-input);">🌙</span>
+        <div>
+          <div style="font-weight:600;font-size:14px;">Dark Mode</div>
+          <div style="font-size:12px;color:var(--fb-text-sec);" id="darkModeLabel">Off</div>
+        </div>
+      </button>
+      <button class="dropdown-item" id="viewSavedMenuBtn">
+        <span class="sidebar-icon-box" style="background:var(--fb-input);">🔖</span>
+        <div>
+          <div style="font-weight:600;font-size:14px;">Saved Posts</div>
+          <div style="font-size:12px;color:var(--fb-text-sec);">Quick access to bookmarks</div>
+        </div>
+      </button>
+      <button class="dropdown-item" id="resetDataBtn">
+        <span class="sidebar-icon-box" style="background:var(--fb-input);">🔄</span>
+        <div>
+          <div style="font-weight:600;font-size:14px;">Reset Demo Feed</div>
+          <div style="font-size:12px;color:var(--fb-text-sec);">Restore original posts & requests</div>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== Main 3-Column App Layout ===== -->
+  <div class="app-shell">
+    <!-- ===== Left Sidebar ===== -->
+    <aside class="sidebar-left" aria-label="Shortcuts">
+      <button class="sidebar-link" data-view="home">
+        <div id="leftSidebarAvatar"></div>
+        <span>Hamza Tariq</span>
+      </button>
+      <button class="sidebar-link" data-view="friends">
+        <span class="sidebar-icon-box" style="background:#E7F3FF;color:#1877F2;">👥</span>
+        <span>Friends</span>
+      </button>
+      <button class="sidebar-link" data-view="memories">
+        <span class="sidebar-icon-box" style="background:#E6F7FF;color:#00A3E0;">🕰️</span>
+        <span>Memories</span>
+      </button>
+      <button class="sidebar-link" data-view="saved">
+        <span class="sidebar-icon-box" style="background:#F3E8FF;color:#9333EA;">🔖</span>
+        <span>Saved</span>
+      </button>
+      <button class="sidebar-link" data-view="groups">
+        <span class="sidebar-icon-box" style="background:#E0F2FE;color:#0284C7;">🏛️</span>
+        <span>Groups</span>
+      </button>
+      <button class="sidebar-link" data-view="video">
+        <span class="sidebar-icon-box" style="background:#E0F7FA;color:#0097A7;">🎬</span>
+        <span>Video</span>
+      </button>
+      <button class="sidebar-link" data-view="marketplace">
+        <span class="sidebar-icon-box" style="background:#DCFCE7;color:#16A34A;">🛍️</span>
+        <span>Marketplace</span>
+      </button>
+      <button class="sidebar-link" data-view="events">
+        <span class="sidebar-icon-box" style="background:#FEE2E2;color:#DC2626;">📅</span>
+        <span>Events</span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">Your Shortcuts</div>
+      <button class="sidebar-link" data-view="groups">
+        <span class="sidebar-icon-box" style="background:#FEF3C7;color:#D97706;">🏔️</span>
+        <span>Northern Pakistan Travelers</span>
+      </button>
+      <button class="sidebar-link" data-view="groups">
+        <span class="sidebar-icon-box" style="background:#DBEAFE;color:#2563EB;">💻</span>
+        <span>PakTech Founders & Devs</span>
+      </button>
+      <button class="sidebar-link" data-view="marketplace">
+        <span class="sidebar-icon-box" style="background:#FCE7F3;color:#DB2777;">📷</span>
+        <span>Lahore Camera & Gear</span>
+      </button>
+      <footer class="sidebar-footer">
+        Privacy · Terms · Advertising · Ad Choices · Cookies · Meta © 2026
+      </footer>
+    </aside>
+
+    <!-- ===== Center Feed ===== -->
+    <main class="feed-column" id="mainFeedArea">
+      <!-- Stories Strip -->
+      <section aria-label="Stories" id="storiesSection">
+        <div class="stories-strip" id="storiesStrip"></div>
+      </section>
+
+      <!-- Post Composer -->
+      <section class="card composer-card" id="composerCard" aria-label="Create a post">
+        <div class="composer-top">
+          <div id="composerAvatar"></div>
+          <button class="composer-trigger" id="openComposerBtn">What's on your mind, Hamza?</button>
+        </div>
+        <div class="composer-divider"></div>
+        <div class="composer-actions">
+          <button class="composer-action-btn" id="liveVideoBtn">
+            <span style="font-size:20px;">🎥</span> Live video
+          </button>
+          <button class="composer-action-btn" id="photoPresetBtn">
+            <span style="font-size:20px;">🖼️</span> Photo/video
+          </button>
+          <button class="composer-action-btn" id="feelingActionBtn">
+            <span style="font-size:20px;">😊</span> Feeling/activity
+          </button>
+        </div>
+      </section>
+
+      <!-- Dynamic Feed / View Container -->
+      <section id="viewContent" aria-live="polite"></section>
+    </main>
+
+    <!-- ===== Right Sidebar ===== -->
+    <aside class="sidebar-right" aria-label="Sponsored, Friend Requests, and Contacts">
+      <div class="sidebar-section-title">Sponsored</div>
+      <button class="sponsored-card" onclick="showToast('Opening SadaPay Business Portal...')">
+        <div class="sponsored-thumb">
+          <svg viewBox="0 0 120 84" width="108" height="76">
+            <defs>
+              <linearGradient id="sp1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF6B6B"/>
+                <stop offset="100%" stop-color="#14B8A6"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="84" fill="url(#sp1)"/>
+            <circle cx="92" cy="22" r="24" fill="rgba(255,255,255,0.18)"/>
+            <rect x="14" y="24" width="52" height="34" rx="5" fill="#FFFFFF" opacity="0.95"/>
+            <rect x="20" y="33" width="14" height="10" rx="2" fill="#F59E0B"/>
+            <text x="20" y="52" font-size="7" font-weight="700" fill="#0F172A">SadaPay Biz</text>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">SadaPay Business</div>
+          <div style="font-size:12px;color:var(--fb-text-sec);">sadapay.pk</div>
+        </div>
+      </button>
+
+      <button class="sponsored-card" onclick="showToast('Exploring Chai Shai Roastery blends...')">
+        <div class="sponsored-thumb">
+          <svg viewBox="0 0 120 84" width="108" height="76">
+            <defs>
+              <linearGradient id="sp2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#78350F"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="84" fill="url(#sp2)"/>
+            <circle cx="60" cy="44" r="22" fill="#FEF3C7"/>
+            <circle cx="60" cy="44" r="15" fill="#92400E"/>
+            <text x="12" y="18" font-size="9" font-weight="700" fill="#FEF3C7">ARTISAN CHAI</text>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">Khaas Roast & Chai</div>
+          <div style="font-size:12px;color:var(--fb-text-sec);">khaasroast.com</div>
+        </div>
+      </button>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">
+        <span>Friend requests</span>
+        <button style="color:var(--fb-blue);font-size:13px;font-weight:500;" data-view="friends" id="seeAllReqBtn">See all</button>
+      </div>
+      <div id="rightFriendRequests"></div>
+
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-title">
+        <span>Contacts</span>
+        <span style="font-size:12px;font-weight:500;color:#31A24C;">● Online</span>
+      </div>
+      <div id="contactsList"></div>
+    </aside>
+  </div>
+
+  <!-- ===== Post Composer Modal ===== -->
+  <div class="modal-backdrop" id="composerModal" role="dialog" aria-modal="true" aria-labelledby="composerTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="composerTitle">Create post</h2>
+        <button class="modal-close" id="closeComposerBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div id="modalUserAvatar"></div>
+          <div>
+            <div style="font-weight:600;font-size:15px;">
+              Hamza Tariq <span id="selectedFeelingPreview" style="font-weight:400;color:var(--fb-text-sec);"></span>
+            </div>
+            <div style="font-size:12px;background:var(--fb-input);display:inline-block;padding:2px 8px;border-radius:4px;margin-top:2px;">🌐 Public</div>
+          </div>
+        </div>
+
+        <textarea id="composerText" class="composer-textarea" placeholder="What's on your mind, Hamza?"></textarea>
+
+        <div id="composerPhotoPreview" style="margin-bottom:10px;border-radius:8px;overflow:hidden;display:none;"></div>
+
+        <div class="preset-row" aria-label="Background Color Presets">
+          <span style="font-size:12px;color:var(--fb-text-sec);width:100%;">Background card:</span>
+          <button class="swatch-btn active" data-bg="" style="background:var(--fb-input);" title="None"></button>
+          <button class="swatch-btn" data-bg="linear-gradient(135deg,#1877F2,#00C6FF)" style="background:linear-gradient(135deg,#1877F2,#00C6FF);" title="Blue Gradient"></button>
+          <button class="swatch-btn" data-bg="linear-gradient(135deg,#E1306C,#F77737)" style="background:linear-gradient(135deg,#E1306C,#F77737);" title="Sunset Gradient"></button>
+          <button class="swatch-btn" data-bg="linear-gradient(135deg,#11998E,#38EF7D)" style="background:linear-gradient(135deg,#11998E,#38EF7D);" title="Emerald Gradient"></button>
+          <button class="swatch-btn" data-bg="linear-gradient(135deg,#4A00E0,#8E2DE2)" style="background:linear-gradient(135deg,#4A00E0,#8E2DE2);" title="Royal Purple"></button>
+        </div>
+
+        <div class="preset-row" aria-label="Mood and Photo Presets">
+          <select id="feelingSelect" class="btn-secondary" style="padding:6px 10px;font-size:13px;">
+            <option value="">😊 Mood / Feeling</option>
+            <option value="is feeling excited 🎉">🎉 Feeling excited</option>
+            <option value="is feeling grateful 🙏">🙏 Feeling grateful</option>
+            <option value="is drinking Karak Chai ☕">☕ Drinking Karak Chai</option>
+            <option value="is coding a new project 💻">💻 Coding a new project</option>
+            <option value="is traveling in Northern Areas 🏔️">🏔️ Traveling</option>
+          </select>
+          <button class="photo-preset-btn" data-photo="none">No Photo</button>
+          <button class="photo-preset-btn" data-photo="hunza">🏔️ Hunza Valley</button>
+          <button class="photo-preset-btn" data-photo="lahore">🕌 Lahore Sunset</button>
+          <button class="photo-preset-btn" data-photo="workspace">💻 Dev Setup</button>
+        </div>
+
+        <button class="btn-primary" id="publishPostBtn" style="width:100%;padding:10px;font-size:15px;">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Story Viewer Modal ===== -->
+  <div class="story-modal" id="storyModal" role="dialog" aria-modal="true" aria-label="Story Viewer">
+    <button class="story-nav-btn story-prev" id="storyPrevBtn" aria-label="Previous story">&#10094;</button>
+    <div class="story-viewer-frame">
+      <div class="story-progress-track" id="storyProgressTrack"></div>
+      <div class="story-viewer-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div id="storyViewerAvatar"></div>
+          <div>
+            <div id="storyViewerAuthor" style="font-weight:600;font-size:14px;"></div>
+            <div id="storyViewerTime" style="font-size:12px;opacity:0.8;"></div>
+          </div>
+        </div>
+        <button id="closeStoryBtn" style="color:#FFF;font-size:24px;padding:4px 8px;" aria-label="Close story">&times;</button>
+      </div>
+      <div class="story-viewer-bg" id="storyViewerArt"></div>
+      <div class="story-viewer-caption">
+        <div id="storyViewerText" style="margin-bottom:10px;"></div>
+        <form id="storyReplyForm" style="display:flex;gap:8px;">
+          <input type="text" id="storyReplyInput" placeholder="Send a reply..." style="flex:1;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);border-radius:999px;padding:8px 14px;color:#FFF;outline:none;">
+          <button type="submit" class="btn-primary" style="border-radius:999px;">Send</button>
+        </form>
+      </div>
+    </div>
+    <button class="story-nav-btn story-next" id="storyNextBtn" aria-label="Next story">&#10095;</button>
+  </div>
+
+  <!-- ===== Floating Mini Messenger Dock ===== -->
+  <div class="chat-dock" id="chatDock" aria-live="polite"></div>
+
+  <!-- ===== Toast ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ===== SVG Avatar & Illustration Generators ===== */
+      function makeAvatarSVG(initials, bg1, bg2, size = 40) {
+        const id = "av_" + initials.replace(/\W/g, "") + "_" + size + "_" + Math.floor(Math.random() * 9999);
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 40 40" style="border-radius:50%;display:block;flex-shrink:0;" aria-hidden="true">
+            <defs>
+              <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${bg1}"/>
+                <stop offset="100%" stop-color="${bg2}"/>
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="20" fill="url(#${id})"/>
+            <text x="20" y="25" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700" font-family="system-ui,sans-serif">${initials}</text>
+          </svg>
+        `;
+      }
+
+      const ART_PRESETS = {
+        hunza: `
+          <svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyH" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0F2027"/>
+                <stop offset="55%" stop-color="#2C5364"/>
+                <stop offset="100%" stop-color="#F7971E"/>
+              </linearGradient>
+            </defs>
+            <rect width="680" height="380" fill="url(#skyH)"/>
+            <circle cx="520" cy="95" r="42" fill="#FFD200" opacity="0.9"/>
+            <polygon points="0,380 150,155 310,380" fill="#1B3B4B"/>
+            <polygon points="150,155 205,235 160,220 132,248 112,215" fill="#F8FAFC"/>
+            <polygon points="190,380 390,115 585,380" fill="#132A38"/>
+            <polygon points="390,115 448,195 402,182 375,208 345,175" fill="#FFFFFF"/>
+            <polygon points="430,380 570,185 680,320 680,380" fill="#23495D"/>
+            <path d="M0,330 Q180,305 340,330 T680,325 L680,380 L0,380 Z" fill="#0B5345"/>
+            <text x="26" y="355" fill="#FFFFFF" font-size="15" font-weight="600" opacity="0.9">Rakaposhi Viewpoint · Hunza Valley, Gilgit-Baltistan</text>
+          </svg>`,
+        lahore: `
+          <svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyL" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4A148C"/>
+                <stop offset="50%" stop-color="#D84315"/>
+                <stop offset="100%" stop-color="#FFB300"/>
+              </linearGradient>
+            </defs>
+            <rect width="680" height="380" fill="url(#skyL)"/>
+            <circle cx="340" cy="215" r="78" fill="#FFE082" opacity="0.85"/>
+            <rect x="0" y="295" width="680" height="85" fill="#3E1212"/>
+            <rect x="145" y="190" width="18" height="110" fill="#5D1A1A"/>
+            <rect x="517" y="190" width="18" height="110" fill="#5D1A1A"/>
+            <ellipse cx="154" cy="188" rx="14" ry="12" fill="#FFF8E1"/>
+            <ellipse cx="526" cy="188" rx="14" ry="12" fill="#FFF8E1"/>
+            <path d="M230,295 L230,235 Q285,180 340,180 Q395,180 450,235 L450,295 Z" fill="#6D2020"/>
+            <path d="M295,215 Q340,145 385,215 Z" fill="#FFFDF7"/>
+            <path d="M240,240 Q268,195 296,240 Z" fill="#FFFDF7"/>
+            <path d="M384,240 Q412,195 440,240 Z" fill="#FFFDF7"/>
+            <text x="26" y="355" fill="#FFE082" font-size="15" font-weight="600">Golden Hour at Badshahi Courtyard · Walled City Lahore</text>
+          </svg>`,
+        workspace: `
+          <svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wsBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0F172A"/>
+                <stop offset="100%" stop-color="#1E293B"/>
+              </linearGradient>
+            </defs>
+            <rect width="680" height="380" fill="url(#wsBg)"/>
+            <rect x="135" y="60" width="410" height="225" rx="12" fill="#020617" stroke="#334155" stroke-width="4"/>
+            <rect x="152" y="78" width="175" height="185" rx="6" fill="#0F172A"/>
+            <rect x="166" y="96" width="90" height="10" rx="4" fill="#38BDF8"/>
+            <rect x="166" y="118" width="135" height="8" rx="4" fill="#94A3B8"/>
+            <rect x="166" y="136" width="110" height="8" rx="4" fill="#4ADE80"/>
+            <rect x="166" y="154" width="142" height="8" rx="4" fill="#A78BFA"/>
+            <rect x="166" y="172" width="84" height="8" rx="4" fill="#F472B6"/>
+            <rect x="342" y="78" width="186" height="185" rx="6" fill="#1E293B"/>
+            <circle cx="435" cy="155" r="46" fill="none" stroke="#1877F2" stroke-width="10"/>
+            <path d="M435,109 A46,46 0 0 1 481,155" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round"/>
+            <rect x="315" y="285" width="50" height="28" fill="#475569"/>
+            <rect x="260" y="313" width="160" height="12" rx="6" fill="#64748B"/>
+            <circle cx="590" cy="300" r="24" fill="#B45309"/>
+            <circle cx="590" cy="300" r="17" fill="#78350F"/>
+            <text x="26" y="358" fill="#94A3B8" font-size="14" font-weight="600">Late-night sprint · Shipping standalone UI systems</text>
+          </svg>`,
+        cricket: `
+          <svg viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="stad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#052E16"/>
+                <stop offset="100%" stop-color="#15803D"/>
+              </linearGradient>
+            </defs>
+            <rect width="680" height="380" fill="url(#stad)"/>
+            <ellipse cx="340" cy="240" rx="280" ry="105" fill="#16A34A" stroke="#BBF7D0" stroke-width="3"/>
+            <rect x="312" y="185" width="56" height="115" rx="4" fill="#E7C697"/>
+            <circle cx="140" cy="70" r="16" fill="#FEF08A"/>
+            <circle cx="540" cy="70" r="16" fill="#FEF08A"/>
+            <circle cx="435" cy="145" r="14" fill="#F8FAFC"/>
+            <text x="26" y="358" fill="#DCFCE7" font-size="15" font-weight="600">Floodlights on at Gaddafi Stadium · Lahore Qalandars Night</text>
+          </svg>`
+      };
+
+      /* ===== Initial State & LocalStorage ===== */
+      const STORAGE_KEY = "fb_standalone_v1";
+
+      const DEFAULT_STATE = {
+        darkMode: false,
+        activeView: "home",
+        searchQuery: "",
+        stories: [
+          { id: "s1", author: "Ayesha Khan", initials: "AK", c1: "#E1306C", c2: "#F77737", time: "2h", art: "lahore", caption: "Evening chai overlooking Badshahi Mosque ✨", viewed: false },
+          { id: "s2", author: "Bilal Ahmed", initials: "BA", c1: "#1877F2", c2: "#00C6FF", time: "4h", art: "hunza", caption: "Morning frost in Karimabad, Hunza 🏔️", viewed: false },
+          { id: "s3", author: "Zainab Malik", initials: "ZM", c1: "#11998E", c2: "#38EF7D", time: "5h", art: "workspace", caption: "Clean CSS + zero build tools today 💻", viewed: false },
+          { id: "s4", author: "Omar Farooq", initials: "OF", c1: "#8E2DE2", c2: "#4A00E0", time: "7h", art: "cricket", caption: "Stadium atmosphere is electric tonight! 🏏", viewed: false },
+          { id: "s5", author: "Sana Raza", initials: "SR", c1: "#F59E0B", c2: "#EF4444", time: "9h", art: "lahore", caption: "Food Street rooftop dinner with cousins", viewed: false }
+        ],
+        posts: [
+          {
+            id: "p1",
+            author: "Bilal Ahmed",
+            initials: "BA",
+            c1: "#1877F2",
+            c2: "#00C6FF",
+            time: "35 mins ago",
+            category: "home",
+            feeling: "is traveling in Hunza Valley 🏔️",
+            text: "Woke up at 6 AM to watch the first sunlight hit Rakaposhi. Nothing beats fresh apricot cake and hot green tea in Karimabad!",
+            photo: "hunza",
+            bg: "",
+            reactions: { like: 42, love: 28, care: 5, haha: 0, wow: 14 },
+            userReaction: "love",
+            shares: 7,
+            saved: false,
+            comments: [
+              { id: "c1", author: "Ayesha Khan", initials: "AK", c1: "#E1306C", c2: "#F77737", text: "Unreal view! Safe travels back to Islamabad.", time: "20m" },
+              { id: "c2", author: "Omar Farooq", initials: "OF", c1: "#8E2DE2", c2: "#4A00E0", text: "Drop the homestay name please!", time: "11m" }
+            ]
+          },
+          {
+            id: "p2",
+            author: "Zainab Malik",
+            initials: "ZM",
+            c1: "#11998E",
+            c2: "#38EF7D",
+            time: "2 hrs ago",
+            category: "groups",
+            feeling: "is coding a new project 💻",
+            text: "Quick reminder for fellow front-end engineers in PakTech Founders & Devs: semantic HTML, keyboard accessibility, and crisp CSS variables will outlast every hype framework.",
+            photo: "workspace",
+            bg: "",
+            reactions: { like: 89, love: 31, care: 4, haha: 2, wow: 6 },
+            userReaction: null,
+            shares: 19,
+            saved: true,
+            comments: [
+              { id: "c3", author: "Hamza Tariq", initials: "HT", c1: "#1877F2", c2: "#4F46E5", text: "100% agreed — fast load times win every time.", time: "1h" }
+            ]
+          },
+          {
+            id: "p3",
+            author: "Ayesha Khan",
+            initials: "AK",
+            c1: "#E1306C",
+            c2: "#F77737",
+            time: "5 hrs ago",
+            category: "video",
+            feeling: "is feeling grateful 🙏",
+            text: "Golden hour hits differently in Old Lahore. Captured this right after Asr from Haveli Rooftop — you can hear the city waking up for dinner.",
+            photo: "lahore",
+            bg: "",
+            reactions: { like: 64, love: 49, care: 9, haha: 0, wow: 11 },
+            userReaction: "like",
+            shares: 12,
+            saved: false,
+            comments: []
+          },
+          {
+            id: "p4",
+            author: "Omar Farooq",
+            initials: "OF",
+            c1: "#8E2DE2",
+            c2: "#4A00E0",
+            time: "Yesterday at 9:14 PM",
+            category: "memories",
+            feeling: "",
+            text: "Who remembers watching the final over under the floodlights at Gaddafi Stadium last winter? Still gives me goosebumps!",
+            photo: "cricket",
+            bg: "",
+            reactions: { like: 112, love: 45, care: 3, haha: 18, wow: 9 },
+            userReaction: null,
+            shares: 23,
+            saved: false,
+            comments: []
+          }
+        ],
+        friendRequests: [
+          { id: "fr1", name: "Daniyal Sheikh", initials: "DS", c1: "#0EA5E9", c2: "#2563EB", mutual: 14 },
+          { id: "fr2", name: "Mahira Qureshi", initials: "MQ", c1: "#EC4899", c2: "#8B5CF6", mutual: 8 }
+        ],
+        friends: [
+          { id: "f1", name: "Ayesha Khan", initials: "AK", c1: "#E1306C", c2: "#F77737", city: "Lahore", online: true },
+          { id: "f2", name: "Bilal Ahmed", initials: "BA", c1: "#1877F2", c2: "#00C6FF", city: "Islamabad", online: true },
+          { id: "f3", name: "Zainab Malik", initials: "ZM", c1: "#11998E", c2: "#38EF7D", city: "Karachi", online: true },
+          { id: "f4", name: "Omar Farooq", initials: "OF", c1: "#8E2DE2", c2: "#4A00E0", city: "Lahore", online: true },
+          { id: "f5", name: "Sana Raza", initials: "SR", c1: "#F59E0B", c2: "#EF4444", city: "Rawalpindi", online: true },
+          { id: "f6", name: "Usman Ghani", initials: "UG", c1: "#059669", c2: "#0D9488", city: "Faisalabad", online: true }
+        ],
+        marketplace: [
+          { id: "m1", title: "Fujifilm X-T30 Mirrorless + 18-55mm", price: "PKR 245,000", loc: "Gulberg III, Lahore", art: "lahore" },
+          { id: "m2", title: "MacBook Pro M2 16GB / 512GB Mint", price: "PKR 365,000", loc: "F-7 Markaz, Islamabad", art: "workspace" },
+          { id: "m3", title: "North Face 4-Season Trekking Tent", price: "PKR 38,500", loc: "Clifton Block 4, Karachi", art: "hunza" },
+          { id: "m4", title: "Signed Lahore Qalandars Match Jersey", price: "PKR 12,000", loc: "Model Town, Lahore", art: "cricket" }
+        ],
+        notifications: [
+          { id: "n1", text: "Ayesha Khan commented on your post: \"100% agreed — fast load times win!\"", time: "12m", unread: true, initials: "AK", c1: "#E1306C", c2: "#F77737" },
+          { id: "n2", text: "Bilal Ahmed reacted ❤️ to your shared memory.", time: "1h", unread: true, initials: "BA", c1: "#1877F2", c2: "#00C6FF" },
+          { id: "n3", text: "PakTech Founders & Devs has 5 new discussions today.", time: "3h", unread: true, initials: "PT", c1: "#2563EB", c2: "#1D4ED8" },
+          { id: "n4", text: "Zainab Malik invited you to Lahore UI/UX Meetup.", time: "1d", unread: false, initials: "ZM", c1: "#11998E", c2: "#38EF7D" }
+        ],
+        chats: {
+          f1: { unread: true, messages: [{ from: "them", text: "Salam Hamza! Are you joining the Gulberg coffee meetup?" }, { from: "me", text: "W.Salam! Yes, reaching around 6:30 PM." }] },
+          f2: { unread: true, messages: [{ from: "them", text: "Sent you the Hunza itinerary PDF, check Messenger!" }] },
+          f3: { unread: false, messages: [{ from: "them", text: "Loved your standalone UI notes today." }] }
+        }
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return Object.assign(structuredClone(DEFAULT_STATE), parsed);
+        } catch {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      let state = loadState();
+      let openChatIds = [];
+      let selectedBg = "";
+      let selectedPhoto = "none";
+      let activeStoryIdx = 0;
+      let storyTimer = null;
+      let storyProgress = 0;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          /* ignore storage quota errors */
+        }
+      }
+
+      /* ===== Helpers ===== */
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+      window.showToast = showToast;
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const REACTION_META = {
+        like: { emoji: "👍", label: "Like", cls: "reacted-like" },
+        love: { emoji: "❤️", label: "Love", cls: "reacted-love" },
+        care: { emoji: "🤗", label: "Care", cls: "reacted-care" },
+        haha: { emoji: "😂", label: "Haha", cls: "reacted-haha" },
+        wow:  { emoji: "😮", label: "Wow",  cls: "reacted-wow" }
+      };
+
+      /* ===== Theme ===== */
+      function applyTheme() {
+        document.body.classList.toggle("dark", state.darkMode);
+        $("darkModeLabel").textContent = state.darkMode ? "On" : "Off";
+      }
+
+      /* ===== Render Avatars ===== */
+      function initStaticAvatars() {
+        $("topbarAvatar").innerHTML = makeAvatarSVG("HT", "#1877F2", "#4F46E5", 40);
+        $("profileMenuAvatar").innerHTML = makeAvatarSVG("HT", "#1877F2", "#4F46E5", 44);
+        $("leftSidebarAvatar").innerHTML = makeAvatarSVG("HT", "#1877F2", "#4F46E5", 36);
+        $("composerAvatar").innerHTML = makeAvatarSVG("HT", "#1877F2", "#4F46E5", 40);
+        $("modalUserAvatar").innerHTML = makeAvatarSVG("HT", "#1877F2", "#4F46E5", 40);
+      }
+
+      /* ===== Render Stories ===== */
+      function renderStories() {
+        const strip = $("storiesStrip");
+        const createCard = `
+          <div class="story-card" id="createStoryCard" role="button" tabindex="0" aria-label="Create story">
+            <div class="story-create-top">${ART_PRESETS.workspace}</div>
+            <div class="story-create-bottom">
+              <div class="story-plus-badge">+</div>
+              <span>Create story</span>
+            </div>
+          </div>`;
+
+        const storyCards = state.stories.map((s, idx) => `
+          <div class="story-card ${s.viewed ? "viewed" : ""}" data-story-idx="${idx}" role="button" tabindex="0" aria-label="View ${escapeHTML(s.author)}'s story">
+            <div class="story-art">${ART_PRESETS[s.art] || ART_PRESETS.hunza}</div>
+            <div class="story-scrim"></div>
+            <div class="story-avatar-ring">${makeAvatarSVG(s.initials, s.c1, s.c2, 32)}</div>
+            <div class="story-name">${escapeHTML(s.author)}</div>
+          </div>`).join("");
+
+        strip.innerHTML = createCard + storyCards;
+
+        $("createStoryCard").addEventListener("click", () => openComposerModal("photo"));
+        strip.querySelectorAll("[data-story-idx]").forEach((card) => {
+          card.addEventListener("click", () => openStoryViewer(Number(card.dataset.storyIdx)));
+        });
+      }
+
+      /* ===== Render Posts ===== */
+      function buildPostHTML(post) {
+        const totalReactions = Object.values(post.reactions).reduce((a, b) => a + b, 0);
+        const topTypes = Object.entries(post.reactions)
+          .filter(([, count]) => count > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([type]) => `<span>${REACTION_META[type].emoji}</span>`)
+          .join("");
+
+        const userMeta = post.userReaction ? REACTION_META[post.userReaction] : null;
+        const likeBtnClass = userMeta ? userMeta.cls : "";
+        const likeBtnText = userMeta ? `${userMeta.emoji} ${userMeta.label}` : "👍 Like";
+
+        const mediaBlock = post.bg
+          ? `<div class="post-bg-banner" style="background:${post.bg};">${escapeHTML(post.text)}</div>`
+          : `
+            ${post.text ? `<div class="post-text">${escapeHTML(post.text)}</div>` : ""}
+            ${post.photo && post.photo !== "none" && ART_PRESETS[post.photo] ? `<div class="post-media">${ART_PRESETS[post.photo]}</div>` : ""}
+          `;
+
+        const commentsHTML = post.comments.map((c) => `
+          <div class="comment-item">
+            ${makeAvatarSVG(c.initials, c.c1, c.c2, 32)}
+            <div>
+              <div class="comment-bubble">
+                <div class="comment-author">${escapeHTML(c.author)}</div>
+                <div class="comment-text">${escapeHTML(c.text)}</div>
+              </div>
+              <div class="comment-time">${escapeHTML(c.time)} · Like · Reply</div>
+            </div>
+          </div>`).join("");
+
+        return `
+          <article class="card" data-post-id="${post.id}">
+            <div class="post-header">
+              <div class="post-author">
+                ${makeAvatarSVG(post.initials, post.c1, post.c2, 40)}
+                <div>
+                  <div class="post-author-name">
+                    ${escapeHTML(post.author)}
+                    ${post.feeling ? `<span class="post-feeling">${escapeHTML(post.feeling)}</span>` : ""}
+                  </div>
+                  <div class="post-meta">
+                    <span>${escapeHTML(post.time)}</span> · <span title="Public">🌐</span>
+                  </div>
+                </div>
+              </div>
+              <div class="post-header-btns">
+                <button class="post-icon-btn ${post.saved ? "saved" : ""}" data-action="save" title="${post.saved ? "Unsave post" : "Save post"}" aria-label="Save post">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="${post.saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            ${mediaBlock}
+
+            <div class="post-stats">
+              <div class="reaction-summary">
+                <span class="reaction-pills">${topTypes || "<span>👍</span>"}</span>
+                <span>${totalReactions}</span>
+              </div>
+              <div class="post-stats-right">
+                <button data-action="toggle-comments">${post.comments.length} comment${post.comments.length === 1 ? "" : "s"}</button>
+                <span>${post.shares} share${post.shares === 1 ? "" : "s"}</span>
+              </div>
+            </div>
+
+            <div class="post-actions-bar">
+              <div class="reaction-wrapper">
+                <div class="reaction-picker" role="group" aria-label="Reactions">
+                  ${Object.entries(REACTION_META).map(([key, meta]) => `
+                    <button class="reaction-choice" data-react="${key}" title="${meta.label}" aria-label="${meta.label}">${meta.emoji}</button>
+                  `).join("")}
+                </div>
+                <button class="post-action-btn ${likeBtnClass}" data-action="quick-like">${likeBtnText}</button>
+              </div>
+              <button class="post-action-btn" data-action="toggle-comments">💬 Comment</button>
+              <button class="post-action-btn" data-action="share">↗️ Share</button>
+            </div>
+
+            <div class="comments-section" id="comments-${post.id}">
+              ${commentsHTML}
+              <form class="comment-form" data-comment-form="${post.id}">
+                ${makeAvatarSVG("HT", "#1877F2", "#4F46E5", 32)}
+                <input type="text" class="comment-input" placeholder="Write a comment..." aria-label="Write a comment">
+                <button type="submit" class="btn-primary" style="border-radius:999px;padding:6px 12px;font-size:13px;">Post</button>
+              </form>
+            </div>
+          </article>`;
+      }
+
+      /* ===== Render Active View ===== */
+      function renderMainView() {
+        const container = $("viewContent");
+        const q = state.searchQuery.trim().toLowerCase();
+        const showStoriesAndComposer = state.activeView === "home" && !q;
+        $("storiesSection").style.display = showStoriesAndComposer ? "block" : "none";
+        $("composerCard").style.display = (state.activeView === "home" || state.activeView === "groups") && !q ? "block" : "none";
+
+        // Update nav active states
+        document.querySelectorAll(".nav-tab, .sidebar-link").forEach((el) => {
+          el.classList.toggle("active", el.dataset.view === state.activeView);
+        });
+
+        if (q) {
+          const matchedPosts = state.posts.filter((p) =>
+            p.author.toLowerCase().includes(q) ||
+            p.text.toLowerCase().includes(q) ||
+            (p.feeling && p.feeling.toLowerCase().includes(q))
+          );
+          const matchedPeople = state.friends.filter((f) =>
+            f.name.toLowerCase().includes(q) || f.city.toLowerCase().includes(q)
+          );
+
+          let html = `
+            <div class="card view-header-card">
+              <h2>Search results for "${escapeHTML(state.searchQuery)}"</h2>
+              <button class="btn-secondary" id="clearSearchViewBtn">Clear search</button>
+            </div>`;
+
+          if (matchedPeople.length) {
+            html += `<div class="grid-cards">` + matchedPeople.map((f) => `
+              <div class="person-card">
+                <div style="padding:18px;display:flex;justify-content:center;background:var(--fb-input);">${makeAvatarSVG(f.initials, f.c1, f.c2, 68)}</div>
+                <div class="person-card-body">
+                  <div style="font-weight:700;">${escapeHTML(f.name)}</div>
+                  <div style="font-size:12.5px;color:var(--fb-text-sec);">Lives in ${escapeHTML(f.city)}</div>
+                  <button class="btn-primary" onclick="openChatWindow('${f.id}')">Message</button>
+                </div>
+              </div>`).join("") + `</div>`;
+          }
+
+          html += matchedPosts.length
+            ? matchedPosts.map(buildPostHTML).join("")
+            : `<div class="card" style="padding:28px;text-align:center;color:var(--fb-text-sec);">No matching posts found.</div>`;
+
+          container.innerHTML = html;
+          const clr = $("clearSearchViewBtn");
+          if (clr) clr.addEventListener("click", clearSearch);
+          bindPostEvents();
+          return;
+        }
+
+        if (state.activeView === "friends") {
+          container.innerHTML = `
+            <div class="card view-header-card">
+              <h2>Friends & Requests</h2>
+              <span style="font-size:13.5px;color:var(--fb-text-sec);">${state.friends.length} friends · ${state.friendRequests.length} pending</span>
+            </div>
+            ${state.friendRequests.length ? `
+              <div class="grid-cards">
+                ${state.friendRequests.map((r) => `
+                  <div class="person-card">
+                    <div style="padding:20px;display:flex;justify-content:center;background:var(--fb-input);">${makeAvatarSVG(r.initials, r.c1, r.c2, 72)}</div>
+                    <div class="person-card-body">
+                      <div style="font-weight:700;">${escapeHTML(r.name)}</div>
+                      <div style="font-size:12.5px;color:var(--fb-text-sec);">${r.mutual} mutual friends</div>
+                      <button class="btn-primary" onclick="handleFriendReq('${r.id}','confirm')">Confirm</button>
+                      <button class="btn-secondary" onclick="handleFriendReq('${r.id}','delete')">Delete</button>
+                    </div>
+                  </div>`).join("")}
+              </div>` : ""}
+            <div class="grid-cards">
+              ${state.friends.map((f) => `
+                <div class="person-card">
+                  <div style="padding:20px;display:flex;justify-content:center;background:var(--fb-input);">${makeAvatarSVG(f.initials, f.c1, f.c2, 72)}</div>
+                  <div class="person-card-body">
+                    <div style="font-weight:700;">${escapeHTML(f.name)}</div>
+                    <div style="font-size:12.5px;color:var(--fb-text-sec);">From ${escapeHTML(f.city)}</div>
+                    <button class="btn-secondary" onclick="openChatWindow('${f.id}')">💬 Message</button>
+                  </div>
+                </div>`).join("")}
+            </div>`;
+          return;
+        }
+
+        if (state.activeView === "marketplace") {
+          container.innerHTML = `
+            <div class="card view-header-card">
+              <h2>Marketplace — Today's Picks</h2>
+              <span style="font-size:13.5px;color:var(--fb-blue);font-weight:600;">📍 Lahore & Nationwide</span>
+            </div>
+            <div class="grid-cards">
+              ${state.marketplace.map((m) => `
+                <div class="market-card">
+                  <div style="height:135px;overflow:hidden;">${ART_PRESETS[m.art]}</div>
+                  <div class="market-card-body">
+                    <div class="market-price">${escapeHTML(m.price)}</div>
+                    <div class="market-title">${escapeHTML(m.title)}</div>
+                    <div class="market-loc">${escapeHTML(m.loc)}</div>
+                    <button class="btn-primary" style="margin-top:auto;" onclick="showToast('Inquiry sent to seller for ${escapeHTML(m.title)}')">Message Seller</button>
+                  </div>
+                </div>`).join("")}
+            </div>`;
+          return;
+        }
+
+        if (state.activeView === "events") {
+          container.innerHTML = `
+            <div class="card view-header-card">
+              <h2>Upcoming Events</h2>
+            </div>
+            <div class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <div style="color:#E41E3F;font-weight:700;font-size:13px;">SAT, 18 OCT · 6:00 PM</div>
+                <div style="font-size:17px;font-weight:700;margin:2px 0;">Lahore Open-Source & Web Jam</div>
+                <div style="font-size:13.5px;color:var(--fb-text-sec);">Arfa Software Technology Park · 142 going</div>
+              </div>
+              <button class="btn-primary" onclick="showToast('Marked as Going!')">★ Going</button>
+            </div>
+            <div class="card" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <div style="color:#E41E3F;font-weight:700;font-size:13px;">SUN, 26 OCT · 7:30 AM</div>
+                <div style="font-size:17px;font-weight:700;margin:2px 0;">Margalla Trail 5 Group Hike</div>
+                <div style="font-size:13.5px;color:var(--fb-text-sec);">Islamabad · 64 going</div>
+              </div>
+              <button class="btn-secondary" onclick="showToast('Added to Interested events')">Interested</button>
+            </div>`;
+          return;
+        }
+
+        // Filtered post feeds: home, saved, video, groups, memories
+        let posts = state.posts;
+        let banner = "";
+        if (state.activeView === "saved") {
+          posts = state.posts.filter((p) => p.saved);
+          banner = `<div class="card view-header-card"><h2>Saved Posts</h2><span style="color:var(--fb-text-sec);font-size:13.5px;">${posts.length} saved</span></div>`;
+        } else if (state.activeView === "video") {
+          posts = state.posts.filter((p) => p.category === "video" || p.photo !== "none");
+          banner = `<div class="card view-header-card"><h2>Watch & Visual Stories</h2></div>`;
+        } else if (state.activeView === "groups") {
+          posts = state.posts.filter((p) => p.category === "groups" || p.category === "home");
+          banner = `<div class="card view-header-card"><h2>Groups Feed</h2><span style="color:var(--fb-text-sec);font-size:13.5px;">PakTech & Travelers</span></div>`;
+        } else if (state.activeView === "memories") {
+          posts = state.posts.filter((p) => p.category === "memories" || p.id === "p4");
+          banner = `<div class="card view-header-card"><h2>On This Day · Memories</h2></div>`;
+        }
+
+        container.innerHTML = banner + (posts.length
+          ? posts.map(buildPostHTML).join("")
+          : `<div class="card" style="padding:32px;text-align:center;color:var(--fb-text-sec);">Nothing here yet. Bookmark a post or switch back to Home!</div>`);
+
+        bindPostEvents();
+      }
+
+      /* ===== Post Interactions ===== */
+      function bindPostEvents() {
+        document.querySelectorAll("[data-post-id]").forEach((card) => {
+          const postId = card.dataset.postId;
+          const post = state.posts.find((p) => p.id === postId);
+          if (!post) return;
+
+          card.querySelectorAll("[data-react]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              applyReaction(post, btn.dataset.react);
+            });
+          });
+
+          const quickLike = card.querySelector("[data-action='quick-like']");
+          quickLike.addEventListener("click", () => {
+            applyReaction(post, post.userReaction ? post.userReaction : "like");
+          });
+
+          card.querySelectorAll("[data-action='toggle-comments']").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const box = $("comments-" + postId);
+              box.classList.toggle("open");
+              if (box.classList.contains("open")) {
+                box.querySelector(".comment-input").focus();
+              }
+            });
+          });
+
+          card.querySelector("[data-action='share']").addEventListener("click", () => {
+            post.shares += 1;
+            saveState();
+            renderMainView();
+            showToast("Post shared to your timeline!");
+          });
+
+          card.querySelector("[data-action='save']").addEventListener("click", () => {
+            post.saved = !post.saved;
+            saveState();
+            renderMainView();
+            showToast(post.saved ? "Saved to your bookmarks" : "Removed from Saved");
+          });
+
+          const form = card.querySelector("[data-comment-form]");
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const input = form.querySelector(".comment-input");
+            const txt = input.value.trim();
+            if (!txt) return;
+            post.comments.push({
+              id: "c_" + Date.now(),
+              author: "Hamza Tariq",
+              initials: "HT",
+              c1: "#1877F2",
+              c2: "#4F46E5",
+              text: txt,
+              time: "Just now"
+            });
+            saveState();
+            renderMainView();
+            const reopened = $("comments-" + postId);
+            if (reopened) reopened.classList.add("open");
+          });
+        });
+      }
+
+      function applyReaction(post, type) {
+        if (post.userReaction === type) {
+          post.reactions[type] = Math.max(0, post.reactions[type] - 1);
+          post.userReaction = null;
+        } else {
+          if (post.userReaction) {
+            post.reactions[post.userReaction] = Math.max(0, post.reactions[post.userReaction] - 1);
+          }
+          post.reactions[type] = (post.reactions[type] || 0) + 1;
+          post.userReaction = type;
+        }
+        saveState();
+        renderMainView();
+      }
+
+      /* ===== Right Sidebar: Friend Requests & Contacts ===== */
+      function renderRightSidebar() {
+        const reqWrap = $("rightFriendRequests");
+        if (!state.friendRequests.length) {
+          reqWrap.innerHTML = `<div style="padding:8px 10px;font-size:13px;color:var(--fb-text-sec);">No pending requests</div>`;
+        } else {
+          reqWrap.innerHTML = state.friendRequests.map((r) => `
+            <div class="friend-req-card">
+              ${makeAvatarSVG(r.initials, r.c1, r.c2, 48)}
+              <div style="flex:1;">
+                <div style="font-weight:600;font-size:14.5px;">${escapeHTML(r.name)}</div>
+                <div style="font-size:12px;color:var(--fb-text-sec);">${r.mutual} mutual friends</div>
+                <div class="friend-req-actions">
+                  <button class="btn-primary" onclick="handleFriendReq('${r.id}','confirm')">Confirm</button>
+                  <button class="btn-secondary" onclick="handleFriendReq('${r.id}','delete')">Delete</button>
+                </div>
+              </div>
+            </div>`).join("");
+        }
+
+        $("contactsList").innerHTML = state.friends.map((f) => `
+          <button class="contact-btn" onclick="openChatWindow('${f.id}')">
+            <div class="avatar-online-wrap">
+              ${makeAvatarSVG(f.initials, f.c1, f.c2, 36)}
+              <span class="online-dot"></span>
+            </div>
+            <span>${escapeHTML(f.name)}</span>
+          </button>`).join("");
+      }
+
+      window.handleFriendReq = function (reqId, action) {
+        const idx = state.friendRequests.findIndex((r) => r.id === reqId);
+        if (idx === -1) return;
+        const [req] = state.friendRequests.splice(idx, 1);
+        if (action === "confirm") {
+          state.friends.unshift({
+            id: "f_" + req.id,
+            name: req.name,
+            initials: req.initials,
+            c1: req.c1,
+            c2: req.c2,
+            city: "Lahore",
+            online: true
+          });
+          showToast(`You and ${req.name} are now friends!`);
+        } else {
+          showToast("Friend request removed");
+        }
+        saveState();
+        renderRightSidebar();
+        if (state.activeView === "friends") renderMainView();
+      };
+
+      /* ===== Dropdowns: Messenger & Notifications ===== */
+      function renderDropdowns() {
+        const unreadNotifs = state.notifications.filter((n) => n.unread).length;
+        $("notifBadge").textContent = unreadNotifs;
+        $("notifBadge").style.display = unreadNotifs ? "flex" : "none";
+
+        $("notifList").innerHTML = state.notifications.map((n) => `
+          <button class="dropdown-item ${n.unread ? "unread" : ""}" data-notif-id="${n.id}">
+            ${makeAvatarSVG(n.initials, n.c1, n.c2, 44)}
+            <div style="flex:1;">
+              <div style="font-size:13.5px;line-height:1.35;">${escapeHTML(n.text)}</div>
+              <div style="font-size:12px;color:var(--fb-blue);font-weight:600;margin-top:2px;">${escapeHTML(n.time)}</div>
+            </div>
+            ${n.unread ? `<span class="unread-dot"></span>` : ""}
+          </button>`).join("");
+
+        $("notifList").querySelectorAll("[data-notif-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = state.notifications.find((n) => n.id === btn.dataset.notifId);
+            if (item) item.unread = false;
+            saveState();
+            renderDropdowns();
+            closeAllDropdowns();
+          });
+        });
+
+        const unreadChats = Object.values(state.chats).filter((c) => c.unread).length;
+        $("msgBadge").textContent = unreadChats;
+        $("msgBadge").style.display = unreadChats ? "flex" : "none";
+
+        $("messengerList").innerHTML = state.friends.slice(0, 5).map((f) => {
+          const chat = state.chats[f.id] || { unread: false, messages: [{ from: "them", text: "Hey! How's it going?" }] };
+          const last = chat.messages[chat.messages.length - 1];
+          return `
+            <button class="dropdown-item ${chat.unread ? "unread" : ""}" onclick="openChatWindow('${f.id}'); closeAllDropdowns();">
+              <div class="avatar-online-wrap">
+                ${makeAvatarSVG(f.initials, f.c1, f.c2, 44)}
+                <span class="online-dot"></span>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;font-size:14px;">${escapeHTML(f.name)}</div>
+                <div style="font-size:12.5px;color:var(--fb-text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(last.text)}</div>
+              </div>
+              ${chat.unread ? `<span class="unread-dot"></span>` : ""}
+            </button>`;
+        }).join("");
+      }
+
+      function closeAllDropdowns() {
+        ["messengerDropdown", "notifDropdown", "profileDropdown"].forEach((id) => $(id).classList.remove("open"));
+        ["messengerBtn", "notifBtn", "profileMenuBtn"].forEach((id) => $(id).classList.remove("active"));
+      }
+      window.closeAllDropdowns = closeAllDropdowns;
+
+      function toggleDropdown(panelId, btnId) {
+        const panel = $(panelId);
+        const isOpen = panel.classList.contains("open");
+        closeAllDropdowns();
+        if (!isOpen) {
+          panel.classList.add("open");
+          $(btnId).classList.add("active");
+        }
+      }
+
+      /* ===== Mini Messenger Chat Dock ===== */
+      window.openChatWindow = function (friendId) {
+        if (!openChatIds.includes(friendId)) {
+          if (openChatIds.length >= 2) openChatIds.shift();
+          openChatIds.push(friendId);
+        }
+        if (!state.chats[friendId]) {
+          state.chats[friendId] = { unread: false, messages: [{ from: "them", text: "Assalam-o-Alaikum! What's up?" }] };
+        } else {
+          state.chats[friendId].unread = false;
+        }
+        saveState();
+        renderDropdowns();
+        renderChatDock();
+      };
+
+      function renderChatDock() {
+        const dock = $("chatDock");
+        dock.innerHTML = openChatIds.map((fid) => {
+          const f = state.friends.find((x) => x.id === fid);
+          if (!f) return "";
+          const chat = state.chats[fid];
+          return `
+            <div class="mini-chat" data-chat-fid="${fid}">
+              <div class="mini-chat-header">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="avatar-online-wrap">
+                    ${makeAvatarSVG(f.initials, f.c1, f.c2, 32)}
+                    <span class="online-dot"></span>
+                  </div>
+                  <div>
+                    <div style="font-weight:600;font-size:14px;">${escapeHTML(f.name)}</div>
+                    <div style="font-size:11px;color:#31A24C;">Active now</div>
+                  </div>
+                </div>
+                <button class="post-icon-btn" onclick="closeChatWindow('${fid}')" aria-label="Close chat">&times;</button>
+              </div>
+              <div class="mini-chat-messages" id="chatMsgs-${fid}">
+                ${chat.messages.map((m) => `<div class="chat-bubble ${m.from}">${escapeHTML(m.text)}</div>`).join("")}
+              </div>
+              <form class="mini-chat-form" data-chat-form="${fid}">
+                <input type="text" class="mini-chat-input" placeholder="Aa" aria-label="Message ${escapeHTML(f.name)}">
+                <button type="submit" class="post-icon-btn" style="color:var(--fb-blue);font-size:18px;" aria-label="Send message">➤</button>
+              </form>
+            </div>`;
+        }).join("");
+
+        dock.querySelectorAll("[data-chat-form]").forEach((form) => {
+          const fid = form.dataset.chatForm;
+          const msgBox = $("chatMsgs-" + fid);
+          msgBox.scrollTop = msgBox.scrollHeight;
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inp = form.querySelector(".mini-chat-input");
+            const txt = inp.value.trim();
+            if (!txt) return;
+            state.chats[fid].messages.push({ from: "me", text: txt });
+            saveState();
+            renderChatDock();
+            const replies = [
+              "Sounds awesome! Let's catch up soon 👍",
+              "Haha totally agree with you!",
+              "Sending you the details in a bit.",
+              "Just saw your post on the feed — great shot!"
+            ];
+            setTimeout(() => {
+              if (!state.chats[fid]) return;
+              state.chats[fid].messages.push({
+                from: "them",
+                text: replies[Math.floor(Math.random() * replies.length)]
+              });
+              saveState();
+              renderChatDock();
+              renderDropdowns();
+            }, 850);
+          });
+        });
+      }
+
+      window.closeChatWindow = function (fid) {
+        openChatIds = openChatIds.filter((id) => id !== fid);
+        renderChatDock();
+      };
+
+      /* ===== Post Composer Modal ===== */
+      function openComposerModal(focusMode) {
+        $("composerModal").classList.add("open");
+        $("composerText").focus();
+        if (focusMode === "feeling") {
+          $("feelingSelect").focus();
+        }
+      }
+
+      function closeComposerModal() {
+        $("composerModal").classList.remove("open");
+      }
+
+      function updateComposerPreview() {
+        const ta = $("composerText");
+        if (selectedBg) {
+          ta.classList.add("with-bg");
+          ta.style.background = selectedBg;
+        } else {
+          ta.classList.remove("with-bg");
+          ta.style.background = "transparent";
+        }
+        const photoPrev = $("composerPhotoPreview");
+        if (selectedPhoto !== "none" && !selectedBg && ART_PRESETS[selectedPhoto]) {
+          photoPrev.innerHTML = ART_PRESETS[selectedPhoto];
+          photoPrev.style.display = "block";
+        } else {
+          photoPrev.innerHTML = "";
+          photoPrev.style.display = "none";
+        }
+      }
+
+      /* ===== Story Viewer Modal ===== */
+      function openStoryViewer(idx) {
+        activeStoryIdx = idx;
+        $("storyModal").classList.add("open");
+        showActiveStory();
+      }
+
+      function closeStoryViewer() {
+        $("storyModal").classList.remove("open");
+        clearInterval(storyTimer);
+      }
+
+      function showActiveStory() {
+        clearInterval(storyTimer);
+        const s = state.stories[activeStoryIdx];
+        if (!s) return closeStoryViewer();
+        s.viewed = true;
+        saveState();
+        renderStories();
+
+        $("storyViewerAvatar").innerHTML = makeAvatarSVG(s.initials, s.c1, s.c2, 38);
+        $("storyViewerAuthor").textContent = s.author;
+        $("storyViewerTime").textContent = s.time + " ago";
+        $("storyViewerText").textContent = s.caption;
+        $("storyViewerArt").innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#111;">${ART_PRESETS[s.art] || ART_PRESETS.hunza}</div>`;
+
+        $("storyProgressTrack").innerHTML = state.stories.map((_, i) => `
+          <div class="story-progress-seg">
+            <div class="story-progress-fill" id="storySeg-${i}" style="width:${i < activeStoryIdx ? "100%" : "0%"};"></div>
+          </div>`).join("");
+
+        storyProgress = 0;
+        storyTimer = setInterval(() => {
+          storyProgress += 2;
+          const seg = $("storySeg-" + activeStoryIdx);
+          if (seg) seg.style.width = Math.min(100, storyProgress) + "%";
+          if (storyProgress >= 100) {
+            nextStory();
+          }
+        }, 90);
+      }
+
+      function nextStory() {
+        if (activeStoryIdx < state.stories.length - 1) {
+          activeStoryIdx++;
+          showActiveStory();
+        } else {
+          closeStoryViewer();
+        }
+      }
+
+      function prevStory() {
+        if (activeStoryIdx > 0) {
+          activeStoryIdx--;
+          showActiveStory();
+        }
+      }
+
+      /* ===== Search ===== */
+      function clearSearch() {
+        state.searchQuery = "";
+        $("globalSearchInput").value = "";
+        $("searchClearBtn").classList.remove("visible");
+        renderMainView();
+      }
+
+      /* ===== Event Bindings ===== */
+      function bindEvents() {
+        // Navigation tabs & left sidebar view switchers
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeView = btn.dataset.view;
+            state.searchQuery = "";
+            $("globalSearchInput").value = "";
+            $("searchClearBtn").classList.remove("visible");
+            saveState();
+            renderMainView();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        $("logoHomeBtn").addEventListener("click", () => {
+          state.activeView = "home";
+          clearSearch();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        // Search
+        $("globalSearchInput").addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          $("searchClearBtn").classList.toggle("visible", state.searchQuery.length > 0);
+          renderMainView();
+        });
+        $("searchClearBtn").addEventListener("click", clearSearch);
+
+        // Dropdown toggles
+        $("messengerBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleDropdown("messengerDropdown", "messengerBtn");
+        });
+        $("notifBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleDropdown("notifDropdown", "notifBtn");
+        });
+        $("profileMenuBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleDropdown("profileDropdown", "profileMenuBtn");
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest(".dropdown-panel") && !e.target.closest(".topbar-right")) {
+            closeAllDropdowns();
+          }
+        });
+
+        $("markNotifsReadBtn").addEventListener("click", () => {
+          state.notifications.forEach((n) => (n.unread = false));
+          saveState();
+          renderDropdowns();
+        });
+
+        $("markChatsReadBtn").addEventListener("click", () => {
+          Object.values(state.chats).forEach((c) => (c.unread = false));
+          saveState();
+          renderDropdowns();
+        });
+
+        $("darkModeToggleBtn").addEventListener("click", () => {
+          state.darkMode = !state.darkMode;
+          saveState();
+          applyTheme();
+        });
+
+        $("viewSavedMenuBtn").addEventListener("click", () => {
+          state.activeView = "saved";
+          closeAllDropdowns();
+          renderMainView();
+        });
+
+        $("resetDataBtn").addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = structuredClone(DEFAULT_STATE);
+          openChatIds = [];
+          closeAllDropdowns();
+          applyTheme();
+          renderStories();
+          renderMainView();
+          renderRightSidebar();
+          renderDropdowns();
+          renderChatDock();
+          showToast("Demo feed restored!");
+        });
+
+        // Composer Modal
+        $("openComposerBtn").addEventListener("click", () => openComposerModal());
+        $("openCreateQuickBtn").addEventListener("click", () => openComposerModal());
+        $("photoPresetBtn").addEventListener("click", () => openComposerModal("photo"));
+        $("feelingActionBtn").addEventListener("click", () => openComposerModal("feeling"));
+        $("liveVideoBtn").addEventListener("click", () => showToast("Camera preview is disabled in offline demo mode"));
+        $("closeComposerBtn").addEventListener("click", closeComposerModal);
+        $("composerModal").addEventListener("click", (e) => {
+          if (e.target === $("composerModal")) closeComposerModal();
+        });
+
+        document.querySelectorAll(".swatch-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedBg = btn.dataset.bg;
+            if (selectedBg) selectedPhoto = "none";
+            updateComposerPreview();
+          });
+        });
+
+        document.querySelectorAll(".photo-preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".photo-preset-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedPhoto = btn.dataset.photo;
+            if (selectedPhoto !== "none") {
+              selectedBg = "";
+              document.querySelectorAll(".swatch-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+            }
+            updateComposerPreview();
+          });
+        });
+
+        $("feelingSelect").addEventListener("change", (e) => {
+          $("selectedFeelingPreview").textContent = e.target.value ? " " + e.target.value : "";
+        });
+
+        $("publishPostBtn").addEventListener("click", () => {
+          const text = $("composerText").value.trim();
+          const feeling = $("feelingSelect").value;
+          if (!text && selectedPhoto === "none") {
+            showToast("Write something or attach a photo first!");
+            return;
+          }
+          const newPost = {
+            id: "p_" + Date.now(),
+            author: "Hamza Tariq",
+            initials: "HT",
+            c1: "#1877F2",
+            c2: "#4F46E5",
+            time: "Just now",
+            category: "home",
+            feeling: feeling,
+            text: text,
+            photo: selectedBg ? "none" : selectedPhoto,
+            bg: selectedBg,
+            reactions: { like: 0, love: 0, care: 0, haha: 0, wow: 0 },
+            userReaction: null,
+            shares: 0,
+            saved: false,
+            comments: []
+          };
+          state.posts.unshift(newPost);
+          state.activeView = "home";
+          $("composerText").value = "";
+          $("feelingSelect").value = "";
+          $("selectedFeelingPreview").textContent = "";
+          selectedBg = "";
+          selectedPhoto = "none";
+          updateComposerPreview();
+          closeComposerModal();
+          saveState();
+          renderMainView();
+          showToast("Your post is now live!");
+        });
+
+        // Story Modal Controls
+        $("closeStoryBtn").addEventListener("click", closeStoryViewer);
+        $("storyNextBtn").addEventListener("click", nextStory);
+        $("storyPrevBtn").addEventListener("click", prevStory);
+        $("storyReplyForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = $("storyReplyInput").value.trim();
+          if (!val) return;
+          $("storyReplyInput").value = "";
+          showToast(`Reply sent to ${state.stories[activeStoryIdx].author}`);
+        });
+      }
+
+      /* ===== Init ===== */
+      applyTheme();
+      initStaticAvatars();
+      renderStories();
+      renderMainView();
+      renderRightSidebar();
+      renderDropdowns();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>

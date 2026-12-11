@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admissions | CloudiSchool Lite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/print.js"></script>
+  <script>
+    const s = Auth.requireRole(['admin', 'teacher']);
+    if (s) {
+      const esc = Layout.esc;
+      let editingId = null;
+      let query = '';
+
+      function classOptions(selected) {
+        return DB.all('classes').map(c =>
+          `<option value="${c.id}" ${c.id === selected ? 'selected' : ''}>${esc(c.class_name)} - ${esc(c.section)}</option>`
+        ).join('');
+      }
+
+      function className(id) {
+        const c = DB.find('classes', id);
+        return c ? `${c.class_name} - ${c.section}` : '-';
+      }
+
+      function formHtml(st = {}) {
+        return `
+          <div class="card">
+            <h3>${editingId ? 'Edit student' : 'Add new student (admission)'}</h3>
+            <form id="studentForm">
+              <div class="form-grid">
+                <div><label>Admission no</label><input name="admission_no" required value="${esc(st.admission_no || '')}"></div>
+                <div><label>Full name</label><input name="full_name" required value="${esc(st.full_name || '')}"></div>
+                <div><label>Gender</label>
+                  <select name="gender">
+                    ${['Male','Female','Other'].map(g => `<option ${st.gender === g ? 'selected' : ''}>${g}</option>`).join('')}
+                  </select></div>
+                <div><label>Date of birth</label><input type="date" name="date_of_birth" value="${esc(st.date_of_birth || '')}"></div>
+                <div><label>Class</label><select name="class_id"><option value="">-- none --</option>${classOptions(st.class_id)}</select></div>
+                <div><label>Parent name</label><input name="parent_name" value="${esc(st.parent_name || '')}"></div>
+                <div><label>Parent phone</label><input name="parent_phone" value="${esc(st.parent_phone || '')}"></div>
+                <div><label>Address</label><input name="address" value="${esc(st.address || '')}"></div>
+                <div><label>Admission date</label><input type="date" name="admission_date" required value="${esc(st.admission_date || new Date().toISOString().slice(0,10))}"></div>
+                <div><label>Status</label>
+                  <select name="status">
+                    <option ${st.status !== 'Left' ? 'selected' : ''}>Active</option>
+                    <option ${st.status === 'Left' ? 'selected' : ''}>Left</option>
+                  </select></div>
+              </div>
+              <div class="actions">
+                <button class="btn" type="submit">${editingId ? 'Save changes' : 'Admit student'}</button>
+                ${editingId ? '<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>' : ''}
+              </div>
+            </form>
+          </div>`;
+      }
+
+      function listHtml() {
+        const q = query.toLowerCase();
+        const rows = DB.all('students').filter(st =>
+          !q || [st.admission_no, st.full_name, st.parent_name, st.parent_phone].some(v => String(v).toLowerCase().includes(q))
+        );
+        const body = rows.map(st => `
+          <tr>
+            <td>${esc(st.admission_no)}</td>
+            <td>${esc(st.full_name)}</td>
+            <td>${esc(className(st.class_id))}</td>
+            <td>${esc(st.parent_name)}<br><span class="muted">${esc(st.parent_phone)}</span></td>
+            <td><span class="badge ${st.status === 'Active' ? 'green' : 'red'}">${esc(st.status)}</span></td>
+            <td class="no-print">
+              <button class="btn small" data-edit="${st.id}">Edit</button>
+              <button class="btn small danger" data-del="${st.id}">Delete</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="6">No students found.</td></tr>';
+        return `
+          <div class="card">
+            <div class="search-bar no-print">
+              <input id="search" placeholder="Search by name, admission no, or parent" value="${esc(query)}">
+              <button class="btn secondary" id="printBtn">Print report</button>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Admission no</th><th>Name</th><th>Class</th><th>Parent</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+              <tbody>${body}</tbody>
+            </table></div>
+          </div>`;
+      }
+
+      function render(editRow) {
+        const content = `<div class="no-print">${formHtml(editRow || {})}</div>
+          <div id="printArea"><h3>Student Register</h3>${listHtml()}</div>`;
+        document.getElementById('pageContent').innerHTML = content;
+        bind();
+      }
+
+      function bind() {
+        document.getElementById('studentForm').onsubmit = (e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.target));
+          const data = {
+            admission_no: f.admission_no.trim(),
+            full_name: f.full_name.trim(),
+            gender: f.gender,
+            date_of_birth: f.date_of_birth || null,
+            class_id: f.class_id ? Number(f.class_id) : null,
+            parent_name: f.parent_name.trim(),
+            parent_phone: f.parent_phone.trim(),
+            address: f.address.trim(),
+            admission_date: f.admission_date,
+            status: f.status,
+          };
+          // Admission number must be unique
+          const dup = DB.all('students').find(x => x.admission_no === data.admission_no && x.id !== editingId);
+          if (dup) { Layout.flash('danger', 'That admission number already exists.'); return; }
+          if (editingId) {
+            DB.update('students', editingId, data);
+            Layout.flash('success', 'Student updated.');
+          } else {
+            DB.insert('students', data);
+            Layout.flash('success', 'Student admitted.');
+          }
+          editingId = null;
+          render();
+        };
+        const cancel = document.getElementById('cancelEdit');
+        if (cancel) cancel.onclick = () => { editingId = null; render(); };
+
+        document.getElementById('search').oninput = (e) => { query = e.target.value; document.getElementById('printArea').innerHTML = `<h3>Student Register</h3>${listHtml()}`; bind(); };
+        document.getElementById('printBtn').onclick = () => printReport();
+
+        document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+          editingId = Number(b.dataset.edit);
+          render(DB.find('students', editingId));
+          window.scrollTo(0, 0);
+        });
+        document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          if (!confirm('Delete this student and all their attendance, fees and results?')) return;
+          DB.remove('students', Number(b.dataset.del));
+          Layout.flash('success', 'Student deleted.');
+          render();
+        });
+      }
+
+      Layout.render(s, 'Admissions', '');
+      render();
+    }
+  </script>
+</body>
+</html>
